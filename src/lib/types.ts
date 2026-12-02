@@ -206,3 +206,48 @@ export interface AppNotification {
   read_at: string | null;
   created_at: string;
 }
+
+// ─── P05: resources & deliverables ─────────────────────────────────────────
+export type ResourceKind = "file" | "link";
+export type ResourceCategory = "research" | "documents" | "proposal" | "design" | "prototype" | "presentation" | "submission" | "other";
+export type DeliverableStatus = "not_started" | "in_progress" | "in_review" | "approved" | "submitted";
+
+export interface Resource {
+  id: string;
+  workspace_id: string;
+  project_id: string;
+  task_id: string | null;
+  deliverable_id: string | null;
+  kind: ResourceKind;
+  category: ResourceCategory;
+  title: string;
+  description: string | null;
+  file_name: string | null;
+  storage_path: string | null;
+  mime_type: string | null;
+  size_bytes: number | null;
+  external_url: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Deliverable {
+  id: string;
+  workspace_id: string;
+  project_id: string;
+  title: string;
+  description: string | null;
+  assignee_id: string | null;
+  status: DeliverableStatus;
+  due_at: string | null;
+  position: number;
+  reviewer_notes: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  submitted_by: string | null;
+  submitted_at: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}

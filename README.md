@@ -10,6 +10,21 @@ The product name **Kolab** lives in one constant (`APP_NAME` in `src/lib/constan
 
 ## Features
 
+### P05 — Resource & Submission Center (new)
+
+| Area | What's included |
+|---|---|
+| **Resource Hub** (project tab *Resources*) | Upload files (drag & drop, multi-file, per-file progress + cancel), preview images and PDFs, download, rename/re-categorise, delete, search, filter by category and source (library / task files / deliverables), sort by date or name, uploader + timestamp. PDF, DOCX, XLSX, PPTX, PNG, JPG/JPEG, ZIP · **max 25 MB** |
+| **Secure storage** | Private Supabase Storage bucket `project-files`; files stored under `<workspace>/<project>/…`; uploads go browser → Storage via short-lived **signed upload URLs** issued only after server validation; downloads/previews use **signed URLs** (60 s / 10 min); the database re-verifies every registered file against Storage (exists, inside the project folder, uploaded by the caller, real size ≤ 25 MB, allowed type) |
+| **External links** | Title, URL, description, category, creator, date; only `http(s)` URLs accepted (client, server and a database CHECK); open in a new tab with `noopener noreferrer`. Plain link management, no third-party sync |
+| **Task attachments** | In the task detail sheet: upload, list (name, type, size, uploader, time), download, remove. Same table and pipeline as the Resource Hub (no duplicated storage logic) |
+| **Deliverables** (project tab) | Create/edit/delete, responsible member, deadline, description, files + links, reviewer notes, statuses *Not started → In progress → In review → Approved → Submitted*; category-aware suggestions; fully customisable |
+| **Review & submission rules** | Only owners/admins approve, write reviewer notes, or **confirm submission**, which is a separate, explicit action with a confirmation dialog (approval never auto-submits). Who/when is recorded |
+| **Submission Center** (project tab) | Readiness = (approved + submitted) / total × 100 (0 % with no deliverables), counts per status, overdue, upcoming deadlines, needs-review list, who's responsible, visual checklist with one-click "Confirm submission" for approved items |
+| **Competition Calendar** | Month and agenda views, month navigation, filters by project and event type, event details → open the related task / milestone / deliverable / project. Sources: task due dates, milestones, registration & submission deadlines, deliverable deadlines (no copied records). Workspace-wide at `/w/<id>/calendar` (linked from the Overview) and per project (tab *Calendar*) |
+| **Project templates** | Business Plan, UI/UX, Hackathon, Scientific Writing, General. "New project" → pick a template (or blank) → details → **customise** stages/milestones, tasks (with priority) and deliverables before anything is created. Dates are counted back from the submission deadline. Created atomically by one RPC |
+| **Project navigation** | Overview · Task Board · Discussion (project channel) · Milestones · Resources · Deliverables · Submission Center · Calendar. No new sidebar items |
+
 ### P02 + P03 — Team communication, dashboards & notifications (new)
 
 | Area | What's included |
@@ -95,7 +110,7 @@ The app **never** uses the service-role key. Don't add it.
 | `npm run lint` | ESLint (next/core-web-vitals + TypeScript) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Unit tests (Vitest): progress, dates/timezone, ordering, sorting |
-| `npm run test:db` | **Database security tests**: spins up a throwaway local PostgreSQL (15+), applies Supabase stubs + all 5 migrations, and runs 36 RLS/RPC/permission tests (P0–P1: 23, P02–P03: 13) as the real `authenticated`/`anon` roles. Needs `initdb`/`pg_ctl` on your machine. |
+| `npm run test:db` | **Database security tests**: spins up a throwaway local PostgreSQL (15+), applies Supabase stubs + all 6 migrations, and runs 46 RLS/RPC/permission tests (P0–P1: 23, P02–P03: 13, P05: 10) as the real `authenticated`/`anon` roles. Needs `initdb`/`pg_ctl` on your machine. |
 
 ## Project structure
 
@@ -111,16 +126,17 @@ src/
     w/[workspaceId]/         # workspace shell (sidebar layout)
       page.tsx               # Overview dashboard
       chat/[channelId]/      # Team chat
-      activity/  notifications/
+      activity/  notifications/  calendar/
       my-tasks/  projects/  members/  settings/  profile/
-      projects/[projectId]/  # project header + tabs: overview, board, milestones
+      projects/[projectId]/  # tabs: overview, board, discussion, milestones, resources,
+                             #       deliverables, submission, calendar
   components/
     ui/                      # shadcn-style primitives (button, dialog, sheet, …)
     app-shell/               # sidebar, workspace switcher, user menu, page header
     brand/  dashboard/
   features/                  # Feature modules: server actions + components
     auth/ workspace/ projects/ milestones/ tasks/ activity/ onboarding/ profile/
-    chat/ notifications/
+    chat/ notifications/ resources/ deliverables/ calendar/
   lib/
     supabase/                # browser, server and middleware clients
     data/                    # server-side queries (RLS-scoped)
@@ -128,7 +144,7 @@ src/
     auth.ts dates.ts progress.ts errors.ts constants.ts types.ts
   middleware.ts              # session refresh + route protection
 supabase/
-  migrations/                # 5 SQL migrations (P0–P1: 1–3, P02: 4, P03: 5)
+  migrations/                # 6 SQL migrations (P0–P1: 1–3, P02: 4, P03: 5, P05: 6)
   cron/                      # Supabase Cron job / scheduler secret setup
   tests/                     # local Postgres harness + RLS test-suites
 ```
@@ -144,6 +160,8 @@ supabase/
 - Auth uses `getClaims()` (JWT verified) on the server, never the unverified `getSession()`.
 - **Chat:** messages can only be inserted as the caller (`sender_id` forced by trigger; column grants block spoofing); replies must point to a live message in the same channel; mentions must be workspace members; message → task conversion is checked by the database (`tasks.source_message_id` must belong to the task's workspace).
 - **Notifications** are written only by `SECURITY DEFINER` triggers/functions, readable only by their recipient, and clients can only change `read_at`. A `(recipient_id, deduplication_key)` unique constraint makes every event and reminder idempotent.
+- **Files** live in a private bucket. Storage policies limit reads to workspace members, uploads to the member's own workspace/project folder, and deletes to the uploader or an owner/admin; objects are never overwritten. Registration is verified by the database against `storage.objects`; downloads use short-lived signed URLs.
+- **Deliverables:** assignees must be members; approval, reviewer notes and submission are owner/admin-only and enforced by a trigger; "submitted" can only be set through `confirm_deliverable_submission()`.
 - **Realtime** subscriptions are scoped (one chat channel, one project board, one task's comments, the user's own notifications), authenticated before joining (`subscribeAuthed`), and removed on unmount. Realtime enforces RLS on every event.
 
 ## Deployment (Vercel)
@@ -154,4 +172,4 @@ supabase/
 
 ## Known limitations
 
-See `IMPLEMENTATION_REPORT.md` (P02–P03, current) and `docs/REPORT_P0-P1.md` (foundation).
+See `IMPLEMENTATION_REPORT.md` (P05, current), `docs/REPORT_P02-P03.md` and `docs/REPORT_P0-P1.md`.

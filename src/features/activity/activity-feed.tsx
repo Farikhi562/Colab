@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ArrowRightLeft, CalendarClock, CheckCircle2, Flag, FolderPlus, Hash, ListPlus, LogOut, Mail, MessageSquare, MessagesSquare, PlusCircle, Shield, Trash2, UserCheck, UserMinus, UserPlus } from "lucide-react";
+import { ArrowRightLeft, CalendarClock, FileUp, Link2, Package, Send, CheckCircle2, Flag, FolderPlus, Hash, ListPlus, LogOut, Mail, MessageSquare, MessagesSquare, PlusCircle, Shield, Trash2, UserCheck, UserMinus, UserPlus } from "lucide-react";
 import { UserAvatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PROJECT_STATUS, TASK_STATUS } from "@/lib/constants";
+import { DELIVERABLE_STATUS, PROJECT_STATUS, TASK_STATUS } from "@/lib/constants";
 import { formatDate, timeAgo } from "@/lib/dates";
-import type { Activity, Member, ProjectStatus, TaskStatus } from "@/lib/types";
+import type { Activity, DeliverableStatus, Member, ProjectStatus, TaskStatus } from "@/lib/types";
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   "project.created": FolderPlus,
@@ -28,10 +28,18 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   "milestone.updated": Flag,
   "channel.created": Hash,
   "message.sent": MessagesSquare,
+  "deliverable.created": Package,
+  "deliverable.status_changed": ArrowRightLeft,
+  "deliverable.submitted": Send,
+  "resource.uploaded": FileUp,
+  "resource.link_added": Link2,
 };
 
 export const ACTIVITY_CATEGORIES = {
-  project: ["project.created", "project.status_changed", "project.deadline_changed", "milestone.created", "milestone.completed", "milestone.updated"],
+  project: [
+    "project.created", "project.status_changed", "project.deadline_changed", "milestone.created", "milestone.completed", "milestone.updated",
+    "deliverable.created", "deliverable.status_changed", "deliverable.submitted", "resource.uploaded", "resource.link_added",
+  ],
   task: ["task.created", "task.status_changed", "task.assigned", "task.deleted", "task.due_changed", "task.priority_changed", "task.created_from_message", "comment.added"],
   member: ["member.joined", "member.invited", "member.role_changed", "member.removed", "member.left"],
   discussion: ["message.sent", "channel.created", "task.created_from_message"],
@@ -62,6 +70,11 @@ function describe(a: Activity): React.ReactNode {
     case "project.deadline_changed": return <>updated deadlines for {b(m.name)}</>;
     case "milestone.updated": return <>updated milestone {b(m.title)}</>;
     case "channel.created": return <>created channel {b(`#${m.channel ?? m.name}`)}</>;
+    case "deliverable.created": return <>added deliverable {b(m.title)}</>;
+    case "deliverable.status_changed": return <>moved deliverable {b(m.title)} to {b(DELIVERABLE_STATUS[m.to as DeliverableStatus]?.label)}</>;
+    case "deliverable.submitted": return <>confirmed submission of {b(m.title)} 🚀</>;
+    case "resource.uploaded": return <>uploaded {b(m.title)}{m.task_id ? " to a task" : m.deliverable_id ? " to a deliverable" : ""}</>;
+    case "resource.link_added": return <>saved link {b(m.title)}</>;
     case "message.sent": return <>posted in {b(`#${m.channel}`)}{m.excerpt ? <span className="text-muted-foreground">: “{m.excerpt}”</span> : null}</>;
     default: return a.action;
   }
@@ -74,6 +87,8 @@ export function activityHref(a: Activity): string | null {
   if (a.action === "channel.created" && a.entity_id) return `${ws}/chat/${a.entity_id}`;
   if (a.entity_type === "task" && a.entity_id && a.project_id && a.action !== "task.deleted") return `${ws}/projects/${a.project_id}/board?task=${a.entity_id}`;
   if (a.entity_type === "milestone" && a.project_id) return `${ws}/projects/${a.project_id}/milestones`;
+  if (a.entity_type === "deliverable" && a.entity_id && a.project_id) return `${ws}/projects/${a.project_id}/deliverables?d=${a.entity_id}`;
+  if (a.entity_type === "resource" && a.project_id) return `${ws}/projects/${a.project_id}/resources`;
   if (a.project_id) return `${ws}/projects/${a.project_id}`;
   if (a.action.startsWith("member.")) return `${ws}/members`;
   return null;

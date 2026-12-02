@@ -1,203 +1,226 @@
-# Implementation & Testing Report — P02 (Team Communication) + P03 (Dashboard & Notifications)
+# Implementation & Testing Report — P05 (Resource & Submission Center)
 
-**Date:** 2 Dec 2026 · Builds on the P0–P1 codebase (report: `docs/REPORT_P0-P1.md`) · Stack unchanged: Next.js 15 · React 19 · TypeScript (strict) · Tailwind 4 · shadcn/ui-style · Supabase (Postgres, Auth, Realtime, Storage)
+**Date:** 3 Dec 2026 · Builds on P0–P1 and P02–P03 (reports in `docs/`) · Stack unchanged: Next.js 15 · React 19 · TypeScript strict · Tailwind 4 · shadcn/ui-style · Supabase (Postgres, Auth, Realtime, **Storage**)
 
-## 1. Architecture assessment (starting point)
+> **Note on P04:** the brief mentions P0–P04 and an "AI Assistant, if already implemented". This codebase contains P0–P1 and P02–P03 only; there is no P04 module, so there was nothing to regression-test for it. P04 was not built, because the brief asks for P05 only.
 
-The P0–P1 codebase already keeps authorization in Postgres: RLS, `SECURITY DEFINER` RPCs, and integrity triggers that force `created_by` and derive `workspace_id`. The P02–P03 work extends that pattern instead of adding new infrastructure:
+## 1. Approach (inspection → reuse)
 
-- **No duplicate entities.** The existing `activity_log` table already holds the actor, workspace, project, entity, action, metadata and timestamp. It is reused and extended with new event types instead of creating `activity_logs`.
-- **`tasks` is reused.** It gains a `source_message_id` column pointing at the message a task was created from.
-- **Writes stay server-side.** Chat, notification and channel writes go through Server Actions validated with Zod, and the database checks them again (RLS, column grants, triggers).
-- **Live updates use Supabase Realtime `postgres_changes`.** Each subscription is narrowly scoped and is removed when its component unmounts.
-- **Reminders run on the server.** A database function generates them, triggered by Supabase Cron or a secret-protected endpoint. Nothing depends on a browser tab being open.
+- **One resource model.** Project library files, external links, **task attachments** and **deliverable attachments** all live in one table (`project_resources`, with optional `task_id` / `deliverable_id`) and use one upload pipeline. No separate attachments table and no duplicated storage logic.
+- **Upload flow, with no service-role key:**
+  1. **Prepare.** The server validates type, size and project membership, then issues a short-lived **signed upload URL** for `<workspace>/<project>/<random>/<file>`.
+  2. **Upload.** The browser uploads straight to the private bucket over XHR, which gives real progress and cancel.
+  3. **Register.** The server inserts the row. A database trigger then verifies the stored object: it exists, sits in the project folder, was uploaded by the caller, and is within the allowed size and type. Size and type are read from Storage's metadata, not from the client. Rejected or cancelled uploads are deleted.
+- **Existing patterns reused:**
+  - `activity_log` for the new events
+  - the existing members, role helpers and RLS style
+  - project tabs and the design-system components
+  - the P03 overview, which now links to the calendar
+- **Templates are typed configuration** (`src/lib/templates.ts`), not database rows. A project and its customised plan are created atomically by one `SECURITY INVOKER` RPC, so RLS still applies.
 
-Integration issues found during the work and fixed:
-
-1. **Realtime auth race (would have affected real Supabase).** The notification subscription started before the browser client had loaded the session, so it joined as **anonymous**. RLS then silently drops every event. The new `subscribeAuthed()` helper sets the user's token before joining and is now used by all four subscriptions (chat, board, comments, notifications).
-2. **Ordering of messages written in one transaction.** These shared the same `now()` timestamp, so their order was arbitrary and paging could skip some. Messages are now stamped with `clock_timestamp()`.
-3. **Mention caret jump.** After choosing a mention with Enter, the next typed character could land at the end of the text. The caret is now restored in a layout effect.
-4. **Channel guard was too strict.** System-created channels (`#general`, project channels) were being treated like client inserts. The guard now distinguishes client writes by database role.
-
-## 2. What was built
-
-### P02 — Team communication
+## 2. P05 features: status
 
 | Requirement | Status |
 |---|---|
-| Workspace channels: `#general` (default) + `#announcements`, create/rename/describe/delete (owner/admin), details panel with access & members | ✅ |
-| Project channels created automatically on project creation (`project_id` set), backfilled for existing projects | ✅ |
-| Realtime messaging: send, receive live, avatar/name/time, edit (with "edited" marker), soft-delete, multiline, grouping, day separators, own-message styling, optimistic send with retry/discard, reconnect banner + catch-up, 40-per-page "load older", scroll-to-newest + "N new messages" pill | ✅ |
-| Replies: `reply_to_id`, quoted preview, click to jump & highlight; deleted originals render a placeholder (no broken references) | ✅ |
-| @Mentions: suggestions + keyboard selection, structured storage (`message_mentions`), distinct rendering (yours highlighted), notification to the mentioned user, members-only | ✅ (also in task comments) |
-| Convert message → task: prefilled editable form, project required for workspace channels, `tasks.source_message_id`, task chip on the message, opens the task | ✅ |
-| Message search (workspace or current channel), sender/date/channel, opens channel at the message | ✅ |
-| Layout: channel list + chat; optional details panel as a sheet (no crowded 3 columns); mobile: compact channel switcher, one panel, composer always reachable | ✅ |
+| Resource Hub | ✅ |
+| ↳ Upload (multi-file, drag & drop, progress, cancel), download, preview (images and PDF), rename, delete with permissions | ✅ |
+| ↳ Search, category filter, sort by date or name; uploader and timestamp shown | ✅ |
+| ↳ Allowed types PDF, DOCX, XLSX, PPTX, PNG, JPG/JPEG, ZIP; 25 MB limit | ✅ |
+| ↳ Private bucket, server-side validation, signed URLs, workspace isolation, deletion permissions | ✅ |
+| Task attachments: upload, show name and type, download, remove with permission, show uploader and time | ✅ (inside the task sheet) |
+| External links: title, URL, description, category, creator, date; only `http(s)` accepted | ✅ |
+| Deliverables | ✅ |
+| ↳ Create, edit, delete; responsible member, deadline, description | ✅ |
+| ↳ Files and links attached, reviewer notes | ✅ |
+| ↳ The 5 statuses; explicit, admin-only submission confirmation | ✅ |
+| Submission Center | ✅ |
+| ↳ Counts per status, overdue, upcoming deadlines | ✅ |
+| ↳ Readiness = (approved + submitted) / total × 100, with zero deliverables handled | ✅ |
+| ↳ Ready / incomplete / responsible / needs-review views and a visual checklist | ✅ |
+| Calendar | ✅ |
+| ↳ Month and agenda views, month navigation, filters by project and event type | ✅ |
+| ↳ Event details and navigation to the related item | ✅ |
+| ↳ Sources: tasks, milestones, registration and submission deadlines, deliverables (no copied records) | ✅ |
+| Templates | ✅ |
+| ↳ 5 templates, each with stages (as milestones), tasks and deliverables | ✅ |
+| ↳ Customisable before creation: untick, rename, add items, set priority | ✅ |
+| Project navigation: Overview · Task Board · Discussion · Milestones · Resources · Deliverables · Submission Center · Calendar | ✅ (no sidebar clutter; workspace calendar is linked from the Overview) |
 
-### P03 — Dashboard & notifications
+**Incomplete features:** none from the P05 brief. See §6 for deliberate scope decisions.
 
-| Requirement | Status |
-|---|---|
-| Workspace overview: greeting + date + nudge, active projects, total/completed/in-progress/overdue (one compact "pulse" strip, not many cards), upcoming deadlines (competition + milestones), recent activity, team members | ✅ |
-| Project overview: name/category/organizer/deadlines/status (existing), completion %, task distribution, upcoming milestones, overdue tasks, recent discussion, recent activity | ✅ |
-| My Tasks: Due today / Upcoming / Overdue / In progress / Completed; filters by project, status, priority; sort by deadline; search | ✅ |
-| Activity feed from real events with avatars and filters (All / Projects / Tasks / Members / Discussion + project); workspace-isolated | ✅ |
-| Notifications: 8 required types (+ `TASK_DEADLINE_APPROACHING`), bell, unread count (live), dropdown, notification center, mark read / mark all, deep links, dedup key, recipient-only access | ✅ |
-| Deadline reminders: 24h window, idempotent, skips done tasks / closed projects, members only; Supabase Cron SQL + secret-protected endpoint + `vercel.json` | ✅ (scheduler must be switched on, see §6) |
-| Navigation: Main / Collaboration (Team Chat, Activity) / Workspace; bell; profile menu; workspace switcher | ✅ (bell sits in the sidebar header on desktop, top bar on mobile) |
+## 3. Database changes: `20261205000006_resources_deliverables.sql` (additive)
 
-## 3. Database changes
+- **Enums:** `resource_kind`, `resource_category` (8 categories), `deliverable_status` (5 statuses).
+- **`project_resources` table**
+  - Fields:
+    - `workspace_id`, derived from the project
+    - `project_id`
+    - optional `task_id` / `deliverable_id`, with cascade
+    - `kind`, `category`, `title`, `description`
+    - `file_name`, unique `storage_path`, `mime_type`, `size_bytes`
+    - `external_url`
+    - `created_by` and timestamps
+  - CHECK constraints:
+    - a file has a storage path, a link has a URL (never both)
+    - at most one parent (task or deliverable)
+    - `http(s)` URL pattern, size ≤ 25 MB
+  - Indexes: by project, task, deliverable, and a trigram index on title.
+- **`project_deliverables` table**
+  - Fields:
+    - `workspace_id` (derived), `project_id`
+    - `title`, `description`, `assignee_id`, `status`, `due_at` (timestamptz), `position`
+    - `reviewer_notes`, `reviewed_by/at`, `submitted_by/at`
+    - `created_by` and timestamps
+  - Indexes on project, workspace + due date, and assignee.
+- **Triggers:**
+  - `deliverables_guard`:
+    - The assignee must be a workspace member.
+    - Only owners/admins can approve, write reviewer notes, or move anything into or out of approved/submitted.
+    - `submitted` can only be set through `confirm_deliverable_submission()`.
+    - Reviewer and submitter, with timestamps, are recorded automatically.
+  - `resources_guard`:
+    - Parents must belong to the same project.
+    - Registered files are verified against `storage.objects`: path, owner, real size, type and extension.
+    - Fields other than title, description and category are immutable.
+  - Activity events: `deliverable.created`, `deliverable.status_changed`, `deliverable.submitted`, `resource.uploaded`, `resource.link_added`.
+- **RPCs:** `confirm_deliverable_submission(id)` and `create_project_with_plan(workspace, project, milestones, deliverables, tasks)`. Both are `SECURITY INVOKER` with size caps, and the second is atomic.
+- **RLS and grants:**
+  - Members read.
+  - Resources: any member adds; the uploader or an owner/admin edits or deletes.
+  - Deliverables: any member creates; owners/admins, the creator or the assignee edit; owners/admins or the creator delete.
+  - Column-level insert/update grants prevent changing derived or audit fields.
+- **Storage:** private bucket `project-files` (25 MB, MIME allow-list). Policies: members read; members upload only into a project folder of their own workspace; the uploader or an owner/admin deletes; no update policy.
+- **Upgrade check:** applying migration 6 to a database with P0–P03 data kept every row.
 
-**Migration 4 — `20261203000004_team_communication.sql`** (additive)
+## 4. Storage configuration requirements
 
-- New tables, all with foreign keys, indexes and RLS:
-  - `channels`: unique `(workspace_id, name)`; `project_id` unique and nullable
-  - `messages`: `workspace_id` derived from the channel; `reply_to_id` uses `on delete set null`; trigram index on `body` for search
-  - `message_mentions`: unique `(message_id, mentioned_user_id)`
-- `tasks.source_message_id → messages.id` (`on delete set null`), validated by a trigger (same workspace, live message, immutable after creation).
-- Triggers:
-  - create default channels and project channels
-  - guard messages: sender forced to caller, structure immutable, reply must be in the same channel, soft delete, edit marker
-  - validate mentions (members only, sender only)
-- RPCs: `send_message`, `edit_message` (`SECURITY INVOKER`, so RLS applies).
-- Column grants: clients can only insert `(channel_id, body, reply_to_id)` and only update `(body, deleted_at)`.
+- Run migration 6. It creates the bucket, its limits and its policies; no Dashboard clicks are needed.
+- Keep the project's global Storage upload limit **≥ 25 MB** (Storage → Settings).
+- **No new environment variables.** No service-role key is used anywhere.
 
-**Migration 5 — `20261203000005_notifications_activity.sql`** (additive)
+## 5. Tests performed
 
-- `notifications`: unique `(recipient_id, deduplication_key)`. RLS limits reads, `read_at` updates and deletes to the recipient; clients can't insert.
-- `notify()` is the single writer. It never notifies the actor and never notifies non-members (except invitations).
-- Notification triggers for task assignment, status changes, comments, comment mentions (new `task_comments.mentioned_user_ids`), message mentions, and invitations (`create_workspace_invite` re-defined with the same signature).
-- New activity events, written by triggers:
-  - Tasks: deadline/priority changes, created from a message
-  - Projects: deadline changes
-  - Milestones: updates
-  - Members: invited, role changed, removed, left
-  - Chat: channel created, message posted (throttled to 1 per user per channel per 15 min)
-- `generate_deadline_reminders()` (idempotent) and `run_scheduled_reminders(secret)`, with the secret hash in the unexposed `private` schema.
-- Realtime publication: `messages`, `channels`, `notifications`.
-
-**Upgrade check:** applying 4–5 on a database with existing P0–P1 data (including two projects with the same name) kept all rows and backfilled `#general`, `#announcements`, `gemastik-xix` and `gemastik-xix-2`.
-
-## 4. Testing report
-
-### 4.1 Static checks & unit tests (code-level)
+### 5.1 Static checks, build and unit tests (code-level)
 
 | Check | Result |
 |---|---|
 | `npx tsc --noEmit` (strict) | ✅ pass |
-| `npm run lint` (ESLint, next + TS) | ✅ 0 errors, 0 warnings |
-| `npm run build` | ✅ pass, 25 routes (incl. `/api/cron/deadline-reminders`) + middleware |
-| `npm test` (Vitest) | ✅ 11/11: progress, timezone dates, ordering, sorting, mention helpers |
+| `npm run lint` | ✅ 0 errors, 0 warnings |
+| `npm run build` | ✅ pass: 31 routes (new: resources, deliverables, submission, project calendar, discussion, workspace calendar) + middleware |
+| `npm test` (Vitest) | ✅ **22/22**: readiness formula (incl. zero deliverables), overdue rules, file-type/size/MIME validation, safe file names, the 5 templates, suggestions, date shifting, calendar grid and month navigation, plus the earlier P0–P03 unit tests |
 
-### 4.2 Database security tests: real PostgreSQL 16 (`npm run test:db`) ✅ 36/36
+### 5.2 Database security tests: real PostgreSQL 16 (`npm run test:db`) ✅ **46/46**
 
-These run against a local throwaway PostgreSQL with Supabase stand-ins for `auth`, `storage` and roles. Every query runs as `authenticated`/`anon` with JWT claims, as PostgREST does. The 13 new P02–P03 tests cover:
+The 10 new P05 tests cover:
 
-- **Channels:** only owners/admins manage them; `#general` and project channels can't be renamed or deleted; outsiders can't see them.
-- **Messages:** sender impersonation is rejected; outsiders and anon can't read or write; empty bodies are rejected.
-- **Replies:** cross-channel and cross-workspace replies are rejected, as are replies to deleted messages.
-- **Mentions:** outsiders can't be mentioned; one notification per mention, even after an edit; self-mentions don't notify; mentions can't be forged on another user's message.
-- **Edit and delete:** only your own messages; admins can moderate; a soft delete keeps the row and blanks the body; hard deletes and `sender_id` changes are blocked.
-- **Message → task:** the project must be in the message's workspace; `source_message_id` is immutable; the assignment notification fires.
-- **Notifications:**
-  - Each event type fires correctly: status changes, comments, mentions in comments.
-  - Recipients only, and no inserts, forged `notify()` calls, recipient changes or marking others' notifications as read.
-  - Mark-all works.
-- **Invitations:** an email invite notifies an existing account with a working link.
-- **Reminders:**
-  - Run 1 creates them and run 2 creates **0** (idempotent); done tasks are skipped and only members are notified.
-  - `generate_deadline_reminders` can't be called by users; `run_scheduled_reminders` rejects missing or wrong secrets; the `private` schema is unreadable.
-- **Activity and membership:** new event types are recorded and throttled, with no cross-workspace reads; a removed member loses chat access immediately.
-- **Workspace delete:** chat, notifications and activity are removed by cascade.
+- **Bucket:** private, 25 MB, MIME allow-list.
+- **Storage policies:** outsiders can't upload into or read a workspace; an object in the wrong project folder is rejected; deletes only by the uploader or an owner/admin.
+- **File registration** is verified against Storage:
+  - Size comes from Storage, not the client.
+  - Registering someone else's upload is rejected.
+  - Missing objects, disallowed types (HTML), wrong extensions and oversized files (> 25 MB) are rejected.
+- **Links:** `javascript:`, `ftp:`, `data:` and malformed URLs are rejected.
+- **Permissions:** outsiders are blind; rename and delete only by the uploader or an owner/admin; URLs are immutable.
+- **Task attachments:** the task must be in the same project; attachments cascade with the task.
+- **Deliverables:**
+  - Clients can't create pre-approved items.
+  - The assignee must be a member.
+  - The assignee can request review but can't approve or write reviewer notes.
+  - The owner approves, and **approval leaves `submitted_at` null**.
+- **Submission:**
+  - Direct `status = 'submitted'` is rejected.
+  - A member's confirm call is rejected; the owner's succeeds and records who and when.
+  - Reopening by a member is rejected.
+  - Activity is logged.
+- **Templates RPC:** members can't use it; the owner creates 2 milestones, 2 deliverables, 2 tasks and the project channel; a bad item rolls the whole project back (atomic).
 
-The 23 P0–P1 tests still pass (regression).
+All 36 earlier P0–P03 tests still pass.
 
-### 4.3 Browser end-to-end tests (Playwright + Chrome): 58 checks ✅
+### 5.3 Browser end-to-end (Playwright + Chrome) ✅ **87 checks, 0 console errors**
 
-| Suite | Checks | Result |
-|---|---|---|
-| P0–P1 flow 1: register → onboarding → project → tasks → drag & drop → progress → task edits → comments → milestones → project edit | 14 | ✅ |
-| P0–P1 flow 2: invite join, member/admin permissions, outsider 404s, role change, revoke invite, My Tasks, responsive, logout/login | 15 | ✅ |
-| P0–P1 flow 3: mobile nav, task sheet, sidebar collapse | 1 | ✅ |
-| **P02–P03 flow** (two simultaneous accounts + an outsider) | 28 | ✅ |
+| Suite | Checks |
+|---|---|
+| P0–P1 flow 1 (auth, onboarding, tasks, drag & drop, progress, comments, milestones, project edit) | 14 ✅ |
+| P0–P1 flow 2 (invites, roles, isolation, member management, My Tasks, responsive, login/logout) | 15 ✅ |
+| P0–P1 flow 3 (mobile nav, sidebar) | 1 ✅ |
+| P02–P03 (two live users: channels, realtime chat, replies, mentions, edit/delete, message → task, notifications, cron endpoint, search, pagination, activity, dashboards, isolation, mobile chat) | 28 ✅ |
+| **P05** | **29 ✅** |
 
-The P02–P03 flow covers:
+All suites were re-run in order on one fresh database against the final P05 build.
 
-- **Channels:** default and project channels listed; admin creates a channel.
-- **Messaging, with two live accounts:**
-  - A message reaches the second account **without a reload** and is persisted.
-  - Multiline text keeps its line breaks.
-  - A reply with an @mention, chosen by keyboard, shows its preview and highlight.
-  - The mention notification updates the bell live.
-  - Clicking the reply preview highlights the original.
-  - Edits and deletes appear live for the other user.
-  - There's no edit option on someone else's message.
-- **Message → task:**
-  - Workspace-channel messages require choosing a project.
-  - The task is created with `source_message_id`.
-  - The chip on the message opens the board with the task.
-- **Notifications:**
-  - An assignment notification arrives live and the unread count goes up.
-  - Clicking it marks it read and navigates to the task.
-  - Mark-all-read persists.
-- **Cron endpoint:** returns 401 without a secret and with a wrong one. With the correct secret, run 1 created reminders and run 2 created 0. The assignee sees "Task due today".
-- **Search:** results show sender, channel and date, and jump to the message.
-- **Pagination:** 65 messages load as 40, then "load older" brings in the rest, in chronological order.
-- **Activity filters:** Discussion and Members.
-- **Dashboards:**
-  - The overview pulse numbers equal the database counts.
-  - The project overview shows distribution and discussion.
-  - My Tasks shows "Due today" and the project/priority filters work.
-- **Isolation:** an outsider gets 404 on another workspace's chat and activity.
-- **Mobile at 390 px:**
-  - Chat: no horizontal overflow, composer in view, channel switcher works.
-  - Overview, My Tasks, Activity and Notifications: no horizontal overflow.
+The P05 suite covers:
 
-Browser console errors during the P02–P03 run: **none**.
+- **Template creation:** Business Plan template, customised (one task unticked, one deliverable renamed, one added). The database then held exactly 6 milestones, 7 deliverables and 11 tasks, with the "Final submission" milestone dated on the deadline.
+- **Uploads:** two files uploaded with progress, and an `.exe` rejected. The row and private object exist, with size and type taken from Storage.
+- **Preview:** image rendered (natural width checked) and PDF opened in the viewer.
+- **Download:** the signed-URL download returns the original bytes and file name.
+- **Rename and re-categorise.**
+- **Links:**
+  - A `javascript:` link is rejected.
+  - An https link is saved and opens with `noopener`.
+  - An empty title falls back to the hostname.
+- **Hub controls:** filter, search and sort work.
+- **Delete:** removes the row **and the stored object**.
+- **Task attachment:**
+  - An XLSX is uploaded inside the task sheet, linked to the task, and shows its type and uploader.
+  - It downloads, appears under "Task files" in the Hub, and can be removed.
+- **Readiness:** 0 / 7 at the start.
+- **Deliverable workflow:**
+  - Responsible member and deadline set; the database holds 21:00 in Asia/Jakarta.
+  - Start → review → reviewer notes → approve. The database confirms **approved without `submitted_at`**.
+  - A link and a file are attached.
+  - Explicit **Confirm submission** dialog, recording who and when.
+  - Quick status change from the list; custom deliverable added.
+- **Submission Center:** 2/8 = 25 % matches the database; checklist states are correct; confirming from the checklist updates the tracker; overdue is counted; a project with zero deliverables shows an empty state.
+- **Calendar:**
+  - January shows the competition submission deadline, deliverable deadlines and milestones.
+  - Type filter works; event details show local time (21:00); Open goes to the deliverable.
+  - Agenda count matches the database; the project filter works; project calendar tab and month navigation work.
+- **Isolation:** an outsider gets 404 on all four P05 pages and the workspace calendar.
+- **Mobile (390 px):** no horizontal overflow on Resources, Deliverables, Submission Center and Calendar.
 
-### 4.4 ⚠️ What this testing is, and is not
+**Bugs found by these tests and fixed:**
 
-There were no Supabase credentials, and the sandbox can't download Supabase's servers. So:
+1. **The two P05 guard triggers were `SECURITY DEFINER`.** Inside them, `current_user` was the function owner, so client-side restrictions never applied. Found by the database tests; the triggers are now invoker-rights.
+2. **Background refresh wiped in-progress edits.** After a status change, the page refresh re-synced the deliverable sheet and erased reviewer notes being typed. Unsaved edits are now preserved, and saved forms re-sync.
+3. **Link titles got the hostname glued on.** The dialog pre-filled the title with the hostname, so typing a title produced "docs.google.comPitch deck…". The hostname is now only a placeholder and the fallback when the title is left empty.
+4. **Orphaned files.** Deleting a task, a deliverable or a whole project would have left stored files behind. Those actions now remove the files too.
 
-- The browser tests ran against a **test-only shim** (not included in the ZIP). It implements the subset of Supabase **Auth**, **PostgREST** and **Realtime** (Phoenix `postgres_changes` protocol) that this app uses. Every query and every realtime event check runs on the **real migrated PostgreSQL as the `authenticated` role**, so RLS, triggers, RPCs and notification logic were exercised for real.
-- **Not tested against live Supabase infrastructure:**
-  - Supabase's actual Realtime server: the protocol was emulated, and the client code follows the documented API.
-  - Supabase Cron/`pg_cron` scheduling itself: the function it calls was tested.
-  - Email delivery.
-  - The migrations on Supabase's own Postgres. They only use standard Supabase objects (`auth.uid()`, `extensions.pg_trgm`, `extensions.pgcrypto`, `supabase_realtime`, `storage.*`).
-- **No claim is made** that realtime or RLS integration tests ran against a live Supabase project.
+### 5.4 ⚠️ What requires a live Supabase project (not executed here)
 
-**Recommended first check after connecting:** follow `SUPABASE_SETUP.md` §7 with two browsers.
+There were no credentials, and Supabase's servers can't be installed in this sandbox. The browser tests ran against a **test-only shim** (not included in the ZIP). It emulates the Supabase Auth, PostgREST, Realtime and **Storage** endpoints this app uses:
 
-## 5. Commands
+- Every database call and every storage permission check runs on the **real migrated PostgreSQL**, as the user's role and against the real `storage.objects` RLS policies.
+- Files are written to local disk.
+- Bucket size and type limits are enforced as Supabase does.
+
+**Please run these once against your project:**
+
+- Upload, preview and download through the **real Supabase Storage API**: signed upload URLs, signed download URLs, `Content-Disposition` on downloads, and the 25 MB / MIME limits enforced by Storage itself.
+- PDF preview inside the in-app viewer, served from Supabase's domain.
+- The migration on Supabase's own Postgres. It only uses standard objects: `storage.buckets/objects` with `owner_id`, `metadata`, and the `pg_trgm` extension.
+
+## 6. Known limitations
+
+- **No in-app preview for DOCX, XLSX, PPTX or ZIP**; those download instead. Browsers can't render Office files without a third-party viewer, which would mean sending private files elsewhere.
+- **File content isn't scanned** (no antivirus or magic-number sniffing). Type checks use the extension, the declared MIME type and Storage's metadata.
+- **Files are immutable.** Replace a file by uploading a new one and deleting the old.
+- **If the network drops between "file deleted from the list" and "file deleted from Storage"**, the stored file can be left orphaned. The error is logged; there's no background cleanup job yet.
+- **Deleting a whole workspace** removes all database rows, but the stored project files have no workspace-level cleanup yet. Delete projects first if storage space matters.
+- **Template dates are only computed when a submission deadline is set.** Each date can be edited afterwards on its milestone, task or deliverable page, but not inside the template editor.
+- **Deliverable deadlines aren't yet part of deadline-reminder notifications** (the P03 reminders cover tasks, milestones and competition deadlines).
+- **The calendar is read-only** (no drag to reschedule) and uses the app-wide timezone (`NEXT_PUBLIC_APP_TIMEZONE`).
+- **Carried over:** no dark mode; one app-wide timezone.
+
+## 7. Local setup
 
 ```bash
 npm install
-cp .env.example .env.local        # Supabase URL + anon key (+ CRON_SECRET only for option B)
-# run supabase/migrations/*.sql in order (or only 4 & 5 if 1–3 are already applied)
-# switch on reminders: supabase/cron/deadline_reminders.sql (option A or B)
+cp .env.example .env.local          # Supabase URL + anon key (no new variables in P05)
+# Run supabase/migrations/*.sql in order (upgrading from P02–P03: only 20261205000006_*)
 npm run dev
 npm run lint && npm run typecheck && npm test && npm run build
-npm run test:db                   # needs local PostgreSQL server binaries
+npm run test:db                     # needs local PostgreSQL server binaries
 ```
 
-## 6. Needs manual Supabase configuration
-
-| Item | Where |
-|---|---|
-| Run migrations 4 & 5 | SQL editor or `supabase db push` |
-| Realtime switched on for the project; publication contains the 6 tables (done by the migrations) | Project Settings → Realtime / Database → Publications |
-| Deadline reminder scheduler (Supabase Cron **or** Vercel Cron + `CRON_SECRET` + hash) | `SUPABASE_SETUP.md` §6b |
-| Auth redirect URLs / email templates (unchanged from P0–P1) | `SUPABASE_SETUP.md` §4 |
-
-## 7. Known issues & limitations
-
-- **No unread counts per channel** (beyond mentions in the bell), and no typing indicators or presence. Both were left out to keep realtime traffic low.
-- **The Realtime fallback is catch-up on reconnect.** If the socket stays down, the banner shows "Reconnecting" and messages appear on the next successful connection or page load.
-- **The notification bell counts unread items across all of a user's workspaces**; each item links into its own workspace.
-- **Search is substring search** (trigram-indexed `ILIKE`), not ranked full-text or semantic search, as the brief specified.
-- **Edits keep no history.** The "edited" marker and time show, but not earlier versions.
-- **Admins can delete (moderate) others' messages but not edit them.**
-- **Task reminders use the due date** (date-only) in `NEXT_PUBLIC_APP_TIMEZONE`, firing for tasks due today or tomorrow. Competition deadlines use the exact timestamp (< 24h).
-- **Message activity is throttled** to one "posted in #channel" entry per user per channel per 15 minutes, to keep the feed readable.
-- **Carried over from P0–P1:** no dark mode, link-based invites (an invitation now also notifies an existing account in-app), and one app-wide timezone.
+Then follow `SUPABASE_SETUP.md` §6 (Storage) and §7 (try it).

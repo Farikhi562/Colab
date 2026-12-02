@@ -93,9 +93,13 @@ export async function moveTaskAction(workspaceId: string, input: unknown): Promi
 export async function deleteTaskAction(workspaceId: string, taskId: string): Promise<ActionResult> {
   if (!uuid.safeParse(taskId).success) return fail("Invalid task");
   const supabase = await createClient();
+  // Attachment rows cascade with the task; their stored files must be removed explicitly.
+  const { data: files } = await supabase.from("project_resources").select("storage_path").eq("task_id", taskId).not("storage_path", "is", null);
   const { data, error } = await supabase.from("tasks").delete().eq("id", taskId).select("id, project_id");
   if (error) return fail(friendlyDbError(error));
   if (!data?.length) return fail("Only owners, admins, or the task creator can delete it.");
+  const paths = (files ?? []).map((f) => f.storage_path as string);
+  if (paths.length) await supabase.storage.from("project-files").remove(paths);
   revalidateTaskViews(workspaceId, data[0]?.project_id as string);
   return { ok: true, data: undefined, message: "Task deleted" };
 }

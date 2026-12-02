@@ -28,7 +28,8 @@ create table storage.buckets (
 );
 create table storage.objects (
   id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id),
-  name text, owner uuid
+  name text, owner uuid, owner_id text, metadata jsonb, created_at timestamptz default now(),
+  unique (bucket_id, name)
 );
 alter table storage.objects enable row level security;
 grant all on storage.objects to authenticated;

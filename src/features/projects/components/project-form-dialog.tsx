@@ -14,7 +14,11 @@ import { COMPETITION_CATEGORIES, PROJECT_ICONS, PROJECT_STATUS, PROJECT_STATUS_K
 import { toDateTimeLocal } from "@/lib/dates";
 import type { ColorKey, Project } from "@/lib/types";
 import { projectSchema } from "@/lib/validation";
-import { createProjectAction, updateProjectAction } from "../actions";
+import { cn } from "@/lib/utils";
+import { createProjectAction, createProjectWithPlanAction, updateProjectAction } from "../actions";
+import { getTemplate } from "@/lib/templates";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { PlanEditor, TemplatePicker, planFromTemplate, planToRows, type Plan } from "./template-plan";
 
 interface ProjectFormDialogProps {
   workspaceId: string;
@@ -42,18 +46,43 @@ export function ProjectFormDialog({ workspaceId, project, open, onOpenChange }: 
     [project],
   );
   const form = useForm({ resolver: zodResolver(projectSchema), defaultValues: defaults });
+  const [step, setStep] = React.useState<"template" | "details" | "plan">(isEdit ? "details" : "template");
+  const [templateId, setTemplateId] = React.useState<string | null>(null);
+  const [plan, setPlan] = React.useState<Plan | null>(null);
   const { errors, isSubmitting } = form.formState;
   const icon = form.watch("icon");
   const color = form.watch("color") as ColorKey;
 
   React.useEffect(() => {
-    if (open) form.reset(defaults);
-  }, [open, defaults, form]);
+    if (open) {
+      form.reset(defaults);
+      setStep(isEdit ? "details" : "template");
+      setTemplateId(null);
+      setPlan(null);
+    }
+  }, [open, defaults, form, isEdit]);
+
+  function chooseTemplate(id: string | null) {
+    setTemplateId(id);
+    const t = getTemplate(id);
+    setPlan(t ? planFromTemplate(t) : null);
+    if (t) {
+      if (!form.getValues("category")) form.setValue("category", t.category);
+      form.setValue("icon", t.emoji);
+    }
+  }
+  const submissionDate = (form.watch("submissionDeadline") || "").slice(0, 10) || null;
 
   const onSubmit = form.handleSubmit(async (values) => {
+    if (!isEdit && plan && step === "details") {
+      setStep("plan");
+      return;
+    }
     const res = isEdit
       ? await updateProjectAction(workspaceId, project!.id, values)
-      : await createProjectAction(workspaceId, values);
+      : plan
+        ? await createProjectWithPlanAction(workspaceId, values, planToRows(plan, submissionDate))
+        : await createProjectAction(workspaceId, values);
     if (!res.ok) {
       toast.error(res.error);
       return;
@@ -72,12 +101,28 @@ export function ProjectFormDialog({ workspaceId, project, open, onOpenChange }: 
       <DialogContent className="sm:max-w-2xl">
         <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader>
-            <DialogTitle>{isEdit ? "Edit project" : "New competition project"}</DialogTitle>
+            <DialogTitle>{isEdit ? "Edit project" : step === "template" ? "Start a competition project" : step === "plan" ? "Customize your plan" : "New competition project"}</DialogTitle>
             <DialogDescription>
-              {isEdit ? "Update competition details and deadlines." : "Set up the basics. You can always change these later."}
+              {isEdit
+                ? "Update competition details and deadlines."
+                : step === "template"
+                  ? "Pick a template to get suggested milestones, deliverables and tasks, or start blank."
+                  : step === "plan"
+                    ? `Based on “${getTemplate(templateId)?.name}”. Nothing is created until you confirm.`
+                    : "Set up the basics. You can always change these later."}
             </DialogDescription>
           </DialogHeader>
-          <DialogBody className="flex flex-col gap-5">
+          {step === "template" && (
+            <DialogBody>
+              <TemplatePicker value={templateId} onChange={chooseTemplate} />
+            </DialogBody>
+          )}
+          {step === "plan" && plan && (
+            <DialogBody>
+              <PlanEditor plan={plan} onChange={setPlan} submissionDate={submissionDate} />
+            </DialogBody>
+          )}
+          <DialogBody className={cn("flex flex-col gap-5", step !== "details" && "hidden")}>
             <div className="flex items-start gap-4">
               <IconPicker
                 icon={icon}
@@ -123,8 +168,19 @@ export function ProjectFormDialog({ workspaceId, project, open, onOpenChange }: 
             </Field>
           </DialogBody>
           <DialogFooter>
+            {!isEdit && step !== "template" ? (
+              <Button type="button" variant="ghost" className="sm:mr-auto" onClick={() => setStep(step === "plan" ? "details" : "template")} disabled={isSubmitting}>
+                <ArrowLeft /> Back
+              </Button>
+            ) : null}
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-            <Button type="submit" loading={isSubmitting}>{isEdit ? "Save changes" : "Create project"}</Button>
+            {step === "template" ? (
+              <Button type="button" onClick={() => setStep("details")}>Continue <ArrowRight /></Button>
+            ) : (
+              <Button type="submit" loading={isSubmitting}>
+                {isEdit ? "Save changes" : plan && step === "details" ? <>Next: customize plan <ArrowRight /></> : "Create project"}
+              </Button>
+            )}
           </DialogFooter>
         </form>
       </DialogContent>

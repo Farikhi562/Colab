@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COLOR_KEYS, MILESTONE_STATUS_KEYS, PROJECT_STATUS_KEYS, TASK_PRIORITY_KEYS, TASK_STATUS_KEYS } from "@/lib/constants";
+import { COLOR_KEYS, DELIVERABLE_STATUS_KEYS, MILESTONE_STATUS_KEYS, RESOURCE_CATEGORY_KEYS, PROJECT_STATUS_KEYS, TASK_PRIORITY_KEYS, TASK_STATUS_KEYS } from "@/lib/constants";
 
 /** Optional text field: trims, turns "" into null. */
 const optionalText = (max: number) =>
@@ -183,4 +183,84 @@ export const searchMessagesSchema = z.object({
   workspaceId: uuid,
   query: z.string().trim().min(2, "Type at least 2 characters").max(100),
   channelId: uuid.nullable().optional(),
+});
+
+// ─── P05: resources & deliverables ─────────────────────────────────────────
+
+const optionalUuid = uuid.nullable().optional().transform((v) => v ?? null);
+
+export const safeUrl = z
+  .string()
+  .trim()
+  .max(2048, "URL is too long")
+  .refine((v) => {
+    try {
+      const u = new URL(v);
+      return (u.protocol === "https:" || u.protocol === "http:") && u.hostname.includes(".");
+    } catch {
+      return false;
+    }
+  }, "Enter a valid http(s) link, e.g. https://figma.com/…");
+
+export const resourceCategorySchema = z.enum(RESOURCE_CATEGORY_KEYS as [string, ...string[]]);
+
+export const prepareUploadSchema = z.object({
+  projectId: uuid,
+  fileName: z.string().trim().min(1).max(200),
+  size: z.number().int().positive(),
+  mimeType: z.string().max(200).optional().default(""),
+});
+
+export const registerFileSchema = z.object({
+  projectId: uuid,
+  taskId: optionalUuid,
+  deliverableId: optionalUuid,
+  path: z.string().min(10).max(400),
+  fileName: z.string().trim().min(1).max(200),
+  title: z.string().trim().min(1).max(160),
+  category: resourceCategorySchema.default("other"),
+  description: optionalText(1000),
+});
+
+export const linkSchema = z.object({
+  // Optional: falls back to the link's hostname.
+  title: z.string().trim().max(160, "Max 160 characters").optional().default(""),
+  url: safeUrl,
+  description: optionalText(1000),
+  category: resourceCategorySchema,
+});
+
+export const addLinkSchema = linkSchema.extend({
+  projectId: uuid,
+  taskId: optionalUuid,
+  deliverableId: optionalUuid,
+});
+
+export const resourceEditSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(160, "Max 160 characters"),
+  description: optionalText(1000),
+  category: resourceCategorySchema,
+});
+
+export const deliverableSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(160, "Max 160 characters"),
+  description: optionalText(4000),
+  assigneeId: z
+    .string()
+    .optional()
+    .nullable()
+    .transform((v) => (v && v !== "unassigned" ? v : null))
+    .refine((v) => v === null || uuid.safeParse(v).success, "Invalid assignee"),
+  dueAt: dateTimeLocal,
+  status: z.enum(DELIVERABLE_STATUS_KEYS.filter((s) => s !== "submitted") as [string, ...string[]]),
+});
+
+export const reviewerNotesSchema = z.object({ notes: optionalText(4000) });
+
+export type DeliverableInput = z.input<typeof deliverableSchema>;
+
+export const projectPlanSchema = z.object({
+  milestones: z.array(z.object({ title: z.string().trim().min(1).max(120), dueDate: dateOnly })).max(30),
+  deliverables: z.array(z.object({ title: z.string().trim().min(1).max(160), dueDate: dateOnly })).max(40),
+  tasks: z.array(z.object({ title: z.string().trim().min(1).max(200), priority: z.enum(TASK_PRIORITY_KEYS as [string, ...string[]]), dueDate: dateOnly })).max(80),
 });

@@ -213,7 +213,10 @@ export default async function OverviewPage({
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">
-          <Panel title="Upcoming deadlines">
+          <Panel
+            title="Upcoming deadlines"
+            action={<Link href={`/w/${workspaceId}/calendar`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">Calendar <ArrowRight className="size-3.5" /></Link>}
+          >
             {deadlines.length === 0 ? (
               <EmptyState compact emoji="📅" title="Nothing due in the next 2 weeks" description="Competition deadlines and milestones show up here." className="border-none bg-transparent" />
             ) : (

@@ -25,7 +25,7 @@ NEXT_PUBLIC_APP_TIMEZONE=Asia/Jakarta
 
 ## 3. Run the database migrations
 
-The five files in `supabase/migrations/` must run **in order**. If you already ran 1–3 for P0–P1, just run **4 and 5**; they're additive and backfill channels for existing workspaces and projects without touching existing data.
+The six files in `supabase/migrations/` must run **in order**. Upgrading? Run only the ones you haven't applied yet: after P0–P1 run **4, 5, 6**; after P02–P03 run just **6**. All are additive and keep existing data.
 
 | File | Contents |
 |---|---|
@@ -33,6 +33,7 @@ The five files in `supabase/migrations/` must run **in order**. If you already r
 | `20261202000002_functions_and_triggers.sql` | Authorization helpers, integrity triggers, activity log triggers, RPCs (workspace, invites, roles) |
 | `20261202000003_rls_policies.sql` | RLS policies, table/column/function grants, realtime publication, `avatars` storage bucket + policies |
 | `20261203000004_team_communication.sql` | **P02**: `channels`, `messages`, `message_mentions`, `tasks.source_message_id`, `send_message`/`edit_message` RPCs, triggers, RLS, trigram search index, channel backfill |
+| `20261205000006_resources_deliverables.sql` | **P05**: private `project-files` bucket + storage policies, `project_resources` (files & links, incl. task/deliverable attachments), `project_deliverables`, `confirm_deliverable_submission()`, `create_project_with_plan()`, RLS, activity triggers |
 | `20261203000005_notifications_activity.sql` | **P03**: `notifications` (+ RLS), notification triggers, comment mentions, extra activity events, `generate_deadline_reminders()`, `run_scheduled_reminders()` and `private.scheduler_secrets` |
 
 **Option A — SQL Editor (simplest):** Dashboard → **SQL Editor** → New query → paste file 1 → **Run**. Repeat for files 2 and 3.
@@ -99,9 +100,25 @@ Migrations 3–5 add `tasks`, `task_comments`, `project_milestones`, `messages`,
 
 If chat, the board or the bell doesn't update live, check **Database → Publications → supabase_realtime** and make sure those six tables are listed. Also make sure Realtime is enabled for the project (**Project Settings → Realtime**).
 
-## 6. Storage (avatars)
+## 6. Storage
 
-Migration 3 creates a public `avatars` bucket (2 MB limit; png/jpeg/webp/gif). Users can only write inside `avatars/<their-user-id>/`. The server action also rejects avatar URLs that don't point to the user's own folder in this bucket.
+**Avatars (migration 3):** public `avatars` bucket (2 MB; png/jpeg/webp/gif). Users can only write inside `avatars/<their-user-id>/`.
+
+**Project files (migration 6), required for Resources, task attachments and deliverable files:**
+
+- Bucket `project-files` is **private**, `file_size_limit = 25 MB`, allowed MIME types: PDF, DOCX, XLSX, PPTX, PNG, JPEG, ZIP. The migration creates or updates it; there's nothing to click.
+- Object paths: `<workspace_id>/<project_id>/<random>/<file name>`.
+- Policies on `storage.objects`: members read; members upload only into a project of their workspace; uploader or owner/admin delete; no updates (no overwrites).
+- No service-role key is used. Uploads use **signed upload URLs** created with the user's session; downloads use **signed URLs** that expire in 60 s (download) / 10 min (preview).
+
+Verify:
+
+```sql
+select id, public, file_size_limit, allowed_mime_types from storage.buckets where id = 'project-files';
+select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname like 'project-files%';
+```
+
+If you manage storage limits globally (Dashboard → **Storage → Settings → Upload file size limit**), keep it **≥ 25 MB**; the global limit wins over the bucket limit.
 
 ## 6b. Deadline reminders (scheduler) — required for reminder notifications
 
@@ -137,7 +154,8 @@ npm run dev
 2. In onboarding (or **Members → Invite**), generate an invite link.
 3. Open the link in a private window and register a second account. You'll join as the invited role.
 4. Create tasks, drag them across the board, and watch the other window update live.
-5. Open **Team Chat** in both windows: send a message, `@mention` the other user (the bell lights up), reply, edit, delete, then use **Create task** on a message.
+5. Open a project → **Resources** → upload a PDF and an image, preview them, download one; open a task and attach a file; create a project from a template; open **Deliverables**, approve one and **Confirm submission**; check **Submission Center** and **Calendar**.
+6. Open **Team Chat** in both windows: send a message, `@mention` the other user (the bell lights up), reply, edit, delete, then use **Create task** on a message.
 
 ## Security notes
 
@@ -156,6 +174,9 @@ npm run dev
 | Avatar upload fails | Check the `avatars` bucket exists (migration 3) |
 | Board / chat / bell doesn't update live | Check the realtime publication (step 5) |
 | No #general in Team Chat | Migration 4 didn't run |
+| "File storage isn't set up yet" when uploading | Migration 6 didn't run (bucket `project-files` missing) |
+| Upload fails at ~0 % with 413 | Global Storage upload limit is below 25 MB (Storage → Settings) |
+| Preview/download says "Couldn't create a secure link" | The file was removed from Storage manually, or the user isn't a member |
 | No deadline reminders | Scheduler not set up (step 6b) |
 | `/api/cron/...` returns 503 | `CRON_SECRET` missing or shorter than 32 chars |
 | `/api/cron/...` returns 500 "rejected the scheduler secret" | Hash in `private.scheduler_secrets` doesn't match `CRON_SECRET` |

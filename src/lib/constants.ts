@@ -1,4 +1,4 @@
-import type { ColorKey, MilestoneStatus, ProjectStatus, TaskPriority, TaskStatus, WorkspaceRole } from "./types";
+import type { ColorKey, DeliverableStatus, MilestoneStatus, ResourceCategory, ProjectStatus, TaskPriority, TaskStatus, WorkspaceRole } from "./types";
 
 export const COLORS: Record<ColorKey, { label: string; bg: string; fg: string; ring: string; solid: string }> = {
   violet: { label: "Lavender", bg: "bg-violet-100", fg: "text-violet-700", ring: "ring-violet-200", solid: "bg-violet-500" },
@@ -75,3 +75,26 @@ export const MILESTONE_SUGGESTIONS = [
 
 export const APP_NAME = "Kolab";
 export const APP_TAGLINE = "Competition workspace for student teams";
+
+// ─── P05 ───────────────────────────────────────────────────────────────────
+
+export const RESOURCE_CATEGORY: Record<ResourceCategory, { label: string; className: string }> = {
+  research: { label: "Research", className: "bg-sky-50 text-sky-700 ring-sky-200" },
+  documents: { label: "Documents", className: "bg-slate-100 text-slate-700 ring-slate-200" },
+  proposal: { label: "Proposal", className: "bg-violet-50 text-violet-700 ring-violet-200" },
+  design: { label: "Design", className: "bg-pink-50 text-pink-700 ring-pink-200" },
+  prototype: { label: "Prototype", className: "bg-orange-50 text-orange-700 ring-orange-200" },
+  presentation: { label: "Presentation", className: "bg-amber-50 text-amber-800 ring-amber-200" },
+  submission: { label: "Submission", className: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
+  other: { label: "Other", className: "bg-slate-50 text-slate-600 ring-slate-200" },
+};
+export const RESOURCE_CATEGORY_KEYS = Object.keys(RESOURCE_CATEGORY) as ResourceCategory[];
+
+export const DELIVERABLE_STATUS: Record<DeliverableStatus, { label: string; className: string; dot: string; bar: string }> = {
+  not_started: { label: "Not started", className: "bg-slate-100 text-slate-600 ring-slate-200", dot: "bg-slate-400", bar: "bg-slate-300" },
+  in_progress: { label: "In progress", className: "bg-violet-50 text-violet-700 ring-violet-200", dot: "bg-violet-500", bar: "bg-violet-400" },
+  in_review: { label: "In review", className: "bg-amber-50 text-amber-800 ring-amber-200", dot: "bg-amber-500", bar: "bg-amber-400" },
+  approved: { label: "Approved", className: "bg-sky-50 text-sky-700 ring-sky-200", dot: "bg-sky-500", bar: "bg-sky-400" },
+  submitted: { label: "Submitted", className: "bg-emerald-50 text-emerald-700 ring-emerald-200", dot: "bg-emerald-500", bar: "bg-emerald-500" },
+};
+export const DELIVERABLE_STATUS_KEYS = Object.keys(DELIVERABLE_STATUS) as DeliverableStatus[];

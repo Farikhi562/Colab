@@ -31,7 +31,12 @@ export function ProjectHeader({
   const tabs = [
     { href: base, label: "Overview" },
     { href: `${base}/board`, label: "Task Board" },
+    { href: `${base}/discussion`, label: "Discussion" },
     { href: `${base}/milestones`, label: "Milestones" },
+    { href: `${base}/resources`, label: "Resources" },
+    { href: `${base}/deliverables`, label: "Deliverables" },
+    { href: `${base}/submission`, label: "Submission Center" },
+    { href: `${base}/calendar`, label: "Calendar" },
   ];
 
   async function changeStatus(status: string) {

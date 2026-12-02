@@ -14,6 +14,7 @@ import { formatDateTime, timeAgo } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/client";
 import { subscribeAuthed } from "@/lib/supabase/realtime";
 import type { Member, Task, TaskComment, WorkspaceRole } from "@/lib/types";
+import { AttachmentsPanel } from "@/features/resources/components/attachments-panel";
 import { MentionTextarea, activeMentionIds, type MentionRef } from "@/features/chat/components/mention-textarea";
 import { MessageBody } from "@/features/chat/components/message-body";
 import { addCommentAction, deleteCommentAction, deleteTaskAction, updateTaskAction } from "../actions";
@@ -182,6 +183,10 @@ export function TaskDetailSheet({
                   </Button>
                 </div>
               )}
+            </div>
+
+            <div className="mt-6">
+              <AttachmentsPanel projectId={task.project_id} taskId={task.id} members={memberById} currentUserId={currentUserId} role={role} />
             </div>
 
             <p className="mt-4 text-xs text-muted-foreground">
