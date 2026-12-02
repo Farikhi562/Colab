@@ -1,4 +1,4 @@
-import { Activity, FolderKanban, LayoutDashboard, ListChecks, MessagesSquare, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { Activity, Bot, FolderKanban, LayoutDashboard, ListChecks, MessagesSquare, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   label: string;
@@ -10,6 +10,7 @@ export interface NavItem {
 
 export const MAIN_NAV: NavItem[] = [
   { label: "Overview", href: (w) => `/w/${w}`, icon: LayoutDashboard, exact: true },
+  { label: "AI Companion", href: (w) => `/w/${w}/companion`, icon: Bot },
   { label: "Mission Control", href: (w) => `/w/${w}/mission-control`, icon: Sparkles },
   { label: "My Tasks", href: (w) => `/w/${w}/my-tasks`, icon: ListChecks },
   { label: "Projects", href: (w) => `/w/${w}/projects`, icon: FolderKanban, exact: true },

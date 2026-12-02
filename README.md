@@ -10,6 +10,17 @@ The product name **Kolab** lives in one constant (`APP_NAME` in `src/lib/constan
 
 ## Features
 
+### AI Companion — personal assistant
+
+Sidebar → **AI Companion**. Works in **Personal** mode (your assigned tasks, deadlines and deliverables in the current workspace) or with one **project** selected.
+
+- Quick actions: plan the day, break down a task, writing (with tone), brainstorm, explain, pitch practice, workload review, decisions. Free-form questions too, in Indonesian or English.
+- Context depends on the request; resource **metadata** only (no file contents or links). Competition rules are never assumed: paste the guideline to get specific advice.
+- Task suggestions are editable and created only after you approve them, through the same validated action as Mission Control. The assistant cannot send, delete, complete or submit anything.
+- Optional preferences (language, style, level, interests, goals) are private, editable and deletable, stored in `account_preferences`.
+- Conversation history stays in the browser tab (`sessionStorage`); up to 8 recent messages are sent as context.
+- Shares the AI budget with Mission Control (default 10 requests per user per hour, 5-minute cache). No new tables or migrations.
+
 ### AI Mission Control — your team's AI chief of staff
 
 Sidebar → **Mission Control**, pick a project, then ask in natural language.
@@ -113,7 +124,8 @@ npm run dev                     # http://localhost:3000
 | `CRON_SECRET` | optional | Only if you use the HTTP cron endpoint (Vercel Cron). ≥ 32 random chars; its SHA-256 must also be stored in the database (see `SUPABASE_SETUP.md` §6). Never exposed to the browser. |
 | `GEMINI_API_KEY` | optional | Enables AI Mission Control. Create it in Google AI Studio. **Server only**, never `NEXT_PUBLIC_`. |
 | `GEMINI_MODEL` | optional | Default `gemini-3.5-flash-lite`. |
-| `AI_RATE_LIMIT_PER_HOUR` | optional | AI questions per user per hour. Default `10`. |
+| `AI_RATE_LIMIT_PER_HOUR` | optional | AI requests per user per hour, shared by all AI features. Default `10`. |
+| `AI_MAX_OUTPUT_TOKENS` | optional | Output cap per AI answer. Default `1200`, allowed 256–4000. |
 
 The app **never** uses the service-role key. Don't add it.
 

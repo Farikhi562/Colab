@@ -3,7 +3,11 @@ import { RESPONSE_SCHEMA } from "./schema";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
-const MAX_OUTPUT_TOKENS = 1200;
+/** Default 1,200; configurable within safe bounds. */
+const maxOutputTokens = () => {
+  const value = Number(process.env.AI_MAX_OUTPUT_TOKENS);
+  return Number.isInteger(value) && value >= 256 ? Math.min(value, 4000) : 1200;
+};
 const TIMEOUT_MS = 30_000;
 
 const SYSTEM = `You are AI Mission Control, the chief of staff for a student competition team.
@@ -26,7 +30,10 @@ export type ProviderResult = { ok: true; text: string } | { ok: false; error: st
 export const isAiConfigured = () => Boolean(process.env.GEMINI_API_KEY);
 
 /** One request, no tools, no retries. */
-export async function askGemini(input: string): Promise<ProviderResult> {
+export async function askGemini(
+  input: string,
+  { system = SYSTEM, schema = RESPONSE_SCHEMA }: { system?: string; schema?: object } = {},
+): Promise<ProviderResult> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return { ok: false, error: "AI belum diaktifkan di server (GEMINI_API_KEY belum diisi)." };
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
@@ -38,18 +45,18 @@ export async function askGemini(input: string): Promise<ProviderResult> {
       signal: AbortSignal.timeout(TIMEOUT_MS),
       body: JSON.stringify({
         model,
-        system_instruction: SYSTEM,
+        system_instruction: system,
         input,
         // Do not keep team data in Google's interaction history.
         store: false,
-        response_format: { type: "text", mime_type: "application/json", schema: RESPONSE_SCHEMA },
+        response_format: { type: "text", mime_type: "application/json", schema },
         // Thinking tokens count against the output cap, so keep them minimal.
-        generation_config: { max_output_tokens: MAX_OUTPUT_TOKENS, thinking_level: model.includes("flash-lite") ? "minimal" : "low" },
+        generation_config: { max_output_tokens: maxOutputTokens(), thinking_level: model.includes("flash-lite") ? "minimal" : "low" },
       }),
     });
     if (!res.ok) {
       // Log status only: provider error bodies can echo request content.
-      console.error(`[mission-control] Gemini HTTP ${res.status}`);
+      console.error(`[ai] Gemini HTTP ${res.status}`);
       if (res.status === 429) return { ok: false, error: "Kuota AI lagi habis. Coba lagi sebentar ya." };
       if (res.status === 401 || res.status === 403) return { ok: false, error: "API key Gemini ditolak. Cek konfigurasi server." };
       if (res.status === 400 || res.status === 404) return { ok: false, error: "Permintaan AI ditolak. Cek GEMINI_API_KEY dan GEMINI_MODEL di server." };
@@ -67,7 +74,7 @@ export async function askGemini(input: string): Promise<ProviderResult> {
     return { ok: true, text };
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
-    console.error(`[mission-control] Gemini request failed: ${error instanceof Error ? error.name : "unknown"}`);
+    console.error(`[ai] Gemini request failed: ${error instanceof Error ? error.name : "unknown"}`);
     return { ok: false, error: timedOut ? "AI kelamaan mikir (timeout). Coba lagi ya." : "Tidak bisa menghubungi AI. Coba lagi ya." };
   }
 }

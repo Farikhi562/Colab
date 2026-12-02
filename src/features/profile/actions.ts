@@ -19,10 +19,18 @@ const accountPreferencesSchema = z.object({
 
 export async function updateAccountPreferencesAction(input: unknown): Promise<ActionResult> {
   const { userId } = await requireUser();
-  const parsed = accountPreferencesSchema.safeParse(input);
+  // AI preferences are edited on the AI Companion page: ignore them here and keep what is stored.
+  const { ai: _ignored, ...general } = (input ?? {}) as Record<string, unknown>;
+  const parsed = accountPreferencesSchema.safeParse(general);
   if (!parsed.success) return zodFail(parsed.error);
   const supabase = await createClient();
-  const { error } = await supabase.from("account_preferences").update({ preferences: parsed.data }).eq("user_id", userId);
+  const current = await supabase.from("account_preferences").select("preferences").eq("user_id", userId).maybeSingle();
+  if (current.error) return fail(friendlyDbError(current.error));
+  const ai = (current.data?.preferences as { ai?: unknown } | undefined)?.ai;
+  const { error } = await supabase
+    .from("account_preferences")
+    .update({ preferences: ai ? { ...parsed.data, ai } : parsed.data })
+    .eq("user_id", userId);
   if (error) return fail(friendlyDbError(error));
   revalidatePath("/", "layout");
   return { ok: true, data: undefined, message: "Preferensi tersimpan." };

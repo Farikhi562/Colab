@@ -9,18 +9,13 @@ import { uuid } from "@/lib/validation";
 import { createTaskAction } from "@/features/tasks/actions";
 import { buildContext } from "./facts";
 import { askGemini, isAiConfigured } from "./gemini";
-import { createRateLimiter, createTtlCache } from "./limits";
+import { createTtlCache } from "./limits";
 import { loadProjectData } from "./load";
+import { takeAiSlot } from "./quota";
 import { approvalProblem, approvalSchema, askSchema, resolveAnalysis, type Analysis } from "./schema";
 
-const rateLimit = createRateLimiter(60 * 60 * 1000);
 const cache = createTtlCache<Analysis>(5 * 60 * 1000);
 const NO_ACCESS = "Project tidak ditemukan atau kamu tidak punya akses.";
-
-const hourlyLimit = () => {
-  const value = Number(process.env.AI_RATE_LIMIT_PER_HOUR);
-  return Number.isInteger(value) && value > 0 ? value : 10;
-};
 
 /** Read-only: answers a question about one project. Never writes project data. */
 export async function analyzeProjectAction(
@@ -57,8 +52,8 @@ export async function analyzeProjectAction(
   const hit = cache.get(key);
   if (hit) return { ok: true, data: { analysis: hit, cached: true } };
 
-  const wait = rateLimit(userId, hourlyLimit());
-  if (wait) return fail(`Batas ${hourlyLimit()} analisis per jam tercapai. Coba lagi ${Math.ceil(wait / 60)} menit lagi.`);
+  const limited = takeAiSlot(userId);
+  if (limited) return fail(limited);
 
   const result = await askGemini(prompt);
   if (!result.ok) return fail(result.error);

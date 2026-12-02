@@ -88,7 +88,7 @@ export function MissionControl({
     setError(null);
     startAsking(async () => {
       try {
-        const res = await analyzeProjectAction(workspaceId, projectId, { question: value, history });
+        const res = await analyzeProjectAction(workspaceId, projectId, { question: value, history: history.filter((h) => h.question !== value) });
         if (!res.ok) return void setError(res.error);
         const next = res.data.analysis;
         setAnalysis(next);

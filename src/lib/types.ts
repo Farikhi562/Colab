@@ -10,7 +10,14 @@ export interface NotificationPreferences {
   taskAssignments: boolean; taskMentions: boolean; messageMentions: boolean; taskComments: boolean;
   projectActivity: boolean; deadlineReminders: boolean; milestoneReminders: boolean;
 }
-export interface AccountPreferences { theme: ThemePreference; notifications: NotificationPreferences }
+export interface AiPreferences {
+  language: "auto" | "id" | "en";
+  style: "auto" | "simple" | "step" | "detailed";
+  level: "auto" | "beginner" | "intermediate" | "advanced";
+  interests: string;
+  goals: string;
+}
+export interface AccountPreferences { theme: ThemePreference; notifications: NotificationPreferences; ai?: AiPreferences }
 
 export interface Profile {
   id: string;
