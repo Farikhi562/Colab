@@ -39,6 +39,34 @@
   --sidebar-border: #eeecf5;
 }
 
+.dark {
+  color-scheme: dark;
+  --background: #171522;
+  --foreground: #f3f0ff;
+  --card: #211e30;
+  --card-foreground: #f3f0ff;
+  --popover: #211e30;
+  --popover-foreground: #f3f0ff;
+  --primary: #a99aff;
+  --primary-hover: #9482f0;
+  --primary-foreground: #201a38;
+  --primary-soft: #322b50;
+  --secondary: #302b43;
+  --secondary-foreground: #d0c6ff;
+  --accent: #243a33;
+  --accent-foreground: #a9e6c7;
+  --muted: #292638;
+  --muted-foreground: #aaa5bf;
+  --destructive: #f06b72;
+  --destructive-foreground: #211e30;
+  --warning: #f5bd5f;
+  --border: #383448;
+  --input: #403b50;
+  --ring: #9888f1;
+  --sidebar: #1d1a2a;
+  --sidebar-border: #302c3f;
+}
+
 @theme inline {
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 

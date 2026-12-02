@@ -144,7 +144,7 @@ src/
     auth.ts dates.ts progress.ts errors.ts constants.ts types.ts
   middleware.ts              # session refresh + route protection
 supabase/
-  migrations/                # 6 SQL migrations (P0–P1: 1–3, P02: 4, P03: 5, P05: 6)
+  migrations/                # 7 SQL migrations (P0–P1: 1–3, P02: 4, P03: 5, P05: 6, P06: 7)
   cron/                      # Supabase Cron job / scheduler secret setup
   tests/                     # local Postgres harness + RLS test-suites
 ```

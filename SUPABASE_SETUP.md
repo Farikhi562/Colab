@@ -25,7 +25,7 @@ NEXT_PUBLIC_APP_TIMEZONE=Asia/Jakarta
 
 ## 3. Run the database migrations
 
-The six files in `supabase/migrations/` must run **in order**. Upgrading? Run only the ones you haven't applied yet: after P0–P1 run **4, 5, 6**; after P02–P03 run just **6**. All are additive and keep existing data.
+The seven files in `supabase/migrations/` must run **in order**. Upgrading? Run only the ones you haven't applied yet: after P0–P1 run **4, 5, 6, 7**; after P02–P03 run **6, 7**; after P05 run **7**. All are additive and keep existing data.
 
 | File | Contents |
 |---|---|
@@ -34,6 +34,7 @@ The six files in `supabase/migrations/` must run **in order**. Upgrading? Run on
 | `20261202000003_rls_policies.sql` | RLS policies, table/column/function grants, realtime publication, `avatars` storage bucket + policies |
 | `20261203000004_team_communication.sql` | **P02**: `channels`, `messages`, `message_mentions`, `tasks.source_message_id`, `send_message`/`edit_message` RPCs, triggers, RLS, trigram search index, channel backfill |
 | `20261205000006_resources_deliverables.sql` | **P05**: private `project-files` bucket + storage policies, `project_resources` (files & links, incl. task/deliverable attachments), `project_deliverables`, `confirm_deliverable_submission()`, `create_project_with_plan()`, RLS, activity triggers |
+| `20261206000007_p06_preferences.sql` | **P06**: account theme and notification preferences; notification generation respects each recipient's in-app preferences |
 | `20261203000005_notifications_activity.sql` | **P03**: `notifications` (+ RLS), notification triggers, comment mentions, extra activity events, `generate_deadline_reminders()`, `run_scheduled_reminders()` and `private.scheduler_secrets` |
 
 **Option A — SQL Editor (simplest):** Dashboard → **SQL Editor** → New query → paste file 1 → **Run**. Repeat for files 2 and 3.

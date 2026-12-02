@@ -5,6 +5,12 @@ export type MilestoneStatus = "pending" | "in_progress" | "completed";
 export type TaskStatus = "todo" | "in_progress" | "done";
 export type TaskPriority = "low" | "medium" | "high";
 export type ColorKey = "violet" | "blue" | "mint" | "peach" | "pink" | "amber" | "slate";
+export type ThemePreference = "light" | "dark" | "system";
+export interface NotificationPreferences {
+  taskAssignments: boolean; taskMentions: boolean; messageMentions: boolean; taskComments: boolean;
+  projectActivity: boolean; deadlineReminders: boolean; milestoneReminders: boolean;
+}
+export interface AccountPreferences { theme: ThemePreference; notifications: NotificationPreferences }
 
 export interface Profile {
   id: string;
@@ -12,6 +18,7 @@ export interface Profile {
   full_name: string;
   avatar_url: string | null;
   created_at: string;
+  preferences?: AccountPreferences;
 }
 
 export interface Workspace {

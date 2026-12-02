@@ -100,6 +100,12 @@ test("MENTIONS: only workspace members; notification created once; no self-notif
   // editing keeps the mention → no duplicate notification
   await as("fauzan", "select public.edit_message($1, '@Rizky bisa bantu review prototype besok?', $2)", [m, [U.rizky]]);
   assert.equal((await notifs("rizky", "MESSAGE_MENTIONED")).length, 1);
+  await as("rizky", "update public.account_preferences set preferences = jsonb_set(preferences, '{notifications,messageMentions}', 'false'::jsonb) where user_id = $1", [U.rizky]);
+  const next = (await one("fauzan", "select public.send_message($1, '@Rizky mention setelah opt-out', null, $2) id", [general, [U.rizky]])).id;
+  assert.ok(next);
+  assert.equal((await notifs("rizky", "MESSAGE_MENTIONED")).length, 1, "disabled message mention preference is respected");
+  assert.equal((await as("outsider", "update public.account_preferences set preferences = '{}' where user_id = $1", [U.rizky])).rowCount, 0, "users can only change their own preferences");
+  assert.equal((await as("outsider", "select 1 from public.account_preferences where user_id = $1", [U.rizky])).rowCount, 0, "preferences are private");
   // mention rows can't be forged on someone else's message
   await assert.rejects(as("rizky", "insert into public.message_mentions (message_id, mentioned_user_id) values ($1, $2)", [m, U.syawal]), /row-level security|Only the sender/);
 });

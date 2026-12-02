@@ -202,6 +202,14 @@ There were no credentials, and Supabase's servers can't be installed in this san
 
 ## 6. Known limitations
 
+### P06 updates
+
+- Global search is workspace-scoped and uses the signed-in Supabase client/RLS for projects, tasks, channels, messages, resources, deliverables and milestones. Each group currently returns at most five matching rows.
+- Account settings now persist theme and in-app notification preferences. Email notifications are not configured or claimed.
+- Apply migration `20261206000007_p06_preferences.sql` after the six existing migrations before deploying this P06 build. The SQL migration is additive and preserves existing profile data.
+- The account theme follows the saved preference and updates immediately. Individual third-party browser surfaces may retain their native appearance.
+- P06 E2E and live-Supabase verification must be recorded after this build; prior P05 browser results are historical and do not verify P06.
+
 - **No in-app preview for DOCX, XLSX, PPTX or ZIP**; those download instead. Browsers can't render Office files without a third-party viewer, which would mean sending private files elsewhere.
 - **File content isn't scanned** (no antivirus or magic-number sniffing). Type checks use the extension, the declared MIME type and Storage's metadata.
 - **Files are immutable.** Replace a file by uploading a new one and deleting the old.

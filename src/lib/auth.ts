@@ -20,7 +20,9 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
     .select("id, email, full_name, avatar_url, created_at")
     .eq("id", userId)
     .maybeSingle();
-  return (data as Profile | null) ?? null;
+  if (!data) return null;
+  const { data: settings } = await supabase.from("account_preferences").select("preferences").eq("user_id", userId).maybeSingle();
+  return { ...data, preferences: settings?.preferences } as Profile;
 });
 
 /** Use in server components/actions that require a signed-in user. */

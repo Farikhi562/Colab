@@ -16,6 +16,7 @@ import { InstallApp } from "@/features/pwa/install-app";
 import { COLLAB_NAV, MAIN_NAV, WORKSPACE_NAV, type NavItem } from "./nav-config";
 import { UserMenu } from "./user-menu";
 import { WorkspaceSwitcher } from "./workspace-switcher";
+import { GlobalSearch } from "@/features/search/global-search";
 
 export interface SidebarProject {
   id: string;
@@ -87,6 +88,9 @@ function SidebarBody({
     <div className="flex h-full flex-col">
       <div className={cn("px-3 pt-3", collapsed && "px-2")}>
         <WorkspaceSwitcher workspaces={workspaces} current={current} collapsed={collapsed} />
+      </div>
+      <div className={cn("px-3 pt-2", collapsed && "px-2")}>
+        <GlobalSearch workspaceId={current.id} compact={collapsed} />
       </div>
 
       <nav aria-label="Main" className={cn("scrollbar-thin flex-1 overflow-y-auto px-3 pb-4", collapsed && "px-2")}>
@@ -178,6 +182,22 @@ export function AppShell(props: ShellProps) {
   const [collapsed, setCollapsed] = React.useState(defaultCollapsed);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const pathname = usePathname();
+
+  React.useEffect(() => {
+    const saved = rest.profile.preferences?.theme ?? "system";
+    const match = document.cookie.match(/(?:^|; )app_theme=(light|dark|system)/);
+    const theme = match?.[1] ?? saved;
+    const apply = () => {
+      const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
+      document.documentElement.dataset.theme = theme;
+    };
+    document.cookie = `app_theme=${theme}; path=/; max-age=31536000; samesite=lax`;
+    apply();
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, [rest.profile.preferences?.theme]);
 
   React.useEffect(() => setMobileOpen(false), [pathname]);
 
