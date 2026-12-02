@@ -108,13 +108,12 @@ export function OnboardingWizard({ name, startAt = 0 }: { name: string; startAt?
         {step === 3 && workspaceId && <FirstProjectStep workspaceId={workspaceId} onBack={() => setStep(2)} onDone={finish} />}
       </div>
 
-      {step >= 2 && (
-        <p className="mt-4 text-center text-sm text-muted-foreground">
-          <button className="font-semibold hover:text-foreground" onClick={() => (step === 2 ? setStep(3) : finish())}>
-            Skip for now
-          </button>
-        </p>
-      )}
+      {/* Every step is skippable; without a workspace, finish() lands on /dashboard. */}
+      <p className="mt-4 text-center text-sm text-muted-foreground">
+        <button type="button" className="font-semibold hover:text-foreground" onClick={() => (step === 2 ? setStep(3) : finish())}>
+          Skip for now
+        </button>
+      </p>
     </div>
   );
 }
