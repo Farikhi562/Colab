@@ -10,6 +10,19 @@ The product name **Kolab** lives in one constant (`APP_NAME` in `src/lib/constan
 
 ## Features
 
+### AI Mission Control — your team's AI chief of staff
+
+Sidebar → **Mission Control**, pick a project, then ask in natural language.
+
+- **Computed from your data (works without AI):** progress, overdue work, critical blockers, workload per member (an estimate from task counts, not a performance measure), 14-day deadlines, deliverable readiness, recent changes.
+- **AI (Google Gemini):** answers, risks, top 3 priorities, a 7-day plan and draft tasks, with links to the records used.
+- **Nothing changes without approval:** drafts are editable; only the ones you approve are created, through the normal task action. Membership, project, assignee and due date are re-checked on the server.
+- **Scope sent per question:** one project only, at most 30 tasks, 15 deliverables, 10 milestones, 10 activities and the latest 20 messages from that project's channels, plus member names (no emails). One request per question, 1,200 output tokens max, 30 s timeout.
+- **Cost guard:** 10 AI questions per user per hour and a 5-minute cache for identical questions on unchanged data. Both are kept in memory per server instance, so they are best-effort, not a hard quota. Set limits on the Google side too.
+- **Privacy:** requests use `store: false`. On Gemini's **free tier**, Google uses prompts to improve its products; use a paid tier for sensitive team data.
+- No database migration is needed.
+
+
 ### P05 — Resource & Submission Center (new)
 
 | Area | What's included |
@@ -98,6 +111,9 @@ npm run dev                     # http://localhost:3000
 | `NEXT_PUBLIC_SITE_URL` | ✅ in prod | Public app URL. Used for invite links and auth email redirects. Default `http://localhost:3000`. |
 | `NEXT_PUBLIC_APP_TIMEZONE` | optional | IANA timezone for "today/overdue" logic. Default `Asia/Jakarta`. |
 | `CRON_SECRET` | optional | Only if you use the HTTP cron endpoint (Vercel Cron). ≥ 32 random chars; its SHA-256 must also be stored in the database (see `SUPABASE_SETUP.md` §6). Never exposed to the browser. |
+| `GEMINI_API_KEY` | optional | Enables AI Mission Control. Create it in Google AI Studio. **Server only**, never `NEXT_PUBLIC_`. |
+| `GEMINI_MODEL` | optional | Default `gemini-3.5-flash-lite`. |
+| `AI_RATE_LIMIT_PER_HOUR` | optional | AI questions per user per hour. Default `10`. |
 
 The app **never** uses the service-role key. Don't add it.
 
