@@ -21,7 +21,7 @@ function PasswordInput(props: React.ComponentProps<typeof Input>) {
         type="button"
         onClick={() => setShow((s) => !s)}
         className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:text-foreground"
-        aria-label={show ? "Hide password" : "Show password"}
+        aria-label={show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
       >
         {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
@@ -55,14 +55,14 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
       <Field label="Email" htmlFor="email" error={errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" placeholder="kamu@kampus.ac.id" aria-invalid={!!errors.email} {...form.register("email")} />
       </Field>
-      <Field label="Password" htmlFor="password" error={errors.password?.message} className="relative">
+      <Field label="Kata sandi" htmlFor="password" error={errors.password?.message} className="relative">
         <Link href="/forgot-password" className="absolute right-0 top-0 text-xs font-semibold text-primary hover:underline">
-          Forgot password?
+          Lupa kata sandi?
         </Link>
         <PasswordInput id="password" autoComplete="current-password" placeholder="••••••••" aria-invalid={!!errors.password} {...form.register("password")} />
       </Field>
       <Button type="submit" size="lg" loading={isSubmitting} className="mt-1">
-        Sign in
+        Masuk
       </Button>
     </form>
   );
@@ -90,10 +90,10 @@ export function RegisterForm({ next }: { next?: string }) {
         </span>
         <h2 className="text-lg font-bold">Cek email kamu ✉️</h2>
         <p className="text-sm text-muted-foreground">
-          We sent a confirmation link to <span className="font-semibold text-foreground">{sentTo}</span>. Click it to activate your account.
+          Kami sudah mengirim tautan konfirmasi ke <span className="font-semibold text-foreground">{sentTo}</span>. Klik tautannya untuk mengaktifkan akunmu.
         </p>
         <Button variant="outline" asChild className="mt-2">
-          <Link href="/login">Back to sign in</Link>
+          <Link href="/login">Kembali ke halaman masuk</Link>
         </Button>
       </div>
     );
@@ -102,17 +102,17 @@ export function RegisterForm({ next }: { next?: string }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <FormError message={error} />
-      <Field label="Full name" htmlFor="fullName" error={errors.fullName?.message}>
+      <Field label="Nama lengkap" htmlFor="fullName" error={errors.fullName?.message}>
         <Input id="fullName" autoComplete="name" placeholder="Raka Aditya" aria-invalid={!!errors.fullName} {...form.register("fullName")} />
       </Field>
       <Field label="Email" htmlFor="email" error={errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" placeholder="kamu@kampus.ac.id" aria-invalid={!!errors.email} {...form.register("email")} />
       </Field>
-      <Field label="Password" htmlFor="password" error={errors.password?.message} hint="At least 8 characters with a letter and a number.">
-        <PasswordInput id="password" autoComplete="new-password" placeholder="Create a password" aria-invalid={!!errors.password} {...form.register("password")} />
+      <Field label="Kata sandi" htmlFor="password" error={errors.password?.message} hint="Minimal 8 karakter, berisi huruf dan angka.">
+        <PasswordInput id="password" autoComplete="new-password" placeholder="Buat kata sandi" aria-invalid={!!errors.password} {...form.register("password")} />
       </Field>
       <Button type="submit" size="lg" loading={isSubmitting} className="mt-1">
-        Create account
+        Buat akun
       </Button>
     </form>
   );
@@ -130,7 +130,7 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <div className="rounded-2xl border bg-card p-5 text-sm shadow-soft">
-        If an account exists for that email, a reset link is on its way. Check your inbox (and spam folder).
+        Kalau ada akun dengan email itu, tautan atur ulang sedang dikirim. Cek kotak masuk (dan folder spam).
       </div>
     );
   }
@@ -139,7 +139,7 @@ export function ForgotPasswordForm() {
       <Field label="Email" htmlFor="email" error={errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...form.register("email")} />
       </Field>
-      <Button type="submit" size="lg" loading={isSubmitting}>Send reset link</Button>
+      <Button type="submit" size="lg" loading={isSubmitting}>Kirim tautan</Button>
     </form>
   );
 }
@@ -156,13 +156,13 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <FormError message={error} />
-      <Field label="New password" htmlFor="password" error={errors.password?.message}>
+      <Field label="Kata sandi baru" htmlFor="password" error={errors.password?.message}>
         <PasswordInput id="password" autoComplete="new-password" aria-invalid={!!errors.password} {...form.register("password")} />
       </Field>
-      <Field label="Confirm password" htmlFor="confirm" error={errors.confirm?.message}>
+      <Field label="Ulangi kata sandi" htmlFor="confirm" error={errors.confirm?.message}>
         <PasswordInput id="confirm" autoComplete="new-password" aria-invalid={!!errors.confirm} {...form.register("confirm")} />
       </Field>
-      <Button type="submit" size="lg" loading={isSubmitting}>Update password</Button>
+      <Button type="submit" size="lg" loading={isSubmitting}>Perbarui kata sandi</Button>
     </form>
   );
 }

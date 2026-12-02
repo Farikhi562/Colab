@@ -138,15 +138,15 @@ export const approvalSchema = z
       dueDate: z.string().refine(isDate, "Tanggal tidak valid").nullable(),
     }),
   )
-  .min(1, "Pilih minimal satu task")
-  .max(MAX_PROPOSALS, `Maksimal ${MAX_PROPOSALS} task sekali jalan`);
+  .min(1, "Pilih minimal satu tugas")
+  .max(MAX_PROPOSALS, `Maksimal ${MAX_PROPOSALS} tugas sekali jalan`);
 
 export type ApprovedTask = z.infer<typeof approvalSchema>[number];
 
 /** Checks that need server data: assignee membership and due date. */
 export function approvalProblem(items: ApprovedTask[], memberIds: Set<string>, today: string): string | null {
   for (const item of items) {
-    if (item.assigneeId && !memberIds.has(item.assigneeId)) return `"${item.title}": PIC bukan anggota workspace ini.`;
+    if (item.assigneeId && !memberIds.has(item.assigneeId)) return `"${item.title}": PIC bukan anggota ruang kerja ini.`;
     if (item.dueDate && item.dueDate < today) return `"${item.title}": tenggat sudah lewat.`;
   }
   return null;

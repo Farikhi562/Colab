@@ -17,16 +17,16 @@ import type { EvidenceRef, Facts, TeamMember } from "./facts";
 import { MAX_QUESTION, type Analysis, type Proposal } from "./schema";
 
 const SUGGESTIONS = [
-  { label: "Analyze my project", question: "Analisis kondisi project ini dan apa yang harus diprioritaskan hari ini." },
-  { label: "What's our biggest blocker?", question: "Apa blocker terbesar kita sekarang?" },
-  { label: "Plan the next 7 days", question: "Susun rencana eksekusi 7 hari ke depan." },
-  { label: "Check submission readiness", question: "Cek kesiapan submission: apa yang belum siap dan risikonya?" },
-  { label: "Analyze team workload", question: "Analisis pembagian kerja tim. Ada yang kelihatannya kebanyakan?" },
-  { label: "Keputusan yang belum jadi task", question: "Ringkas diskusi terakhir dan temukan keputusan yang belum dibuatkan task." },
+  { label: "Analisis proyekku", question: "Analisis kondisi proyek ini dan apa yang harus diprioritaskan hari ini." },
+  { label: "Apa hambatan terbesar kita?", question: "Apa hambatan terbesar kita sekarang?" },
+  { label: "Rencanakan 7 hari", question: "Susun rencana eksekusi 7 hari ke depan." },
+  { label: "Cek kesiapan pengumpulan", question: "Cek kesiapan pengumpulan: apa yang belum siap dan apa risikonya?" },
+  { label: "Analisis beban tim", question: "Analisis pembagian kerja tim. Ada yang kelihatannya kebanyakan?" },
+  { label: "Keputusan yang belum jadi tugas", question: "Ringkas diskusi terakhir dan temukan keputusan yang belum dibuatkan tugas." },
 ];
 
 const CONDITION = {
-  on_track: { label: "On track", className: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
+  on_track: { label: "Sesuai jalur", className: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
   at_risk: { label: "Perlu perhatian", className: "bg-amber-50 text-amber-700 ring-amber-200" },
   critical: { label: "Kritis", className: "bg-rose-50 text-rose-700 ring-rose-200" },
   unknown: { label: "Data belum cukup", className: "bg-slate-100 text-slate-600 ring-slate-200" },
@@ -118,21 +118,21 @@ export function MissionControl({
         if (!res.ok) return void toast.error(res.error);
         const { created, failed } = res.data;
         setDrafts((list) => list.filter((d) => !created.includes(d.key)));
-        if (created.length) toast.success(`${created.length} task masuk ke Kanban 🎉`);
+        if (created.length) toast.success(`${created.length} tugas masuk ke Kanban 🎉`);
         if (failed) toast.error(failed);
         router.refresh();
       } catch {
-        toast.error("Koneksi bermasalah. Cek Task Board dulu sebelum coba lagi.");
+        toast.error("Koneksi bermasalah. Cek Papan Tugas dulu sebelum coba lagi.");
       }
     });
   };
 
   const stats = [
-    { label: "Progress task", value: `${facts.completion}%`, sub: `${facts.doneTasks}/${facts.totalTasks} selesai` },
-    { label: "Terlambat", value: String(facts.overdueTasks), sub: `${facts.openTasks} task masih jalan` },
-    { label: "Deliverable siap", value: facts.readiness.total ? `${facts.readiness.percent}%` : "—", sub: `${facts.readiness.ready}/${facts.readiness.total} approved/submitted` },
+    { label: "Progres tugas", value: `${facts.completion}%`, sub: `${facts.doneTasks}/${facts.totalTasks} selesai` },
+    { label: "Terlambat", value: String(facts.overdueTasks), sub: `${facts.openTasks} tugas masih jalan` },
+    { label: "Deliverable siap", value: facts.readiness.total ? `${facts.readiness.percent}%` : "—", sub: `${facts.readiness.ready}/${facts.readiness.total} disetujui/terkumpul` },
     {
-      label: "Menuju submission",
+      label: "Menuju pengumpulan",
       value: facts.daysToSubmission === null ? "—" : facts.daysToSubmission < 0 ? "Lewat" : `${facts.daysToSubmission} hari`,
       sub: facts.daysToSubmission === null ? "Tenggat belum diisi" : "dari hari ini",
     },
@@ -150,7 +150,7 @@ export function MissionControl({
         >
           <Input
             aria-label="Tanya Mission Control"
-            placeholder="Mau tahu apa soal project ini?"
+            placeholder="Mau tahu apa soal proyek ini?"
             value={question}
             maxLength={MAX_QUESTION}
             onChange={(e) => setQuestion(e.target.value)}
@@ -175,14 +175,14 @@ export function MissionControl({
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           {aiReady
-            ? "Saat kamu bertanya, ringkasan data project ini (judul task, nama anggota, chat project terbaru) dikirim ke Google Gemini. AI tidak mengubah data tanpa persetujuanmu."
+            ? "Saat kamu bertanya, ringkasan data proyek ini (judul tugas, nama anggota, chat proyek terbaru) dikirim ke Google Gemini. AI tidak mengubah data tanpa persetujuanmu."
             : "AI belum diaktifkan di server. Ringkasan di bawah tetap jalan karena dihitung langsung dari data."}
         </p>
       </section>
 
       {asking && (
         <div role="status" className="animate-pulse rounded-2xl border bg-card p-5 text-sm font-semibold text-muted-foreground">
-          Lagi baca data project… sebentar ya ✨
+          Lagi baca data proyek… sebentar ya ✨
         </div>
       )}
       {error && !asking && (
@@ -210,7 +210,7 @@ export function MissionControl({
           </Panel>
 
           {analysis.priorities.length > 0 && (
-            <Panel title="Smart Priorities" hint="Saran urutan kerja dari AI">
+            <Panel title="Prioritas Cerdas" hint="Saran urutan kerja dari AI">
               <ol className="grid gap-3 md:grid-cols-3">
                 {analysis.priorities.map((p, i) => (
                   <li key={i} className="rounded-xl bg-muted/60 p-3">
@@ -241,7 +241,7 @@ export function MissionControl({
           )}
 
           {drafts.length > 0 && (
-            <Panel title="Usulan Task" icon={<Check />} hint="Edit dulu kalau perlu. Hanya yang kamu centang dan setujui yang dibuat.">
+            <Panel title="Usulan Tugas" icon={<Check />} hint="Ubah dulu kalau perlu. Hanya yang kamu centang dan setujui yang dibuat.">
               <ul className="flex flex-col gap-3">
                 {drafts.map((d) => (
                   <li key={d.key} className={cn("rounded-xl border p-3", !d.selected && "opacity-60")}>
@@ -254,7 +254,7 @@ export function MissionControl({
                         onChange={(e) => update(d.key, { selected: e.target.checked })}
                         aria-label={`Pilih ${d.title}`}
                       />
-                      <Input aria-label="Judul task" value={d.title} maxLength={200} disabled={saving} onChange={(e) => update(d.key, { title: e.target.value })} />
+                      <Input aria-label="Judul tugas" value={d.title} maxLength={200} disabled={saving} onChange={(e) => update(d.key, { title: e.target.value })} />
                       <Button
                         type="button"
                         variant="ghost"
@@ -267,7 +267,7 @@ export function MissionControl({
                       </Button>
                     </div>
                     <Textarea
-                      aria-label="Deskripsi task"
+                      aria-label="Deskripsi tugas"
                       className="mt-2 min-h-[56px]"
                       value={d.description}
                       maxLength={1000}
@@ -296,7 +296,7 @@ export function MissionControl({
               <div className="mt-4 flex flex-wrap justify-end gap-2">
                 <Button type="button" variant="ghost" disabled={saving} onClick={() => setDrafts([])}>Tolak semua</Button>
                 <Button type="button" loading={saving} disabled={!selected.length || selected.some((d) => !d.title.trim())} onClick={approve}>
-                  Setujui & buat {selected.length} task
+                  Setujui & buat {selected.length} tugas
                 </Button>
               </div>
             </Panel>
@@ -315,9 +315,9 @@ export function MissionControl({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Critical Blockers" icon={<AlertTriangle />} hint="Fakta dari data project">
+        <Panel title="Hambatan Kritis" icon={<AlertTriangle />} hint="Fakta dari data proyek">
           {facts.blockers.length === 0 ? (
-            <Empty>Tidak ada blocker yang terdeteksi 🎉</Empty>
+            <Empty>Tidak ada hambatan yang terdeteksi 🎉</Empty>
           ) : (
             <ul className="flex flex-col gap-2">
               {facts.blockers.map((b, i) => (
@@ -335,7 +335,7 @@ export function MissionControl({
           )}
         </Panel>
 
-        <Panel title="Team Workload" icon={<Users />} hint={`Perkiraan dari jumlah task, bukan ukuran kinerja · ${facts.unassignedOpen} task belum ada PIC`}>
+        <Panel title="Beban Kerja Tim" icon={<Users />} hint={`Perkiraan dari jumlah tugas, bukan ukuran kinerja · ${facts.unassignedOpen} tugas belum ada PIC`}>
           <ul className="flex flex-col gap-2">
             {facts.workload.map((w) => (
               <li key={w.memberId} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
@@ -349,9 +349,9 @@ export function MissionControl({
           </ul>
         </Panel>
 
-        <Panel title="Deadline 14 Hari" icon={<CalendarClock />}>
+        <Panel title="Tenggat 14 Hari" icon={<CalendarClock />}>
           {facts.upcoming.length === 0 ? (
-            <Empty>Tidak ada deadline dekat.</Empty>
+            <Empty>Tidak ada tenggat dekat.</Empty>
           ) : (
             <ul className="flex flex-col gap-2">
               {facts.upcoming.map((d, i) => (

@@ -13,9 +13,9 @@ function putWithProgress(url: string, file: File, contentType: string, onProgres
     xhr.setRequestHeader("Content-Type", contentType || file.type || "application/octet-stream");
     xhr.setRequestHeader("x-upsert", "false");
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
-    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(xhr.status === 413 ? "File is too large" : "Upload failed")));
-    xhr.onerror = () => reject(new Error("Network error — check your connection"));
-    xhr.onabort = () => reject(new DOMException("Upload cancelled", "AbortError"));
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(xhr.status === 413 ? "Ukuran file terlalu besar" : "Unggah gagal")));
+    xhr.onerror = () => reject(new Error("Jaringan bermasalah — cek koneksimu"));
+    xhr.onabort = () => reject(new DOMException("Unggahan dibatalkan", "AbortError"));
     signal.addEventListener("abort", () => xhr.abort(), { once: true });
     xhr.send(file);
   });
@@ -76,7 +76,7 @@ export function useUploader(target: UploadTarget, onUploaded: (r: Resource) => v
         setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), 1800);
       } catch (e) {
         const cancelled = e instanceof DOMException && e.name === "AbortError";
-        patch(id, { status: cancelled ? "cancelled" : "error", error: cancelled ? "Cancelled" : (e as Error).message });
+        patch(id, { status: cancelled ? "cancelled" : "error", error: cancelled ? "Dibatalkan" : (e as Error).message });
         if (path) void discardUploadAction(path);
         if (cancelled) setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), 1200);
       }

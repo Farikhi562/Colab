@@ -15,12 +15,12 @@ export function UserMenu({ profile, workspaceId, collapsed }: { profile: Profile
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn("flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left transition hover:bg-muted data-[state=open]:bg-muted", collapsed && "justify-center")}
-        aria-label="Account menu"
+        aria-label="Menu akun"
       >
         <UserAvatar name={profile.full_name} src={profile.avatar_url} seed={profile.id} size="md" />
         {!collapsed && (
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold leading-tight">{profile.full_name || "You"}</span>
+            <span className="block truncate text-sm font-semibold leading-tight">{profile.full_name || "Kamu"}</span>
             <span className="block truncate text-xs text-muted-foreground">{profile.email}</span>
           </span>
         )}
@@ -33,13 +33,13 @@ export function UserMenu({ profile, workspaceId, collapsed }: { profile: Profile
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href={`/w/${workspaceId}/profile`}>
-            <UserRound /> Profile settings
+            <UserRound /> Pengaturan profil
           </Link>
         </DropdownMenuItem>
         <form action={signOutAction}>
           <DropdownMenuItem asChild destructive>
             <button type="submit" className="w-full">
-              <LogOut /> Sign out
+              <LogOut /> Keluar
             </button>
           </DropdownMenuItem>
         </form>

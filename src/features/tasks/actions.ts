@@ -14,7 +14,7 @@ function revalidateTaskViews(workspaceId: string, projectId?: string) {
 }
 
 export async function createTaskAction(workspaceId: string, projectId: string, input: unknown): Promise<ActionResult<Task>> {
-  if (!uuid.safeParse(projectId).success) return fail("Invalid project");
+  if (!uuid.safeParse(projectId).success) return fail("Proyek tidak valid");
   const parsed = taskSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const supabase = await createClient();
@@ -43,7 +43,7 @@ export async function createTaskAction(workspaceId: string, projectId: string, i
     .single();
   if (error || !data) return fail(friendlyDbError(error));
   revalidateTaskViews(workspaceId, projectId);
-  return { ok: true, data: data as Task, message: "Task created" };
+  return { ok: true, data: data as Task, message: "Tugas dibuat" };
 }
 
 const PATCH_COLUMNS: Record<string, string> = {
@@ -56,7 +56,7 @@ const PATCH_COLUMNS: Record<string, string> = {
 };
 
 export async function updateTaskAction(workspaceId: string, taskId: string, patch: unknown): Promise<ActionResult<Task>> {
-  if (!uuid.safeParse(taskId).success) return fail("Invalid task");
+  if (!uuid.safeParse(taskId).success) return fail("Tugas tidak valid");
   const parsed = taskPatchSchema.safeParse(patch);
   if (!parsed.success) return zodFail(parsed.error);
   const row: Record<string, unknown> = {};
@@ -64,12 +64,12 @@ export async function updateTaskAction(workspaceId: string, taskId: string, patc
     // Only include fields that were actually sent.
     if (PATCH_COLUMNS[k] && (patch as Record<string, unknown>)[k] !== undefined) row[PATCH_COLUMNS[k]] = v;
   }
-  if (Object.keys(row).length === 0) return fail("Nothing to update");
+  if (Object.keys(row).length === 0) return fail("Tidak ada yang diperbarui");
   const supabase = await createClient();
   const { data, error } = await supabase.from("tasks").update(row).eq("id", taskId).select(TASK_COLUMNS);
   if (error) return fail(friendlyDbError(error));
   const task = data?.[0] as Task | undefined;
-  if (!task) return fail("You can only edit tasks you created or are assigned to.");
+  if (!task) return fail("Kamu hanya bisa mengubah tugas yang kamu buat atau ditugaskan kepadamu.");
   revalidateTaskViews(workspaceId, task.project_id);
   return { ok: true, data: task };
 }
@@ -85,23 +85,23 @@ export async function moveTaskAction(workspaceId: string, input: unknown): Promi
     .select(TASK_COLUMNS);
   if (error) return fail(friendlyDbError(error));
   const task = data?.[0] as Task | undefined;
-  if (!task) return fail("You can only move tasks you created or are assigned to.");
+  if (!task) return fail("Kamu hanya bisa memindahkan tugas yang kamu buat atau ditugaskan kepadamu.");
   revalidateTaskViews(workspaceId, task.project_id);
   return { ok: true, data: task };
 }
 
 export async function deleteTaskAction(workspaceId: string, taskId: string): Promise<ActionResult> {
-  if (!uuid.safeParse(taskId).success) return fail("Invalid task");
+  if (!uuid.safeParse(taskId).success) return fail("Tugas tidak valid");
   const supabase = await createClient();
   // Attachment rows cascade with the task; their stored files must be removed explicitly.
   const { data: files } = await supabase.from("project_resources").select("storage_path").eq("task_id", taskId).not("storage_path", "is", null);
   const { data, error } = await supabase.from("tasks").delete().eq("id", taskId).select("id, project_id");
   if (error) return fail(friendlyDbError(error));
-  if (!data?.length) return fail("Only owners, admins, or the task creator can delete it.");
+  if (!data?.length) return fail("Hanya pemilik, admin, atau pembuat tugas yang bisa menghapusnya.");
   const paths = (files ?? []).map((f) => f.storage_path as string);
   if (paths.length) await supabase.storage.from("project-files").remove(paths);
   revalidateTaskViews(workspaceId, data[0]?.project_id as string);
-  return { ok: true, data: undefined, message: "Task deleted" };
+  return { ok: true, data: undefined, message: "Tugas dihapus" };
 }
 
 export async function addCommentAction(workspaceId: string, input: unknown): Promise<ActionResult<TaskComment>> {
@@ -119,10 +119,10 @@ export async function addCommentAction(workspaceId: string, input: unknown): Pro
 }
 
 export async function deleteCommentAction(commentId: string): Promise<ActionResult> {
-  if (!uuid.safeParse(commentId).success) return fail("Invalid comment");
+  if (!uuid.safeParse(commentId).success) return fail("Komentar tidak valid");
   const supabase = await createClient();
   const { data, error } = await supabase.from("task_comments").delete().eq("id", commentId).select("id");
   if (error) return fail(friendlyDbError(error));
-  if (!data?.length) return fail("You can only delete your own comments.");
+  if (!data?.length) return fail("Kamu hanya bisa menghapus komentarmu sendiri.");
   return { ok: true, data: undefined };
 }

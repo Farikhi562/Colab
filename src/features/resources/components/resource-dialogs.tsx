@@ -56,22 +56,22 @@ export function PreviewDialog({ resource, onOpenChange }: { resource: Resource |
             {error ? (
               <p className="text-sm text-destructive">{error}</p>
             ) : !url ? (
-              <Loader2 className="size-6 animate-spin text-muted-foreground" aria-label="Loading preview" />
+              <Loader2 className="size-6 animate-spin text-muted-foreground" aria-label="Memuat pratinjau" />
             ) : kind === "image" ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={url} alt={resource?.title ?? "Preview"} className="max-h-full max-w-full object-contain" />
+              <img src={url} alt={resource?.title ?? "Pratinjau"} className="max-h-full max-w-full object-contain" />
             ) : (
-              <iframe src={url} title={`Preview of ${resource?.file_name}`} className="size-full border-0 bg-white" />
+              <iframe src={url} title={`Pratinjau ${resource?.file_name}`} className="size-full border-0 bg-white" />
             )}
           </div>
         </DialogBody>
         <DialogFooter>
           {url && (
             <Button variant="ghost" asChild>
-              <a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink /> Open in new tab</a>
+              <a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink /> Buka di tab baru</a>
             </Button>
           )}
-          {resource && <Button onClick={() => downloadResource(resource)}><Download /> Download</Button>}
+          {resource && <Button onClick={() => downloadResource(resource)}><Download /> Unduh</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -90,7 +90,7 @@ export function EditResourceDialog({
     if (!resource) return;
     const res = await updateResourceAction(resource.id, values);
     if (!res.ok) return void toast.error(res.error);
-    toast.success("Saved");
+    toast.success("Tersimpan");
     onSaved(res.data);
     onOpenChange(false);
   });
@@ -99,25 +99,25 @@ export function EditResourceDialog({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader>
-            <DialogTitle>Edit resource</DialogTitle>
+            <DialogTitle>Ubah file</DialogTitle>
             <DialogDescription>{resource?.kind === "file" ? resource.file_name : resource?.external_url}</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
-            <Field label="Name" htmlFor="er-title" error={errors.title?.message}>
+            <Field label="Nama" htmlFor="er-title" error={errors.title?.message}>
               <Input id="er-title" autoFocus aria-invalid={!!errors.title} {...form.register("title")} />
             </Field>
-            <Field label="Category" htmlFor="er-cat">
+            <Field label="Kategori" htmlFor="er-cat">
               <NativeSelect id="er-cat" {...form.register("category")}>
                 {RESOURCE_CATEGORY_KEYS.map((c) => <option key={c} value={c}>{RESOURCE_CATEGORY[c].label}</option>)}
               </NativeSelect>
             </Field>
-            <Field label="Description" htmlFor="er-desc" optional error={errors.description?.message}>
+            <Field label="Deskripsi" htmlFor="er-desc" optional error={errors.description?.message}>
               <Textarea id="er-desc" rows={3} {...form.register("description")} />
             </Field>
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-            <Button type="submit" loading={isSubmitting}>Save</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Batal</Button>
+            <Button type="submit" loading={isSubmitting}>Simpan</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -151,7 +151,7 @@ export function LinkDialog({
   const onSubmit = form.handleSubmit(async (values) => {
     const res = await addLinkAction({ ...values, projectId, taskId, deliverableId });
     if (!res.ok) return void toast.error(res.error);
-    toast.success("Link saved");
+    toast.success("Tautan tersimpan");
     onSaved(res.data);
     onOpenChange(false);
   });
@@ -160,8 +160,8 @@ export function LinkDialog({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader>
-            <DialogTitle>Add a link</DialogTitle>
-            <DialogDescription>Save a Figma file, Google Doc, repo, paper or any reference. Links open in a new tab.</DialogDescription>
+            <DialogTitle>Tambah tautan</DialogTitle>
+            <DialogDescription>Simpan file Figma, Google Docs, repo, makalah, atau referensi apa pun. Tautan terbuka di tab baru.</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
             <Field label="URL" htmlFor="ln-url" error={errors.url?.message}>
@@ -175,21 +175,21 @@ export function LinkDialog({
                 {...form.register("url")}
               />
             </Field>
-            <Field label="Title" htmlFor="ln-title" optional error={errors.title?.message} hint="Leave empty to use the website name.">
-              <Input id="ln-title" placeholder={linkHost || "Figma prototype v2"} aria-invalid={!!errors.title} {...form.register("title")} />
+            <Field label="Judul" htmlFor="ln-title" optional error={errors.title?.message} hint="Kosongkan untuk memakai nama situs.">
+              <Input id="ln-title" placeholder={linkHost || "Prototipe Figma v2"} aria-invalid={!!errors.title} {...form.register("title")} />
             </Field>
-            <Field label="Category" htmlFor="ln-cat">
+            <Field label="Kategori" htmlFor="ln-cat">
               <NativeSelect id="ln-cat" {...form.register("category")}>
                 {RESOURCE_CATEGORY_KEYS.map((c) => <option key={c} value={c}>{RESOURCE_CATEGORY[c].label}</option>)}
               </NativeSelect>
             </Field>
-            <Field label="Description" htmlFor="ln-desc" optional>
+            <Field label="Deskripsi" htmlFor="ln-desc" optional>
               <Textarea id="ln-desc" rows={2} {...form.register("description")} />
             </Field>
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-            <Button type="submit" loading={isSubmitting}>Save link</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Batal</Button>
+            <Button type="submit" loading={isSubmitting}>Simpan tautan</Button>
           </DialogFooter>
         </form>
       </DialogContent>

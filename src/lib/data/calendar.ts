@@ -61,7 +61,7 @@ export async function getCalendarEvents(opts: { workspaceId: string; projects: P
       if (!iso) continue;
       const { date, time } = localDateTime(iso);
       events.push({
-        id: `${type}-${p.id}`, type, title: type === "registration" ? `Registration closes: ${p.name}` : `Submission deadline: ${p.name}`,
+        id: `${type}-${p.id}`, type, title: type === "registration" ? `Pendaftaran ditutup: ${p.name}` : `Tenggat pengumpulan: ${p.name}`,
         date, time, ...meta(p.id), href: base(p.id), status: p.status, done: p.status === "submitted" || p.status === "completed",
       });
     }

@@ -9,7 +9,7 @@ import { getWorkspaceOr404, listMembers } from "@/lib/data/workspaces";
 import { computeProgress } from "@/lib/progress";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Team Chat" };
+export const metadata: Metadata = { title: "Obrolan Tim" };
 
 export default async function ChannelPage({
   params, searchParams,

@@ -40,12 +40,12 @@ export function DeliverableStatusBadge({ status, className }: { status: Delivera
 }
 
 export function DueLabel({ d, className }: { d: Pick<Deliverable, "due_at" | "status">; className?: string }) {
-  if (!d.due_at) return <span className={cn("text-xs text-muted-foreground", className)}>No deadline</span>;
+  if (!d.due_at) return <span className={cn("text-xs text-muted-foreground", className)}>Tanpa tenggat</span>;
   const overdue = isDeliverableOverdue(d);
   return (
     <span className={cn("inline-flex items-center gap-1 text-xs font-semibold", overdue ? "text-rose-600" : "text-muted-foreground", className)}>
       <CalendarClock className="size-3.5" />
-      {overdue && "Overdue · "}
+      {overdue && "Terlambat ·"}
       {formatDateTime(d.due_at)}
     </span>
   );
@@ -94,24 +94,24 @@ export function DeliverablesView({ projectId, projectCategory, initial, members,
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-soft sm:flex-row sm:items-center sm:p-5">
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex items-baseline justify-between gap-3">
-            <p className="text-sm font-bold">Submission readiness</p>
+            <p className="text-sm font-bold">Kesiapan pengumpulan</p>
             <p className="text-sm font-extrabold tabular-nums">{readiness.total === 0 ? "—" : `${readiness.percent}%`}</p>
           </div>
-          <Progress value={readiness.percent} label="Submission readiness" />
+          <Progress value={readiness.percent} label="Kesiapan pengumpulan" />
           <p className="mt-2 text-xs text-muted-foreground">
             {readiness.total === 0
-              ? "Add the outputs your competition requires to start tracking readiness."
-              : `${readiness.ready} of ${readiness.total} approved or submitted${readiness.overdue ? ` · ${readiness.overdue} overdue` : ""}${readiness.needsReview ? ` · ${readiness.needsReview} waiting for review` : ""}`}
+              ? "Tambahkan hasil yang diminta kompetisi untuk mulai memantau kesiapan."
+              : `${readiness.ready} dari ${readiness.total} disetujui atau terkumpul${readiness.overdue ? ` · ${readiness.overdue} terlambat` : ""}${readiness.needsReview ? ` · ${readiness.needsReview} menunggu tinjauan` : ""}`}
           </p>
         </div>
-        <Button onClick={() => setCreateOpen(true)} className="shrink-0"><Plus /> Add deliverable</Button>
+        <Button onClick={() => setCreateOpen(true)} className="shrink-0"><Plus /> Tambah deliverable</Button>
       </div>
 
       {items.length > 0 && (
-        <div className="scrollbar-thin flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Filter deliverables">
+        <div className="scrollbar-thin flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Saring deliverable">
           {(["all", ...DELIVERABLE_STATUS_KEYS, "overdue"] as const).map((k) => {
             const count = k === "all" ? items.length : k === "overdue" ? readiness.overdue : readiness.byStatus[k];
-            const label = k === "all" ? "All" : k === "overdue" ? "Overdue" : DELIVERABLE_STATUS[k].label;
+            const label = k === "all" ? "Semua" : k === "overdue" ? "Terlambat" : DELIVERABLE_STATUS[k].label;
             return (
               <button
                 key={k}
@@ -134,19 +134,19 @@ export function DeliverablesView({ projectId, projectCategory, initial, members,
         <EmptyState
           emoji="📦"
           title="Belum ada deliverable"
-          description="List every output the organizer expects (proposal, pitch deck, prototype…) and assign who's responsible."
-          action={<Button onClick={() => setCreateOpen(true)}><Plus /> Add first deliverable</Button>}
+          description="Daftarkan semua hasil yang diminta penyelenggara (proposal, pitch deck, prototipe…) dan tentukan penanggung jawabnya."
+          action={<Button onClick={() => setCreateOpen(true)}><Plus /> Tambah deliverable pertama</Button>}
         />
       ) : visible.length === 0 ? (
-        <EmptyState compact emoji="✨" title="Nothing here" description="No deliverables match this filter." />
+        <EmptyState compact emoji="✨" title="Kosong di sini" description="Tidak ada deliverable yang cocok dengan filter ini." />
       ) : (
-        <ul className="flex flex-col rounded-2xl border bg-card p-1.5 shadow-soft" aria-label="Deliverables">
+        <ul className="flex flex-col rounded-2xl border bg-card p-1.5 shadow-soft" aria-label="Deliverable">
           {visible.map((d) => {
             const a = d.assignee_id ? memberById.get(d.assignee_id) : undefined;
             const editable = canEdit(d, currentUserId, role);
             return (
               <li key={d.id} className="flex flex-col gap-2 rounded-xl px-3 py-3 transition hover:bg-muted/60 sm:flex-row sm:items-center sm:gap-3">
-                <button onClick={() => setOpenId(d.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`Open deliverable ${d.title}`}>
+                <button onClick={() => setOpenId(d.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`Buka deliverable ${d.title}`}>
                   <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border-2", d.status === "submitted" ? "border-emerald-500 bg-emerald-500 text-white" : d.status === "approved" ? "border-sky-500 bg-sky-500 text-white" : "border-[#cfcadf]")}>
                     {d.status === "submitted" ? <CheckCheck className="size-3.5" /> : d.status === "approved" ? <Check className="size-3.5" strokeWidth={3} /> : null}
                   </span>
@@ -162,7 +162,7 @@ export function DeliverablesView({ projectId, projectCategory, initial, members,
                       <span className="max-w-[110px] truncate">{a.profile.full_name}</span>
                     </span>
                   ) : (
-                    <span className="text-xs text-muted-foreground">Unassigned</span>
+                    <span className="text-xs text-muted-foreground">Belum ada PIC</span>
                   )}
                   <NativeSelect
                     value={d.status}
@@ -173,7 +173,7 @@ export function DeliverablesView({ projectId, projectCategory, initial, members,
                       void quickStatus(d, v);
                     }}
                     className="h-8 w-[136px] text-[13px]"
-                    aria-label={`Status of ${d.title}`}
+                    aria-label={`Status ${d.title}`}
                   >
                     {DELIVERABLE_STATUS_KEYS.map((s) => (
                       <option key={s} value={s} disabled={(s === "approved" || s === "submitted") && !isAdmin}>
@@ -198,7 +198,7 @@ export function DeliverablesView({ projectId, projectCategory, initial, members,
           const res = await createDeliverableAction(projectId, values);
           if (!res.ok) return void toast.error(res.error);
           setItems((xs) => [...xs, res.data]);
-          toast.success("Deliverable added");
+          toast.success("Deliverable ditambahkan");
           setCreateOpen(false);
         }}
       />
@@ -254,11 +254,11 @@ function DeliverableFormDialog({
       <DialogContent className="sm:max-w-lg">
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader>
-            <DialogTitle>New deliverable</DialogTitle>
-            <DialogDescription>A required output for this competition: name it, assign it, give it a deadline.</DialogDescription>
+            <DialogTitle>Deliverable baru</DialogTitle>
+            <DialogDescription>Hasil yang wajib dikumpulkan: beri nama, penanggung jawab, dan tenggat.</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
-            <Field label="Title" htmlFor="dl-title" error={errors.title?.message}>
+            <Field label="Judul" htmlFor="dl-title" error={errors.title?.message}>
               <Input id="dl-title" autoFocus placeholder="Pitch Deck" aria-invalid={!!errors.title} {...form.register("title")} />
             </Field>
             {suggestions.length > 0 && (
@@ -270,17 +270,17 @@ function DeliverableFormDialog({
                 ))}
               </div>
             )}
-            <Field label="Description" htmlFor="dl-desc" optional error={errors.description?.message}>
-              <Textarea id="dl-desc" rows={3} placeholder="Requirements from the guidebook: format, page limit, file naming…" {...form.register("description")} />
+            <Field label="Deskripsi" htmlFor="dl-desc" optional error={errors.description?.message}>
+              <Textarea id="dl-desc" rows={3} placeholder="Syarat dari buku panduan: format, batas halaman, nama file…" {...form.register("description")} />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Responsible" htmlFor="dl-assignee">
+              <Field label="Penanggung jawab" htmlFor="dl-assignee">
                 <NativeSelect id="dl-assignee" {...form.register("assigneeId")}>
-                  <option value="unassigned">Unassigned</option>
+                  <option value="unassigned">Belum ada PIC</option>
                   {members.map((m) => <option key={m.user_id} value={m.user_id}>{m.profile.full_name || m.profile.email}</option>)}
                 </NativeSelect>
               </Field>
-              <Field label="Deadline" htmlFor="dl-due" optional error={errors.dueAt?.message}>
+              <Field label="Tenggat" htmlFor="dl-due" optional error={errors.dueAt?.message}>
                 <Input id="dl-due" type="datetime-local" {...form.register("dueAt")} />
               </Field>
               <Field label="Status" htmlFor="dl-status">
@@ -293,8 +293,8 @@ function DeliverableFormDialog({
             </div>
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-            <Button type="submit" loading={isSubmitting}>Add deliverable</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Batal</Button>
+            <Button type="submit" loading={isSubmitting}>Tambah deliverable</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -372,15 +372,15 @@ function DeliverableSheet({
       status: res.data.status === "submitted" ? "approved" : res.data.status,
     });
     onChange(res.data);
-    toast.success("Saved");
+    toast.success("Tersimpan");
   });
 
   // Workflow buttons depend on the current status.
   const flow: { status: DeliverableStatus; label: string; adminOnly?: boolean }[] =
-    d.status === "not_started" ? [{ status: "in_progress", label: "Start working" }]
-    : d.status === "in_progress" ? [{ status: "in_review", label: "Request review" }]
-    : d.status === "in_review" ? [{ status: "approved", label: "Approve", adminOnly: true }, { status: "in_progress", label: "Request changes", adminOnly: true }]
-    : d.status === "approved" ? [{ status: "in_review", label: "Reopen review", adminOnly: true }]
+    d.status === "not_started" ? [{ status: "in_progress", label: "Mulai kerjakan" }]
+    : d.status === "in_progress" ? [{ status: "in_review", label: "Minta tinjauan" }]
+    : d.status === "in_review" ? [{ status: "approved", label: "Setujui", adminOnly: true }, { status: "in_progress", label: "Minta revisi", adminOnly: true }]
+    : d.status === "approved" ? [{ status: "in_review", label: "Buka tinjauan lagi", adminOnly: true }]
     : [];
 
   return (
@@ -391,11 +391,11 @@ function DeliverableSheet({
           <SheetTitle className="truncate text-[15px] font-bold">{d.title}</SheetTitle>
           <DeliverableStatusBadge status={d.status} className="ml-auto shrink-0" />
         </div>
-        <SheetDescription className="sr-only">Deliverable details, review and attachments</SheetDescription>
+        <SheetDescription className="sr-only">Detail deliverable, tinjauan, dan lampiran</SheetDescription>
         <div className="scrollbar-thin flex-1 overflow-y-auto px-5 py-5">
           {/* Workflow */}
           <div className="rounded-2xl border bg-muted/40 p-4">
-            <ol className="flex items-center gap-1" aria-label="Deliverable workflow">
+            <ol className="flex items-center gap-1" aria-label="Alur deliverable">
               {DELIVERABLE_STATUS_KEYS.map((s, i) => {
                 const reached = DELIVERABLE_STATUS_KEYS.indexOf(d.status) >= i;
                 return (
@@ -414,18 +414,18 @@ function DeliverableSheet({
               ))}
               {isAdmin && d.status !== "submitted" && (
                 <Button size="sm" variant={d.status === "approved" ? "default" : "ghost"} onClick={() => setConfirmSubmit(true)} className={cn(d.status === "approved" && "bg-emerald-600 hover:bg-emerald-700")}>
-                  <Send /> Confirm submission
+                  <Send /> Konfirmasi pengumpulan
                 </Button>
               )}
               {isAdmin && d.status === "submitted" && (
-                <Button size="sm" variant="ghost" loading={busy === "approved"} onClick={() => setStatus("approved")}><RotateCcw /> Undo submission</Button>
+                <Button size="sm" variant="ghost" loading={busy === "approved"} onClick={() => setStatus("approved")}><RotateCcw /> Batalkan pengumpulan</Button>
               )}
-              {d.status === "in_review" && !isAdmin && <p className="text-xs text-muted-foreground">Waiting for an owner/admin to review.</p>}
+              {d.status === "in_review" && !isAdmin && <p className="text-xs text-muted-foreground">Menunggu pemilik/admin meninjau.</p>}
             </div>
             {(d.reviewed_at || d.submitted_at) && (
               <p className="mt-3 text-xs text-muted-foreground">
-                {d.submitted_at && <>Submitted by <span className="font-semibold text-foreground">{submitter ?? "a former member"}</span> · {formatDateTime(d.submitted_at)}<br /></>}
-                {d.reviewed_at && <>Last reviewed by <span className="font-semibold text-foreground">{reviewer ?? "a former member"}</span> · {formatDateTime(d.reviewed_at)}</>}
+                {d.submitted_at && <>Dikumpulkan oleh <span className="font-semibold text-foreground">{submitter ?? "mantan anggota"}</span> · {formatDateTime(d.submitted_at)}<br /></>}
+                {d.reviewed_at && <>Terakhir ditinjau oleh <span className="font-semibold text-foreground">{reviewer ?? "mantan anggota"}</span> · {formatDateTime(d.reviewed_at)}</>}
               </p>
             )}
           </div>
@@ -433,39 +433,39 @@ function DeliverableSheet({
           {/* Details */}
           <form onSubmit={save} noValidate className="mt-5 flex flex-col gap-4">
             <fieldset disabled={!editable} className="flex flex-col gap-4">
-              <Field label="Title" htmlFor="ds-title" error={errors.title?.message}>
+              <Field label="Judul" htmlFor="ds-title" error={errors.title?.message}>
                 <Input id="ds-title" aria-invalid={!!errors.title} {...form.register("title")} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Responsible" htmlFor="ds-assignee">
+                <Field label="Penanggung jawab" htmlFor="ds-assignee">
                   <NativeSelect id="ds-assignee" {...form.register("assigneeId")}>
-                    <option value="unassigned">Unassigned</option>
+                    <option value="unassigned">Belum ada PIC</option>
                     {members.map((m) => <option key={m.user_id} value={m.user_id}>{m.profile.full_name || m.profile.email}</option>)}
                   </NativeSelect>
                 </Field>
-                <Field label="Deadline" htmlFor="ds-due" optional error={errors.dueAt?.message}>
+                <Field label="Tenggat" htmlFor="ds-due" optional error={errors.dueAt?.message}>
                   <Input id="ds-due" type="datetime-local" {...form.register("dueAt")} />
                 </Field>
               </div>
-              <Field label="Description" htmlFor="ds-desc" optional error={errors.description?.message}>
+              <Field label="Deskripsi" htmlFor="ds-desc" optional error={errors.description?.message}>
                 <Textarea id="ds-desc" rows={3} {...form.register("description")} />
               </Field>
             </fieldset>
             {editable && isDirty && (
               <div className="flex justify-end gap-2 animate-fade-up">
-                <Button type="button" size="sm" variant="ghost" onClick={() => form.reset()}>Discard</Button>
-                <Button type="submit" size="sm" loading={isSubmitting}>Save changes</Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => form.reset()}>Buang</Button>
+                <Button type="submit" size="sm" loading={isSubmitting}>Simpan perubahan</Button>
               </div>
             )}
-            {!editable && <p className="text-xs text-amber-700">View only: admins, the creator or the responsible member can edit.</p>}
+            {!editable && <p className="text-xs text-amber-700">Hanya lihat: admin, pembuat, atau penanggung jawab yang bisa mengubah.</p>}
           </form>
 
           {/* Reviewer notes */}
-          <section className="mt-6" aria-label="Reviewer notes">
-            <label htmlFor="ds-notes" className="text-[13px] font-bold">Reviewer notes</label>
+          <section className="mt-6" aria-label="Catatan peninjau">
+            <label htmlFor="ds-notes" className="text-[13px] font-bold">Catatan peninjau</label>
             {isAdmin ? (
               <>
-                <Textarea id="ds-notes" className="mt-2" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Feedback for the team: what to fix before approval…" maxLength={4000} />
+                <Textarea id="ds-notes" className="mt-2" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Masukan untuk tim: apa yang perlu diperbaiki sebelum disetujui…" maxLength={4000} />
                 {notes !== (d.reviewer_notes ?? "") && (
                   <div className="mt-2 flex justify-end">
                     <Button
@@ -479,16 +479,16 @@ function DeliverableSheet({
                         syncedNotes.current = res.data.reviewer_notes ?? "";
                         setNotes(syncedNotes.current);
                         onChange(res.data);
-                        toast.success("Reviewer notes saved");
+                        toast.success("Catatan peninjau tersimpan");
                       }}
                     >
-                      Save notes
+                      Simpan catatan
                     </Button>
                   </div>
                 )}
               </>
             ) : (
-              <p className="mt-2 whitespace-pre-wrap rounded-xl bg-muted/50 p-3 text-sm text-foreground/85">{d.reviewer_notes || "No reviewer notes yet."}</p>
+              <p className="mt-2 whitespace-pre-wrap rounded-xl bg-muted/50 p-3 text-sm text-foreground/85">{d.reviewer_notes || "Belum ada catatan peninjau."}</p>
             )}
           </section>
 
@@ -498,35 +498,35 @@ function DeliverableSheet({
         </div>
         {deletable && (
           <div className="flex justify-end border-t px-5 py-3">
-            <Button variant="destructive-ghost" size="sm" onClick={() => setConfirmDelete(true)}><Trash2 /> Delete deliverable</Button>
+            <Button variant="destructive-ghost" size="sm" onClick={() => setConfirmDelete(true)}><Trash2 /> Hapus deliverable</Button>
           </div>
         )}
 
         <ConfirmDialog
           open={confirmSubmit}
           onOpenChange={setConfirmSubmit}
-          title="Confirm this was submitted?"
+          title="Konfirmasi sudah dikumpulkan?"
           description={
             <>
-              Only confirm after the team has <strong>actually submitted “{d.title}”</strong> to the organizer. Approval alone doesn&apos;t count as submission.
-              {d.status !== "approved" && <span className="mt-2 block font-semibold text-amber-700">Heads up: this deliverable hasn&apos;t been approved yet.</span>}
+              Konfirmasi hanya setelah tim <strong>benar-benar mengumpulkan “{d.title}”</strong> ke penyelenggara. Disetujui saja belum berarti terkumpul.
+              {d.status !== "approved" && <span className="mt-2 block font-semibold text-amber-700">Perhatian: deliverable ini belum disetujui.</span>}
             </>
           }
-          confirmLabel="Yes, it's submitted"
+          confirmLabel="Ya, sudah dikumpulkan"
           onConfirm={async () => {
             const res = await confirmSubmissionAction(d.id);
             if (!res.ok) return void toast.error(res.error);
             onChange(res.data);
             setConfirmSubmit(false);
-            toast.success("Submission confirmed 🎉");
+            toast.success("Pengumpulan dikonfirmasi 🎉");
           }}
         />
         <ConfirmDialog
           open={confirmDelete}
           onOpenChange={setConfirmDelete}
-          title="Delete deliverable?"
-          description={`"${d.title}" and its attachments will be permanently deleted.`}
-          confirmLabel="Delete"
+          title="Hapus deliverable?"
+          description={`"${d.title}" beserta lampirannya akan dihapus permanen.`}
+          confirmLabel="Hapus"
           destructive
           onConfirm={async () => {
             const res = await deleteDeliverableAction(d.id);
@@ -534,7 +534,7 @@ function DeliverableSheet({
             setConfirmDelete(false);
             onOpenChange(false);
             onDeleted(d.id);
-            toast.success("Deliverable deleted");
+            toast.success("Deliverable dihapus");
           }}
         />
       </SheetContent>

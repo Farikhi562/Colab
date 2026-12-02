@@ -28,12 +28,12 @@ export function mimeFor(name: string) {
 
 export function validateFile(name: string, size: number, type?: string): string | null {
   const rule = ALLOWED_FILES[extensionOf(name)];
-  if (!rule) return "Only PDF, DOCX, XLSX, PPTX, PNG, JPG and ZIP files are allowed.";
+  if (!rule) return "Hanya file PDF, DOCX, XLSX, PPTX, PNG, JPG, dan ZIP yang diizinkan.";
   if (type && type !== "" && type !== "application/octet-stream" && !rule.mime.includes(type)) {
-    return "The file's type doesn't match its extension.";
+    return "Jenis file tidak sesuai dengan ekstensinya.";
   }
-  if (size <= 0) return "This file is empty.";
-  if (size > MAX_FILE_BYTES) return "Files must be 25 MB or smaller.";
+  if (size <= 0) return "File ini kosong.";
+  if (size > MAX_FILE_BYTES) return "Ukuran file maksimal 25 MB.";
   return null;
 }
 

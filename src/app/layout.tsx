@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: `${APP_NAME} — ${APP_TAGLINE}`, template: `%s · ${APP_NAME}` },
-  description: "Organize your competition team's projects, deadlines, milestones and tasks in one calm place.",
+  description: "Atur proyek, tenggat, milestone, dan tugas tim kompetisimu di satu tempat.",
   appleWebApp: { capable: true, title: APP_NAME },
 };
 

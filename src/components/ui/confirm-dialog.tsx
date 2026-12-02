@@ -17,7 +17,7 @@ interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({
-  open, onOpenChange, title, description, confirmLabel = "Confirm", destructive, onConfirm, confirmText,
+  open, onOpenChange, title, description, confirmLabel = "Konfirmasi", destructive, onConfirm, confirmText,
 }: ConfirmDialogProps) {
   const [loading, setLoading] = React.useState(false);
   const [typed, setTyped] = React.useState("");
@@ -35,7 +35,7 @@ export function ConfirmDialog({
         {confirmText && (
           <DialogBody className="pt-1">
             <label className="text-sm text-muted-foreground" htmlFor="confirm-text">
-              Type <span className="font-semibold text-foreground">{confirmText}</span> to confirm
+              Ketik <span className="font-semibold text-foreground">{confirmText}</span> untuk konfirmasi
             </label>
             <input
               id="confirm-text"
@@ -48,7 +48,7 @@ export function ConfirmDialog({
         )}
         <DialogFooter className={confirmText ? "" : "mt-4"}>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-            Cancel
+            Batal
           </Button>
           <Button
             variant={destructive ? "destructive" : "default"}

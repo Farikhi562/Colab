@@ -25,7 +25,7 @@ export function AcceptInviteButton({ token }: { token: string }) {
           }
         }}
       >
-        Join workspace
+        Gabung ruang kerja
       </Button>
       {error && <p role="alert" className="mt-3 text-sm font-medium text-destructive">{error}</p>}
     </>

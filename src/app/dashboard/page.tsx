@@ -11,7 +11,7 @@ import { requireUser } from "@/lib/auth";
 import { listMyWorkspaces } from "@/lib/data/workspaces";
 import { firstName } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Beranda" };
 export const dynamic = "force-dynamic";
 
 /** Sends the user to their last-used workspace; without one, offers to create or join. */
@@ -35,11 +35,11 @@ export default async function DashboardPage() {
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10 animate-fade-up">
         <h1 className="text-2xl font-extrabold tracking-tight">Halo, {firstName(profile.full_name)}!</h1>
         <p className="mt-2 mb-6 text-sm text-muted-foreground">
-          Kamu belum punya workspace. Buat sendiri, atau gabung ke tim temanmu. Bisa kapan saja.
+          Kamu belum punya ruang kerja. Buat sendiri, atau gabung ke tim temanmu. Bisa kapan saja.
         </p>
         <div className="flex flex-col gap-6 rounded-2xl border bg-card p-6 shadow-soft">
           <Button asChild size="lg">
-            <Link href="/onboarding?step=workspace">Buat workspace</Link>
+            <Link href="/onboarding?step=workspace">Buat ruang kerja</Link>
           </Button>
           <JoinInviteForm />
         </div>

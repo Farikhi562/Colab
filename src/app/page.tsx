@@ -4,9 +4,9 @@ import { Landing } from "@/features/landing/landing";
 import { getUserId } from "@/lib/auth";
 import { APP_NAME } from "@/lib/constants";
 
-const title = `${APP_NAME} — Workspace untuk tim kompetisi mahasiswa`;
+const title = `${APP_NAME} — Ruang kerja untuk tim kompetisi mahasiswa`;
 const description =
-  "Diskusi, task, deadline, deliverable, resources, dan AI dalam satu workspace tim kompetisi. Mulai gratis, satu harga per workspace tanpa biaya per orang.";
+  "Diskusi, tugas, tenggat, deliverable, file, dan AI dalam satu ruang kerja tim kompetisi. Mulai gratis, satu harga per ruang kerja tanpa biaya per orang.";
 // Only use a domain that is actually configured.
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 

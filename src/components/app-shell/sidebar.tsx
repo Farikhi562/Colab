@@ -93,8 +93,8 @@ function SidebarBody({
         <GlobalSearch workspaceId={current.id} compact={collapsed} />
       </div>
 
-      <nav aria-label="Main" className={cn("scrollbar-thin flex-1 overflow-y-auto px-3 pb-4", collapsed && "px-2")}>
-        <SectionLabel collapsed={collapsed}>Main</SectionLabel>
+      <nav aria-label="Utama" className={cn("scrollbar-thin flex-1 overflow-y-auto px-3 pb-4", collapsed && "px-2")}>
+        <SectionLabel collapsed={collapsed}>Utama</SectionLabel>
         <div className="flex flex-col gap-0.5">
           {MAIN_NAV.map((item) => (
             <NavLink
@@ -102,7 +102,7 @@ function SidebarBody({
               item={item}
               workspaceId={current.id}
               collapsed={collapsed}
-              badge={item.label === "My Tasks" ? openTaskCount : undefined}
+              badge={item.label === "Tugas Saya" ? openTaskCount : undefined}
               onNavigate={onNavigate}
             />
           ))}
@@ -112,12 +112,12 @@ function SidebarBody({
           collapsed={collapsed}
           action={
             canCreateProject ? (
-              <Tooltip content="New project">
+              <Tooltip content="Proyek baru">
                 <Link
                   href={`/w/${current.id}/projects?new=1`}
                   onClick={onNavigate}
                   className="rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-                  aria-label="New project"
+                  aria-label="Proyek baru"
                 >
                   <Plus className="size-3.5" />
                 </Link>
@@ -125,11 +125,11 @@ function SidebarBody({
             ) : undefined
           }
         >
-          Competitions
+          Kompetisi
         </SectionLabel>
         <div className="flex flex-col gap-0.5">
           {projects.length === 0 && !collapsed && (
-            <p className="px-2.5 py-1 text-[13px] text-muted-foreground">No active projects yet</p>
+            <p className="px-2.5 py-1 text-[13px] text-muted-foreground">Belum ada proyek aktif</p>
           )}
           {projects.map((p) => {
             const href = `/w/${current.id}/projects/${p.id}`;
@@ -154,14 +154,14 @@ function SidebarBody({
           })}
         </div>
 
-        <SectionLabel collapsed={collapsed}>Collaboration</SectionLabel>
+        <SectionLabel collapsed={collapsed}>Kolaborasi</SectionLabel>
         <div className="flex flex-col gap-0.5">
           {COLLAB_NAV.map((item) => (
             <NavLink key={item.label} item={item} workspaceId={current.id} collapsed={collapsed} onNavigate={onNavigate} />
           ))}
         </div>
 
-        <SectionLabel collapsed={collapsed}>Workspace</SectionLabel>
+        <SectionLabel collapsed={collapsed}>Ruang Kerja</SectionLabel>
         <div className="flex flex-col gap-0.5">
           {WORKSPACE_NAV.map((item) => (
             <NavLink key={item.label} item={item} workspaceId={current.id} collapsed={collapsed} onNavigate={onNavigate} />
@@ -219,10 +219,10 @@ export function AppShell(props: ShellProps) {
         )}
       >
         <div className={cn("flex h-14 items-center justify-between gap-1 px-4", collapsed && "flex-col justify-center gap-2 px-0 h-auto py-3")}>
-          <Link href="/dashboard" aria-label="Home" className={cn(!collapsed && "mr-auto")}>{collapsed ? <LogoMark className="size-7" /> : <Logo />}</Link>
+          <Link href="/dashboard" aria-label="Beranda" className={cn(!collapsed && "mr-auto")}>{collapsed ? <LogoMark className="size-7" /> : <Logo />}</Link>
           <NotificationBell workspaceId={rest.current.id} />
           {!collapsed && (
-            <button onClick={toggle} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Collapse sidebar">
+            <button onClick={toggle} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Ciutkan menu samping">
               <PanelLeftClose className="size-4" />
             </button>
           )}
@@ -231,7 +231,7 @@ export function AppShell(props: ShellProps) {
           <SidebarBody {...rest} collapsed={collapsed} />
         </div>
         {collapsed && (
-          <button onClick={toggle} className="mx-auto mb-3 rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Expand sidebar">
+          <button onClick={toggle} className="mx-auto mb-3 rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Lebarkan menu samping">
             <PanelLeftOpen className="size-4" />
           </button>
         )}
@@ -241,16 +241,16 @@ export function AppShell(props: ShellProps) {
       {/* Mobile top bar + drawer */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur md:hidden">
-          <button onClick={() => setMobileOpen(true)} className="-ml-1.5 rounded-lg p-1.5 hover:bg-muted" aria-label="Open navigation">
+          <button onClick={() => setMobileOpen(true)} className="-ml-1.5 rounded-lg p-1.5 hover:bg-muted" aria-label="Buka navigasi">
             <Menu className="size-5" />
           </button>
-          <Link href="/dashboard" aria-label="Home"><Logo /></Link>
+          <Link href="/dashboard" aria-label="Beranda"><Logo /></Link>
           <span className="ml-auto min-w-0 truncate text-xs font-semibold text-muted-foreground">{rest.current.icon} {rest.current.name}</span>
           <NotificationBell workspaceId={rest.current.id} className="-mr-1.5" />
         </header>
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetContent side="left" className="bg-sidebar p-0" aria-describedby={undefined}>
-            <SheetTitle className="sr-only">Navigation</SheetTitle>
+            <SheetTitle className="sr-only">Navigasi</SheetTitle>
             <div className="flex h-14 items-center px-4"><Logo /></div>
             <div className="min-h-0 flex-1">
               <SidebarBody {...rest} collapsed={false} onNavigate={() => setMobileOpen(false)} />

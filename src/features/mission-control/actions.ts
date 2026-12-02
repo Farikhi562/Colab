@@ -7,9 +7,9 @@ import { fail, zodFail } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
 import { uuid } from "@/lib/validation";
-import { withAiCredit } from "@/features/credits/credits";
+import { getWorkspacePlan, withAiCredit } from "@/features/credits/credits";
 import { createTaskAction } from "@/features/tasks/actions";
-import { buildContext } from "./facts";
+import { buildContext, contextLimits } from "./facts";
 import { askGemini, isAiConfigured } from "./gemini";
 import { createTtlCache } from "./limits";
 import { loadProjectData } from "./load";
@@ -17,7 +17,7 @@ import { takeAiSlot } from "./quota";
 import { approvalProblem, approvalSchema, askSchema, resolveAnalysis, type Analysis } from "./schema";
 
 const cache = createTtlCache<Analysis>(5 * 60 * 1000);
-const NO_ACCESS = "Project tidak ditemukan atau kamu tidak punya akses.";
+const NO_ACCESS = "Proyek tidak ditemukan atau kamu tidak punya akses.";
 
 /** Read-only: answers a question about one project. Never writes project data. */
 export async function analyzeProjectAction(
@@ -31,15 +31,16 @@ export async function analyzeProjectAction(
   if (!parsed.success) return zodFail(parsed.error);
 
   let data;
+  const limits = contextLimits((await getWorkspacePlan(await createClient(), workspaceId)).plan);
   try {
-    data = await loadProjectData(workspaceId, projectId);
+    data = await loadProjectData(workspaceId, projectId, limits);
   } catch {
-    return fail("Gagal membaca data project. Coba lagi ya.");
+    return fail("Gagal membaca data proyek. Coba lagi ya.");
   }
   if (!data) return fail(NO_ACCESS);
   if (!isAiConfigured()) return fail("AI belum diaktifkan di server (GEMINI_API_KEY belum diisi).");
 
-  const { context, refs, today } = buildContext(data);
+  const { context, refs, today } = buildContext(data, new Date(), limits);
   const { question, history } = parsed.data;
   const prompt = [
     `DATA (JSON):\n${JSON.stringify(context)}`,
@@ -84,7 +85,7 @@ export async function createApprovedTasksAction(
   try {
     data = await loadProjectData(workspaceId, projectId);
   } catch {
-    return fail("Gagal memeriksa data project. Coba lagi ya.");
+    return fail("Gagal memeriksa data proyek. Coba lagi ya.");
   }
   if (!data) return fail(NO_ACCESS);
   const problem = approvalProblem(parsed.data, new Set(data.members.map((m) => m.id)), todayISO());

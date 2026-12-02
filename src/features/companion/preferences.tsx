@@ -40,7 +40,7 @@ export function PreferencesPanel({ initial }: { initial: AiPreferences }) {
       <summary className="cursor-pointer text-sm font-bold">⚙️ Preferensi AI kamu</summary>
       <p className="mt-2 text-xs text-muted-foreground">Opsional, hanya kamu yang bisa melihatnya, dan ikut dikirim saat kamu bertanya. AI tidak menyimpan apa pun dari percakapan secara otomatis.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {select("Bahasa", "language", [["auto", "Otomatis"], ["id", "Indonesia"], ["en", "English"]])}
+        {select("Bahasa", "language", [["auto", "Otomatis"], ["id", "Indonesia"], ["en", "Inggris"]])}
         {select("Gaya penjelasan", "style", [["auto", "Otomatis"], ["simple", "Simpel"], ["step", "Langkah demi langkah"], ["detailed", "Detail"]])}
         {select("Level belajar", "level", [["auto", "Otomatis"], ["beginner", "Pemula"], ["intermediate", "Menengah"], ["advanced", "Lanjut"]])}
       </div>

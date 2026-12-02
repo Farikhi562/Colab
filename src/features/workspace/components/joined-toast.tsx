@@ -8,7 +8,7 @@ export function JoinedToast({ workspaceName }: { workspaceName: string }) {
   const router = useRouter();
   const pathname = usePathname();
   React.useEffect(() => {
-    toast.success(`Welcome to ${workspaceName}! 🎉`, { description: "You've joined the team." });
+    toast.success(`Selamat datang di ${workspaceName}! 🎉`, { description: "Kamu sudah bergabung dengan tim." });
     router.replace(pathname);
   }, [workspaceName, router, pathname]);
   return null;

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { formatRupiah, PLAN_LIST, PLANS, planOf } from "@/lib/plans";
-import { EXHAUSTED, getAiUsage, withAiCredit, type Rpc } from "./credits";
+import { EXHAUSTED, getAiUsage, getWorkspacePlan, withAiCredit, type Rpc } from "./credits";
 
 const client = (reply: (fn: string) => { data?: unknown; error?: { code: string } | null }) => {
   const rpc = vi.fn(async (fn: string) => ({ data: null, error: null, ...reply(fn) }));
@@ -34,10 +34,13 @@ describe("withAiCredit", () => {
     expect(await withAiCredit(client(() => ({ data: { status: "exhausted" } })).client, "w", "k", vi.fn())).toEqual({ ok: false, error: EXHAUSTED });
   });
 
-  it("keeps AI working before the migration is applied", async () => {
+  it("refuses AI when the credit functions are missing", async () => {
     const missing = client(() => ({ error: { code: "PGRST202" } }));
-    expect(await withAiCredit(missing.client, "w", "k", async () => ({ ok: true, data: 2 }))).toEqual({ ok: true, data: 2 });
+    const run = vi.fn();
+    expect((await withAiCredit(missing.client, "w", "k", run)).ok).toBe(false);
+    expect(run).not.toHaveBeenCalled();
     expect(await getAiUsage(missing.client, "w")).toBeNull();
+    expect(await getWorkspacePlan(missing.client, "w")).toEqual({ plan: "pijar", lifetime: false, storageBytes: 0 });
   });
 
   it("reports remaining credits and the reset date", async () => {
@@ -50,10 +53,18 @@ describe("plans", () => {
   it("has the agreed prices and limits, with only PIJAR available", () => {
     expect(PLAN_LIST.map((p) => [p.name, formatRupiah(p.price), p.limits.members, p.limits.activeProjects, p.limits.storageMb, p.limits.aiCredits, p.available])).toEqual([
       ["PIJAR", "Rp0", 5, 1, 500, 60, true],
-      ["RAKIT", "Rp39,000", 8, 5, 5120, 300, false],
-      ["ORBIT", "Rp99,000", 15, null, 20480, 1000, false],
+      ["RAKIT", "Rp39.000", 8, 5, 5120, 300, false],
+      ["ORBIT", "Rp99.000", 15, null, 20480, 1000, false],
     ]);
     expect(planOf("unknown").id).toBe("pijar");
+  });
+
+  it("matches the member, project and storage limits enforced by the database", () => {
+    const sql = readFileSync("supabase/migrations/20261209000009_plan_enforcement.sql", "utf8");
+    const { pijar, rakit, orbit } = PLANS;
+    expect(sql).toContain(`when 'orbit' then ${orbit.limits.members} when 'rakit' then ${rakit.limits.members} else ${pijar.limits.members} end`);
+    expect(sql).toContain(`when 'orbit' then null when 'rakit' then ${rakit.limits.activeProjects} else ${pijar.limits.activeProjects} end`);
+    expect(sql).toContain(`when 'orbit' then ${orbit.limits.storageMb} when 'rakit' then ${rakit.limits.storageMb} else ${pijar.limits.storageMb} end`);
   });
 
   it("matches the credit limits enforced by the database", () => {

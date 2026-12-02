@@ -1,3 +1,4 @@
+import { OnboardingChecklist } from "@/features/guide/checklist";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Flag, ListTodo, MessagesSquare, Plus } from "lucide-react";
@@ -22,7 +23,7 @@ import { createClient } from "@/lib/supabase/server";
 import { sortTasks } from "@/lib/task-sort";
 import { cn, firstName } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Overview" };
+export const metadata: Metadata = { title: "Ringkasan" };
 
 type Deadline = { key: string; when: number; label: string; title: string; sub: string; href: string; icon: React.ReactNode; tone: string };
 
@@ -51,6 +52,7 @@ export default async function OverviewPage({
         .limit(20)
     : { data: [] };
 
+  const firstMessage = await supabase.from("messages").select("id").eq("workspace_id", workspaceId).limit(1);
   const today = todayISO();
   const projectById = new Map(projects.map((p) => [p.id, p]));
   const liveProjects = projects.filter((p) => p.status !== "archived" && p.status !== "completed");
@@ -66,12 +68,12 @@ export default async function OverviewPage({
   // Upcoming deadlines: competition deadlines + milestones, next 14 days.
   const deadlines: Deadline[] = [];
   for (const p of liveProjects) {
-    for (const [label, iso] of [["Registration", p.registration_deadline], ["Submission", p.submission_deadline]] as const) {
+    for (const [label, iso] of [["Pendaftaran", p.registration_deadline], ["Pengumpulan", p.submission_deadline]] as const) {
       if (!iso) continue;
       const d = daysUntilTimestamp(iso);
       if (d < 0 || d > 14) continue;
       deadlines.push({
-        key: `${p.id}-${label}`, when: new Date(iso).getTime(), label: d === 0 ? "Today" : `${d}d`, title: `${label} closes`,
+        key: `${p.id}-${label}`, when: new Date(iso).getTime(), label: d === 0 ? "Hari ini" : `${d} hari`, title: `${label} ditutup`,
         sub: `${p.icon} ${p.name}`, href: `/w/${workspaceId}/projects/${p.id}`, icon: <CalendarClock className="size-4" />, tone: d <= 2 ? "bg-rose-100 text-rose-700" : "bg-primary-soft text-primary",
       });
     }
@@ -81,7 +83,7 @@ export default async function OverviewPage({
     const p = projectById.get(m.project_id);
     if (!p || d > 14 || p.status === "archived") continue;
     deadlines.push({
-      key: m.id, when: new Date(`${m.due_date}T23:59:00`).getTime(), label: d < 0 ? "Late" : d === 0 ? "Today" : `${d}d`, title: m.title,
+      key: m.id, when: new Date(`${m.due_date}T23:59:00`).getTime(), label: d < 0 ? "Terlambat" : d === 0 ? "Hari ini" : `${d}d`, title: m.title,
       sub: `${p.icon} ${p.name} · ${formatDate(m.due_date, "d MMM")}`, href: `/w/${workspaceId}/projects/${p.id}/milestones`, icon: <Flag className="size-4" />,
       tone: d < 0 ? "bg-rose-100 text-rose-700" : d <= 2 ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-700",
     });
@@ -96,48 +98,57 @@ export default async function OverviewPage({
 
   const nudge =
     myStats.overdue > 0
-      ? `Ada ${myStats.overdue} task kamu yang lewat deadline — yuk, beresin dulu.`
+      ? `Ada ${myStats.overdue} tugas kamu yang lewat tenggat — yuk, beresin dulu.`
       : dueToday > 0
-        ? `${dueToday} task kamu jatuh tempo hari ini.`
+        ? `${dueToday} tugas kamu jatuh tempo hari ini.`
         : mine.length > 0 && myOpen.length === 0
-          ? "Nice! Semua task kamu sudah selesai. 🎉"
-          : "Let's make some progress with your competitions today.";
+          ? "Keren! Semua tugas kamu sudah selesai. 🎉"
+          : "Yuk, majukan kompetisimu hari ini.";
 
   const tz = process.env.NEXT_PUBLIC_APP_TIMEZONE || "Asia/Jakarta";
   const dateLabel = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: tz }).format(new Date());
 
   const pulse = [
-    { label: "Active projects", value: activeProjects.length, cls: "text-foreground" },
-    { label: "Total tasks", value: all.total, cls: "text-foreground" },
-    { label: "Completed", value: all.done, cls: "text-emerald-600" },
-    { label: "In progress", value: all.inProgress, cls: "text-primary" },
-    { label: "Overdue", value: all.overdue, cls: all.overdue ? "text-rose-600" : "text-muted-foreground" },
+    { label: "Proyek aktif", value: activeProjects.length, cls: "text-foreground" },
+    { label: "Total tugas", value: all.total, cls: "text-foreground" },
+    { label: "Selesai", value: all.done, cls: "text-emerald-600" },
+    { label: "Dikerjakan", value: all.inProgress, cls: "text-primary" },
+    { label: "Terlambat", value: all.overdue, cls: all.overdue ? "text-rose-600" : "text-muted-foreground" },
   ];
 
   return (
     <PageContainer>
+      <OnboardingChecklist
+        items={[
+          { label: "Buat ruang kerja", done: true, href: `/w/${workspaceId}` },
+          { label: "Undang teman", done: members.length > 1, href: `/w/${workspaceId}/members` },
+          { label: "Buat proyek kompetisi", done: projects.length > 0, href: `/w/${workspaceId}/projects` },
+          { label: "Tambahkan tugas pertama", done: tasks.length > 0, href: `/w/${workspaceId}/projects` },
+          { label: "Mulai diskusi", done: Boolean(firstMessage.data?.length), href: `/w/${workspaceId}/chat` },
+        ]}
+      />
       {joined && <JoinedToast workspaceName={workspace.name} />}
 
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between animate-fade-up">
         <div>
           <p className="text-[13px] font-semibold capitalize text-muted-foreground">{dateLabel}</p>
-          <h1 className="mt-1 text-[1.65rem] font-extrabold leading-tight tracking-tight">Hey, welcome back, {firstName(profile.full_name)}! 👋</h1>
+          <h1 className="mt-1 text-[1.65rem] font-extrabold leading-tight tracking-tight">Halo, selamat datang kembali, {firstName(profile.full_name)}! 👋</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">{nudge}</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" asChild>
-            <Link href={`/w/${workspaceId}/chat`}><MessagesSquare /> Team chat</Link>
+            <Link href={`/w/${workspaceId}/chat`}><MessagesSquare /> Obrolan tim</Link>
           </Button>
           {canCreate && (
             <Button asChild>
-              <Link href={`/w/${workspaceId}/projects?new=1`}><Plus /> New project</Link>
+              <Link href={`/w/${workspaceId}/projects?new=1`}><Plus /> Proyek baru</Link>
             </Button>
           )}
         </div>
       </div>
 
       {/* Workspace pulse: one compact strip instead of many cards */}
-      <section aria-label="Workspace pulse" className="rounded-2xl border bg-card p-4 shadow-soft sm:p-5">
+      <section aria-label="Denyut ruang kerja" className="rounded-2xl border bg-card p-4 shadow-soft sm:p-5">
         <div className="grid grid-cols-3 gap-y-4 sm:grid-cols-5">
           {pulse.map((s, i) => (
             <div key={s.label} className={cn("px-1 sm:px-4", i > 0 && "sm:border-l")}>
@@ -147,23 +158,23 @@ export default async function OverviewPage({
           ))}
         </div>
         <div className="mt-4 flex items-center gap-3">
-          <Progress value={all.percent} label="Workspace task completion" className="flex-1" />
-          <span className="text-xs font-bold tabular-nums">{all.percent}% done</span>
+          <Progress value={all.percent} label="Penyelesaian tugas ruang kerja" className="flex-1" />
+          <span className="text-xs font-bold tabular-nums">{all.percent}% selesai</span>
         </div>
       </section>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
           <Panel
-            title="Your focus"
-            action={<Link href={`/w/${workspaceId}/my-tasks`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">My tasks <ArrowRight className="size-3.5" /></Link>}
+            title="Fokusmu"
+            action={<Link href={`/w/${workspaceId}/my-tasks`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">Tugas saya <ArrowRight className="size-3.5" /></Link>}
           >
             {focus.length === 0 ? (
               <EmptyState
                 compact
                 emoji={mine.length ? "🎉" : "🧘"}
-                title={mine.length ? "Nice! Semua task sudah selesai." : "No tasks assigned to you yet"}
-                description={mine.length ? "Take a breather — or grab something from a project board." : "Open a project board and pick up a task."}
+                title={mine.length ? "Keren! Semua tugas sudah selesai." : "Belum ada tugas untukmu"}
+                description={mine.length ? "Istirahat dulu, atau ambil tugas dari papan proyek." : "Buka papan proyek dan ambil satu tugas."}
                 className="border-none bg-transparent"
               />
             ) : (
@@ -190,17 +201,17 @@ export default async function OverviewPage({
 
           <section>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-[15px] font-bold tracking-tight">Active competitions</h2>
+              <h2 className="text-[15px] font-bold tracking-tight">Kompetisi aktif</h2>
               <Link href={`/w/${workspaceId}/projects`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">
-                All projects <ArrowRight className="size-3.5" />
+                Semua proyek <ArrowRight className="size-3.5" />
               </Link>
             </div>
             {activeProjects.length === 0 ? (
               <EmptyState
                 emoji="🏁"
-                title="Belum ada project? Yuk, buat yang pertama."
-                description={canCreate ? "Create a project for the competition you're joining and start splitting the work." : "Ask an admin to create a competition project."}
-                action={canCreate && <Button asChild><Link href={`/w/${workspaceId}/projects?new=1`}><Plus /> New project</Link></Button>}
+                title="Belum ada proyek? Yuk, buat yang pertama."
+                description={canCreate ? "Buat proyek untuk kompetisi yang kamu ikuti dan mulai bagi tugas." : "Minta admin membuat proyek kompetisi."}
+                action={canCreate && <Button asChild><Link href={`/w/${workspaceId}/projects?new=1`}><Plus /> Proyek baru</Link></Button>}
               />
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
@@ -214,11 +225,11 @@ export default async function OverviewPage({
 
         <div className="flex min-w-0 flex-col gap-5">
           <Panel
-            title="Upcoming deadlines"
+            title="Tenggat Mendatang"
             action={<Link href={`/w/${workspaceId}/calendar`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">Calendar <ArrowRight className="size-3.5" /></Link>}
           >
             {deadlines.length === 0 ? (
-              <EmptyState compact emoji="📅" title="Nothing due in the next 2 weeks" description="Competition deadlines and milestones show up here." className="border-none bg-transparent" />
+              <EmptyState compact emoji="📅" title="Tidak ada tenggat dalam 2 minggu ke depan" description="Tenggat kompetisi dan milestone tampil di sini." className="border-none bg-transparent" />
             ) : (
               <ul className="flex flex-col">
                 {deadlines.slice(0, 6).map((d) => (
@@ -238,26 +249,26 @@ export default async function OverviewPage({
           </Panel>
 
           <Panel
-            title="Recent activity"
-            action={<Link href={`/w/${workspaceId}/activity`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">View all <ArrowRight className="size-3.5" /></Link>}
+            title="Aktivitas terbaru"
+            action={<Link href={`/w/${workspaceId}/activity`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">Lihat semua <ArrowRight className="size-3.5" /></Link>}
           >
             <ActivityFeed items={activity} members={members} />
           </Panel>
 
           <Panel
-            title={`Team · ${members.length}`}
-            action={<Link href={`/w/${workspaceId}/members`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">Members <ArrowRight className="size-3.5" /></Link>}
+            title={`Tim · ${members.length}`}
+            action={<Link href={`/w/${workspaceId}/members`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">Anggota <ArrowRight className="size-3.5" /></Link>}
           >
             <ul className="flex flex-col">
               {members.slice(0, 8).map((m) => (
                 <li key={m.user_id} className="flex items-center gap-3 rounded-xl px-2 py-2">
                   <UserAvatar name={m.profile.full_name} src={m.profile.avatar_url} seed={m.user_id} size="sm" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">{m.profile.full_name}{m.user_id === profile.id && " (you)"}</span>
+                    <span className="block truncate text-sm font-semibold">{m.profile.full_name}{m.user_id === profile.id && " (kamu)"}</span>
                     <span className="text-xs text-muted-foreground">{ROLE_LABEL[m.role]}</span>
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
-                    <ListTodo className="size-3.5" /> {openByMember.get(m.user_id) ?? 0} open
+                    <ListTodo className="size-3.5" /> {openByMember.get(m.user_id) ?? 0} terbuka
                   </span>
                 </li>
               ))}

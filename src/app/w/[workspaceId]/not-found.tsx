@@ -8,9 +8,9 @@ export default function NotFound() {
     <PageContainer>
       <EmptyState
         emoji="🧭"
-        title="Not found"
-        description="This page doesn't exist, or you don't have access to it."
-        action={<Button asChild variant="outline"><Link href="/dashboard">Back to dashboard</Link></Button>}
+        title="Tidak ditemukan"
+        description="Halaman ini tidak ada, atau kamu tidak punya akses."
+        action={<Button asChild variant="outline"><Link href="/dashboard">Kembali ke beranda</Link></Button>}
       />
     </PageContainer>
   );

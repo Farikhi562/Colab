@@ -36,10 +36,10 @@ describe("file rules", () => {
     expect(validateFile("model.xlsx", 2_000_000, "")).toBeNull();
   });
   it("rejects bad types, mismatched MIME, empty and oversized files", () => {
-    expect(validateFile("evil.exe", 10)).toMatch(/Only PDF/);
-    expect(validateFile("page.html", 10, "text/html")).toMatch(/Only PDF/);
-    expect(validateFile("fake.pdf", 10, "text/html")).toMatch(/doesn't match/);
-    expect(validateFile("a.pdf", 0, "application/pdf")).toMatch(/empty/);
+    expect(validateFile("evil.exe", 10)).toMatch(/Hanya file PDF/);
+    expect(validateFile("page.html", 10, "text/html")).toMatch(/Hanya file PDF/);
+    expect(validateFile("fake.pdf", 10, "text/html")).toMatch(/tidak sesuai/);
+    expect(validateFile("a.pdf", 0, "application/pdf")).toMatch(/kosong/);
     expect(validateFile("big.zip", 26 * 1024 * 1024, "application/zip")).toMatch(/25 MB/);
   });
   it("sanitises object names", () => {
@@ -60,7 +60,7 @@ describe("templates", () => {
   });
   it("matches suggestions by category and shifts dates", () => {
     expect(deliverableSuggestions("Business Plan / ICT")).toContain("Pitch Deck");
-    expect(deliverableSuggestions("Hackathon")).toContain("Source Code");
+    expect(deliverableSuggestions("Hackathon")).toContain("Kode Sumber");
     expect(deliverableSuggestions(null)).toContain("Proposal");
     expect(shiftDate("2027-01-15", -35)).toBe("2026-12-11");
     expect(shiftDate("2026-12-31", 1)).toBe("2027-01-01");

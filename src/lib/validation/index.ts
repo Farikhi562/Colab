@@ -1,4 +1,7 @@
 import { z } from "zod";
+
+// Default validation messages (those without a custom text) in Indonesian.
+z.config(z.locales.id());
 import { COLOR_KEYS, DELIVERABLE_STATUS_KEYS, MILESTONE_STATUS_KEYS, RESOURCE_CATEGORY_KEYS, PROJECT_STATUS_KEYS, TASK_PRIORITY_KEYS, TASK_STATUS_KEYS } from "@/lib/constants";
 
 /** Optional text field: trims, turns "" into null. */
@@ -6,7 +9,7 @@ const optionalText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max, `Max ${max} characters`)
+    .max(max, `Maksimal ${max} karakter`)
     .optional()
     .nullable()
     .transform((v) => (v ? v : null));
@@ -16,41 +19,41 @@ const dateOnly = z
   .optional()
   .nullable()
   .transform((v) => (v ? v : null))
-  .refine((v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v), "Invalid date");
+  .refine((v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v), "Tanggal tidak valid");
 
 const dateTimeLocal = z
   .string()
   .optional()
   .nullable()
   .transform((v) => (v ? v : null))
-  .refine((v) => v === null || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v), "Invalid date & time");
+  .refine((v) => v === null || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v), "Tanggal & waktu tidak valid");
 
-export const uuid = z.string().uuid("Invalid id");
+export const uuid = z.string().uuid("ID tidak valid");
 
 // ─── Auth ──────────────────────────────────────────────────────────────────
 export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Enter a valid email"),
-  password: z.string().min(1, "Password is required"),
+  email: z.string().trim().toLowerCase().email("Masukkan email yang valid"),
+  password: z.string().min(1, "Kata sandi wajib diisi"),
 });
 
 export const registerSchema = z.object({
-  fullName: z.string().trim().min(2, "Name is too short").max(80, "Max 80 characters"),
-  email: z.string().trim().toLowerCase().email("Enter a valid email"),
+  fullName: z.string().trim().min(2, "Nama terlalu pendek").max(80, "Maksimal 80 karakter"),
+  email: z.string().trim().toLowerCase().email("Masukkan email yang valid"),
   password: z
     .string()
-    .min(8, "At least 8 characters")
-    .max(72, "Max 72 characters")
-    .regex(/[A-Za-z]/, "Include at least one letter")
-    .regex(/\d/, "Include at least one number"),
+    .min(8, "Minimal 8 karakter")
+    .max(72, "Maksimal 72 karakter")
+    .regex(/[A-Za-z]/, "Sertakan minimal satu huruf")
+    .regex(/\d/, "Sertakan minimal satu angka"),
 });
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Enter a valid email"),
+  email: z.string().trim().toLowerCase().email("Masukkan email yang valid"),
 });
 
 export const resetPasswordSchema = z
   .object({ password: registerSchema.shape.password, confirm: z.string() })
-  .refine((v) => v.password === v.confirm, { message: "Passwords don't match", path: ["confirm"] });
+  .refine((v) => v.password === v.confirm, { message: "Kata sandi tidak sama", path: ["confirm"] });
 
 // ─── Profile ───────────────────────────────────────────────────────────────
 export const profileSchema = z.object({
@@ -62,12 +65,12 @@ export const profileSchema = z.object({
     .optional()
     .nullable()
     .transform((v) => (v ? v : null))
-    .refine((v) => v === null || /^https?:\/\//.test(v), "Must be a URL"),
+    .refine((v) => v === null || /^https?:\/\//.test(v), "Harus berupa URL"),
 });
 
 // ─── Workspace ─────────────────────────────────────────────────────────────
 export const workspaceSchema = z.object({
-  name: z.string().trim().min(2, "At least 2 characters").max(60, "Max 60 characters"),
+  name: z.string().trim().min(2, "Minimal 2 karakter").max(60, "Maksimal 60 karakter"),
   description: optionalText(280),
   icon: z.string().trim().min(1).max(16),
   color: z.enum(COLOR_KEYS as [string, ...string[]]),
@@ -83,14 +86,14 @@ export const inviteSchema = z.object({
     .optional()
     .nullable()
     .transform((v) => (v ? v : null))
-    .refine((v) => v === null || z.string().email().safeParse(v).success, "Enter a valid email"),
+    .refine((v) => v === null || z.string().email().safeParse(v).success, "Masukkan email yang valid"),
   expiresInHours: z.coerce.number().int().min(1).max(720),
 });
 
 // ─── Projects ──────────────────────────────────────────────────────────────
 export const projectSchema = z
   .object({
-    name: z.string().trim().min(2, "At least 2 characters").max(100, "Max 100 characters"),
+    name: z.string().trim().min(2, "Minimal 2 karakter").max(100, "Maksimal 100 karakter"),
     competitionName: optionalText(120),
     category: optionalText(80),
     organizer: optionalText(120),
@@ -103,12 +106,12 @@ export const projectSchema = z
   })
   .refine(
     (v) => !v.registrationDeadline || !v.submissionDeadline || v.registrationDeadline <= v.submissionDeadline,
-    { message: "Registration must close before submission", path: ["submissionDeadline"] },
+    { message: "Pendaftaran harus ditutup sebelum pengumpulan", path: ["submissionDeadline"] },
   );
 
 // ─── Milestones ────────────────────────────────────────────────────────────
 export const milestoneSchema = z.object({
-  title: z.string().trim().min(1, "Title is required").max(120, "Max 120 characters"),
+  title: z.string().trim().min(1, "Judul wajib diisi").max(120, "Maksimal 120 karakter"),
   description: optionalText(1000),
   dueDate: dateOnly,
   status: z.enum(MILESTONE_STATUS_KEYS as [string, ...string[]]),
@@ -116,14 +119,14 @@ export const milestoneSchema = z.object({
 
 // ─── Tasks ─────────────────────────────────────────────────────────────────
 export const taskSchema = z.object({
-  title: z.string().trim().min(1, "Title is required").max(200, "Max 200 characters"),
+  title: z.string().trim().min(1, "Judul wajib diisi").max(200, "Maksimal 200 karakter"),
   description: optionalText(5000),
   assigneeId: z
     .string()
     .optional()
     .nullable()
     .transform((v) => (v && v !== "unassigned" ? v : null))
-    .refine((v) => v === null || uuid.safeParse(v).success, "Invalid assignee"),
+    .refine((v) => v === null || uuid.safeParse(v).success, "Penanggung jawab tidak valid"),
   priority: z.enum(TASK_PRIORITY_KEYS as [string, ...string[]]),
   status: z.enum(TASK_STATUS_KEYS as [string, ...string[]]),
   dueDate: dateOnly,
@@ -139,7 +142,7 @@ export const moveTaskSchema = z.object({
 
 export const commentSchema = z.object({
   taskId: uuid,
-  body: z.string().trim().min(1, "Write something first").max(2000, "Max 2000 characters"),
+  body: z.string().trim().min(1, "Tulis sesuatu dulu").max(2000, "Maksimal 2000 karakter"),
   mentionIds: z.array(uuid).max(50).default([]),
 });
 
@@ -157,31 +160,31 @@ export const channelSchema = z.object({
     .trim()
     .toLowerCase()
     .transform((v) => v.replace(/^#/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""))
-    .pipe(z.string().min(1, "Name is required").max(40, "Max 40 characters").regex(/^[a-z0-9][a-z0-9-]*$/, "Use letters, numbers and dashes")),
+    .pipe(z.string().min(1, "Nama wajib diisi").max(40, "Maksimal 40 karakter").regex(/^[a-z0-9][a-z0-9-]*$/, "Pakai huruf, angka, dan tanda hubung")),
   description: optionalText(280),
 });
 
 export const sendMessageSchema = z.object({
   channelId: uuid,
-  body: z.string().trim().min(1, "Message is empty").max(4000, "Max 4000 characters"),
+  body: z.string().trim().min(1, "Pesan kosong").max(4000, "Maksimal 4000 karakter"),
   replyToId: uuid.nullable().optional().transform((v) => v ?? null),
   mentionIds: z.array(uuid).max(50).default([]),
 });
 
 export const editMessageSchema = z.object({
   messageId: uuid,
-  body: z.string().trim().min(1, "Message is empty").max(4000, "Max 4000 characters"),
+  body: z.string().trim().min(1, "Pesan kosong").max(4000, "Maksimal 4000 karakter"),
   mentionIds: z.array(uuid).max(50).default([]),
 });
 
 export const messageToTaskSchema = taskSchema.extend({
   messageId: uuid,
-  projectId: z.string().min(1, "Choose a project").pipe(uuid),
+  projectId: z.string().min(1, "Pilih proyek").pipe(uuid),
 });
 
 export const searchMessagesSchema = z.object({
   workspaceId: uuid,
-  query: z.string().trim().min(2, "Type at least 2 characters").max(100),
+  query: z.string().trim().min(2, "Ketik minimal 2 karakter").max(100),
   channelId: uuid.nullable().optional(),
 });
 
@@ -192,7 +195,7 @@ const optionalUuid = uuid.nullable().optional().transform((v) => v ?? null);
 export const safeUrl = z
   .string()
   .trim()
-  .max(2048, "URL is too long")
+  .max(2048, "URL terlalu panjang")
   .refine((v) => {
     try {
       const u = new URL(v);
@@ -200,7 +203,7 @@ export const safeUrl = z
     } catch {
       return false;
     }
-  }, "Enter a valid http(s) link, e.g. https://figma.com/…");
+  }, "Masukkan tautan http(s) yang valid, mis. https://figma.com/…");
 
 export const resourceCategorySchema = z.enum(RESOURCE_CATEGORY_KEYS as [string, ...string[]]);
 
@@ -224,7 +227,7 @@ export const registerFileSchema = z.object({
 
 export const linkSchema = z.object({
   // Optional: falls back to the link's hostname.
-  title: z.string().trim().max(160, "Max 160 characters").optional().default(""),
+  title: z.string().trim().max(160, "Maksimal 160 karakter").optional().default(""),
   url: safeUrl,
   description: optionalText(1000),
   category: resourceCategorySchema,
@@ -237,20 +240,20 @@ export const addLinkSchema = linkSchema.extend({
 });
 
 export const resourceEditSchema = z.object({
-  title: z.string().trim().min(1, "Title is required").max(160, "Max 160 characters"),
+  title: z.string().trim().min(1, "Judul wajib diisi").max(160, "Maksimal 160 karakter"),
   description: optionalText(1000),
   category: resourceCategorySchema,
 });
 
 export const deliverableSchema = z.object({
-  title: z.string().trim().min(1, "Title is required").max(160, "Max 160 characters"),
+  title: z.string().trim().min(1, "Judul wajib diisi").max(160, "Maksimal 160 karakter"),
   description: optionalText(4000),
   assigneeId: z
     .string()
     .optional()
     .nullable()
     .transform((v) => (v && v !== "unassigned" ? v : null))
-    .refine((v) => v === null || uuid.safeParse(v).success, "Invalid assignee"),
+    .refine((v) => v === null || uuid.safeParse(v).success, "Penanggung jawab tidak valid"),
   dueAt: dateTimeLocal,
   status: z.enum(DELIVERABLE_STATUS_KEYS.filter((s) => s !== "submitted") as [string, ...string[]]),
 });

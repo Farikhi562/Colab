@@ -1,7 +1,7 @@
 function required(name: string, value: string | undefined): string {
   if (!value) {
     throw new Error(
-      `Missing environment variable ${name}. Copy .env.example to .env.local and fill in your Supabase project values.`,
+      `Missing environment variable ${name}. Copy .env.example to .env.local and fill in your Supabase proyek values.`,
     );
   }
   return value;

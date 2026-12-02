@@ -50,7 +50,7 @@ export function planToRows(plan: Plan, submissionDate: string | null) {
 
 export function TemplatePicker({ value, onChange }: { value: string | null; onChange: (id: string | null) => void }) {
   return (
-    <div className="grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Choose a starting point">
+    <div className="grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Pilih titik awal">
       {[...PROJECT_TEMPLATES, null].map((t) => {
         const id = t?.id ?? null;
         const active = value === id;
@@ -68,11 +68,11 @@ export function TemplatePicker({ value, onChange }: { value: string | null; onCh
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-xl ring-1 ring-border" aria-hidden>{t?.emoji ?? "✏️"}</span>
             <span className="min-w-0">
-              <span className="block text-sm font-bold">{t?.name ?? "Blank project"}</span>
-              <span className="block text-xs text-muted-foreground">{t?.blurb ?? "Start empty and add your own milestones, deliverables and tasks."}</span>
+              <span className="block text-sm font-bold">{t?.name ?? "Proyek kosong"}</span>
+              <span className="block text-xs text-muted-foreground">{t?.blurb ?? "Mulai kosong dan tambahkan sendiri milestone, deliverable, dan tugas."}</span>
               {t && (
                 <span className="mt-1 block text-[11px] font-semibold text-primary">
-                  {t.stages.length} milestones · {t.deliverables.length} deliverables · {t.stages.reduce((n, s) => n + s.tasks.length, 0)} tasks
+                  {t.stages.length} milestone · {t.deliverables.length} deliverable · {t.stages.reduce((n, s) => n + s.tasks.length, 0)} tugas
                 </span>
               )}
             </span>
@@ -88,17 +88,17 @@ function Row({
 }: { item: PlanItem; onChange: (p: Partial<PlanItem>) => void; onRemove: () => void; dueLabel: string | null; label: string; children?: React.ReactNode }) {
   return (
     <div className={cn("flex items-center gap-2 rounded-lg px-1.5 py-1", !item.include && "opacity-55")}>
-      <input type="checkbox" checked={item.include} onChange={(e) => onChange({ include: e.target.checked })} aria-label={`Include ${label}: ${item.title}`} className="size-4 shrink-0 accent-[#6b5ae3]" />
+      <input type="checkbox" checked={item.include} onChange={(e) => onChange({ include: e.target.checked })} aria-label={`Sertakan ${label}: ${item.title}`} className="size-4 shrink-0 accent-[#6b5ae3]" />
       <input
         value={item.title}
         onChange={(e) => onChange({ title: e.target.value })}
-        aria-label={`${label} title`}
+        aria-label={`Judul ${label}`}
         maxLength={160}
         className="h-8 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 text-sm hover:border-input focus-visible:border-primary focus-visible:bg-card focus-visible:ring-0 focus-visible:ring-offset-0"
       />
       {children}
       {dueLabel && <span className="hidden shrink-0 text-xs font-semibold text-muted-foreground sm:inline">{dueLabel}</span>}
-      <button type="button" onClick={onRemove} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={`Remove ${label}`}><X className="size-3.5" /></button>
+      <button type="button" onClick={onRemove} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={`Hapus ${label}`}><X className="size-3.5" /></button>
     </div>
   );
 }
@@ -113,12 +113,12 @@ export function PlanEditor({ plan, onChange, submissionDate }: { plan: Plan; onC
   return (
     <div className="flex flex-col gap-5">
       <p className="rounded-xl bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
-        Everything here is a suggestion: untick, rename or add items. {submissionDate ? "Dates are counted back from your submission deadline." : "Add a submission deadline on the previous step to get suggested dates."}
-        <span className="mt-1 block font-semibold text-foreground">Will create {counts.milestones.length} milestones, {counts.deliverables.length} deliverables and {counts.tasks.length} tasks.</span>
+        Semua di sini hanya saran: hilangkan centang, ganti nama, atau tambah item. {submissionDate ? "Tanggal dihitung mundur dari tenggat pengumpulan." : "Isi tenggat pengumpulan di langkah sebelumnya untuk mendapat saran tanggal."}
+        <span className="mt-1 block font-semibold text-foreground">Akan membuat {counts.milestones.length} milestone, {counts.deliverables.length} deliverable, dan {counts.tasks.length} tugas.</span>
       </p>
 
       <section>
-        <h3 className="mb-1.5 flex items-center gap-1.5 text-[13px] font-bold"><Flag className="size-4 text-primary" /> Stages → milestones & tasks</h3>
+        <h3 className="mb-1.5 flex items-center gap-1.5 text-[13px] font-bold"><Flag className="size-4 text-primary" /> Tahapan → milestone & tugas</h3>
         <div className="flex flex-col gap-2">
           {plan.stages.map((s) => (
             <div key={s.key} className="rounded-xl border bg-card p-1.5">
@@ -126,16 +126,16 @@ export function PlanEditor({ plan, onChange, submissionDate }: { plan: Plan; onC
               {s.include && (
                 <div className="ml-6 border-l pl-2">
                   {s.tasks.map((t) => (
-                    <Row key={t.key} item={t} label="Task" dueLabel={null} onChange={(p) => setTask(s.key, t.key, p)} onRemove={() => setStage(s.key, { tasks: s.tasks.filter((x) => x.key !== t.key) })}>
+                    <Row key={t.key} item={t} label="Tugas" dueLabel={null} onChange={(p) => setTask(s.key, t.key, p)} onRemove={() => setStage(s.key, { tasks: s.tasks.filter((x) => x.key !== t.key) })}>
                       <select
                         value={t.priority}
                         onChange={(e) => setTask(s.key, t.key, { priority: e.target.value as TaskPriority })}
-                        aria-label="Task priority"
+                        aria-label="Prioritas tugas"
                         className="h-7 shrink-0 rounded-md border border-input bg-card px-1 text-xs"
                       >
-                        <option value="high">High</option>
-                        <option value="medium">Medium</option>
-                        <option value="low">Low</option>
+                        <option value="high">Tinggi</option>
+                        <option value="medium">Sedang</option>
+                        <option value="low">Rendah</option>
                       </select>
                     </Row>
                   ))}
@@ -144,7 +144,7 @@ export function PlanEditor({ plan, onChange, submissionDate }: { plan: Plan; onC
                     onClick={() => setStage(s.key, { tasks: [...s.tasks, { key: k(), title: "", offsetDays: s.offsetDays, include: true, priority: "medium" }] })}
                     className="ml-1.5 mt-0.5 inline-flex items-center gap-1 rounded px-1.5 py-1 text-xs font-semibold text-muted-foreground hover:text-primary"
                   >
-                    <ListChecks className="size-3.5" /> Add task
+                    <ListChecks className="size-3.5" /> Tambah tugas
                   </button>
                 </div>
               )}
@@ -155,13 +155,13 @@ export function PlanEditor({ plan, onChange, submissionDate }: { plan: Plan; onC
             onClick={() => onChange({ ...plan, stages: [...plan.stages, { key: k(), title: "", offsetDays: 0, include: true, tasks: [] }] })}
             className="inline-flex w-fit items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-primary-soft"
           >
-            <Plus className="size-3.5" /> Add milestone
+            <Plus className="size-3.5" /> Tambah milestone
           </button>
         </div>
       </section>
 
       <section>
-        <h3 className="mb-1.5 flex items-center gap-1.5 text-[13px] font-bold"><Package className="size-4 text-primary" /> Deliverables</h3>
+        <h3 className="mb-1.5 flex items-center gap-1.5 text-[13px] font-bold"><Package className="size-4 text-primary" /> Deliverable</h3>
         <div className="rounded-xl border bg-card p-1.5">
           {plan.deliverables.map((d) => (
             <Row
@@ -178,7 +178,7 @@ export function PlanEditor({ plan, onChange, submissionDate }: { plan: Plan; onC
             onClick={() => onChange({ ...plan, deliverables: [...plan.deliverables, { key: k(), title: "", offsetDays: -1, include: true }] })}
             className="ml-1 mt-0.5 inline-flex items-center gap-1 rounded px-1.5 py-1 text-xs font-semibold text-muted-foreground hover:text-primary"
           >
-            <Plus className="size-3.5" /> Add deliverable
+            <Plus className="size-3.5" /> Tambah deliverable
           </button>
         </div>
       </section>

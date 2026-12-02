@@ -3,6 +3,8 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getWorkspacePlan } from "@/features/credits/credits";
+import { planOf } from "@/lib/plans";
 import { fail, friendlyDbError, zodFail } from "@/lib/errors";
 import { STORAGE_BUCKET, hostOf, mimeFor, safeFileName, validateFile } from "@/lib/files";
 import { RESOURCE_COLUMNS } from "@/lib/resource-columns";
@@ -27,12 +29,19 @@ export async function prepareUploadAction(input: unknown): Promise<ActionResult<
 
   const supabase = await createClient();
   const { data: project } = await supabase.from("projects").select("id, workspace_id").eq("id", projectId).maybeSingle();
-  if (!project) return fail("Project not found, or you don't have access.");
+  if (!project) return fail("Proyek tidak ditemukan, atau kamu tidak punya akses.");
+
+  // Friendly early check; the database enforces the same limit when the file is registered.
+  const current = await getWorkspacePlan(supabase, project.workspace_id);
+  const plan = planOf(current.plan);
+  if (current.storageBytes + size > plan.limits.storageMb * 1024 * 1024) {
+    return fail(`Batas penyimpanan paket ${plan.name} tercapai. Hapus file yang tidak dipakai; paket berbayar segera hadir.`);
+  }
 
   const path = `${project.workspace_id}/${project.id}/${randomUUID()}/${safeFileName(fileName)}`;
   const { data, error } = await supabase.storage.from(STORAGE_BUCKET).createSignedUploadUrl(path);
   if (error || !data) {
-    return fail(/bucket/i.test(error?.message ?? "") ? "File storage isn't set up yet. See SUPABASE_SETUP.md → Storage." : "Couldn't start the upload. Please try again.");
+    return fail(/bucket/i.test(error?.message ?? "") ? "Penyimpanan file belum disiapkan. Lihat SUPABASE_SETUP.md → Storage." : "Unggahan gagal dimulai. Coba lagi ya.");
   }
   return { ok: true, data: { path, signedUrl: data.signedUrl, contentType: mimeFor(fileName) } };
 }
@@ -42,7 +51,7 @@ export async function registerFileAction(input: unknown): Promise<ActionResult<R
   const parsed = registerFileSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const v = parsed.data;
-  if (validateFile(v.fileName, 1)) return fail("This file type is not allowed.");
+  if (validateFile(v.fileName, 1)) return fail("Jenis file ini tidak diizinkan.");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("project_resources")
@@ -67,15 +76,15 @@ export async function registerFileAction(input: unknown): Promise<ActionResult<R
     return fail(friendlyDbError(error));
   }
   revalidateProject(data as Resource);
-  return { ok: true, data: data as Resource, message: "File uploaded" };
+  return { ok: true, data: data as Resource, message: "File diunggah" };
 }
 
 /** Remove an object the caller uploaded but did not register (cancelled/failed upload). */
 export async function discardUploadAction(path: string): Promise<ActionResult> {
-  if (typeof path !== "string" || path.length > 400) return fail("Invalid path");
+  if (typeof path !== "string" || path.length > 400) return fail("Lokasi file tidak valid");
   const supabase = await createClient();
   const { count } = await supabase.from("project_resources").select("id", { count: "exact", head: true }).eq("storage_path", path);
-  if (count) return fail("File is in use");
+  if (count) return fail("File sedang dipakai");
   await supabase.storage.from(STORAGE_BUCKET).remove([path]);
   return { ok: true, data: undefined };
 }
@@ -101,11 +110,11 @@ export async function addLinkAction(input: unknown): Promise<ActionResult<Resour
     .single();
   if (error || !data) return fail(friendlyDbError(error));
   revalidateProject(data as Resource);
-  return { ok: true, data: data as Resource, message: "Link saved" };
+  return { ok: true, data: data as Resource, message: "Tautan tersimpan" };
 }
 
 export async function updateResourceAction(id: string, input: unknown): Promise<ActionResult<Resource>> {
-  if (!uuid.safeParse(id).success) return fail("Invalid resource");
+  if (!uuid.safeParse(id).success) return fail("File tidak valid");
   const parsed = resourceEditSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const supabase = await createClient();
@@ -116,35 +125,35 @@ export async function updateResourceAction(id: string, input: unknown): Promise<
     .select(RESOURCE_COLUMNS);
   if (error) return fail(friendlyDbError(error));
   const row = data?.[0] as Resource | undefined;
-  if (!row) return fail("Only the uploader or a workspace owner/admin can edit this.");
+  if (!row) return fail("Hanya pengunggah atau pemilik/admin yang bisa mengubah ini.");
   revalidateProject(row);
-  return { ok: true, data: row, message: "Saved" };
+  return { ok: true, data: row, message: "Tersimpan" };
 }
 
 export async function deleteResourceAction(id: string): Promise<ActionResult> {
-  if (!uuid.safeParse(id).success) return fail("Invalid resource");
+  if (!uuid.safeParse(id).success) return fail("File tidak valid");
   const supabase = await createClient();
   const { data, error } = await supabase.from("project_resources").delete().eq("id", id).select("id, workspace_id, project_id, storage_path");
   if (error) return fail(friendlyDbError(error));
   const row = data?.[0] as { workspace_id: string; project_id: string; storage_path: string | null } | undefined;
-  if (!row) return fail("Only the uploader or a workspace owner/admin can delete this.");
+  if (!row) return fail("Hanya pengunggah atau pemilik/admin yang bisa menghapus ini.");
   if (row.storage_path) {
     const { error: rmError } = await supabase.storage.from(STORAGE_BUCKET).remove([row.storage_path]);
     if (rmError) console.error("[resources] failed to remove object", row.storage_path, rmError.message);
   }
   revalidateProject(row);
-  return { ok: true, data: undefined, message: "Deleted" };
+  return { ok: true, data: undefined, message: "Dihapus" };
 }
 
 /** Short-lived signed URL for an authorised preview or download. */
 export async function getFileUrlAction(id: string, mode: "preview" | "download"): Promise<ActionResult<{ url: string }>> {
-  if (!uuid.safeParse(id).success) return fail("Invalid resource");
+  if (!uuid.safeParse(id).success) return fail("File tidak valid");
   const supabase = await createClient();
   const { data: r } = await supabase.from("project_resources").select("storage_path, file_name, kind").eq("id", id).maybeSingle();
-  if (!r || r.kind !== "file" || !r.storage_path) return fail("File not found, or you don't have access.");
+  if (!r || r.kind !== "file" || !r.storage_path) return fail("File tidak ditemukan, atau kamu tidak punya akses.");
   const { data, error } = await supabase.storage
     .from(STORAGE_BUCKET)
     .createSignedUrl(r.storage_path, mode === "download" ? 60 : 600, mode === "download" ? { download: r.file_name as string } : undefined);
-  if (error || !data) return fail("Couldn't create a secure link. Please try again.");
+  if (error || !data) return fail("Tautan aman gagal dibuat. Coba lagi ya.");
   return { ok: true, data: { url: data.signedUrl } };
 }

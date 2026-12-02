@@ -50,7 +50,7 @@ export function ProgressRing({ value, size = 64, stroke = 7, className }: { valu
           className={cn("fill-none transition-[stroke-dashoffset] duration-700 ease-out", v === 100 ? "stroke-emerald-500" : "stroke-primary")}
         />
       </svg>
-      <span className="absolute text-sm font-bold tabular-nums" role="img" aria-label={`${v}% complete`}>{v}%</span>
+      <span className="absolute text-sm font-bold tabular-nums" role="img" aria-label={`${v}% selesai`}>{v}%</span>
     </div>
   );
 }

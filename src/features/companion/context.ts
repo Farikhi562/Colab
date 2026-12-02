@@ -2,7 +2,7 @@
 import { todayISO } from "@/lib/dates";
 import { isReady } from "@/lib/deliverables";
 import type { AiPreferences, Deliverable, Project, Resource, Task } from "@/lib/types";
-import { buildContext, rankTasks, type ProjectData } from "@/features/mission-control/facts";
+import { buildContext, rankTasks, type ContextLimits, type ProjectData } from "@/features/mission-control/facts";
 import type { Intent, Targets } from "./shared";
 
 export interface PersonalData {
@@ -76,9 +76,9 @@ export function buildPersonalContext(
 }
 
 export function buildProjectContext(
-  intent: Intent, userId: string, name: string, preferences: AiPreferences, data: ProjectData, resources: Resource[], now = new Date(),
+  intent: Intent, userId: string, name: string, preferences: AiPreferences, data: ProjectData, resources: Resource[], now = new Date(), limits?: ContextLimits,
 ) {
-  const full = buildContext(data, now);
+  const full = buildContext(data, now, limits);
   const members = new Map(
     [...full.refs.values()].filter((r) => r.kind === "member").map((r) => [r.ref, r.id] as const),
   );

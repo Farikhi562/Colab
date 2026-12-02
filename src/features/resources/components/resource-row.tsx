@@ -54,32 +54,32 @@ export function ResourceRow({ r, uploaderName, canManage, context, compact, onPr
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
         {isLink ? (
-          <Tooltip content="Open link">
-            <Button asChild variant="ghost" size="icon-sm" aria-label={`Open ${r.title}`}>
+          <Tooltip content="Buka tautan">
+            <Button asChild variant="ghost" size="icon-sm" aria-label={`Buka ${r.title}`}>
               <a href={r.external_url!} target="_blank" rel="noopener noreferrer nofollow"><ExternalLink /></a>
             </Button>
           </Tooltip>
         ) : (
           <>
             {canPreview(r.file_name) && (
-              <Tooltip content="Preview">
-                <Button variant="ghost" size="icon-sm" className="hidden sm:inline-flex" onClick={() => onPreview(r)} aria-label={`Preview ${r.title}`}><Eye /></Button>
+              <Tooltip content="Pratinjau">
+                <Button variant="ghost" size="icon-sm" className="hidden sm:inline-flex" onClick={() => onPreview(r)} aria-label={`Pratinjau ${r.title}`}><Eye /></Button>
               </Tooltip>
             )}
-            <Tooltip content="Download">
-              <Button variant="ghost" size="icon-sm" onClick={() => downloadResource(r)} aria-label={`Download ${r.title}`}><Download /></Button>
+            <Tooltip content="Unduh">
+              <Button variant="ghost" size="icon-sm" onClick={() => downloadResource(r)} aria-label={`Unduh ${r.title}`}><Download /></Button>
             </Tooltip>
           </>
         )}
         {canManage && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label={`More actions for ${r.title}`}><MoreHorizontal /></Button>
+              <Button variant="ghost" size="icon-sm" aria-label={`Aksi lain untuk ${r.title}`}><MoreHorizontal /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => onEdit(r)}><Pencil /> Rename / edit</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onEdit(r)}><Pencil /> Ganti nama / ubah</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem destructive onSelect={() => onDelete(r)}><Trash2 /> Delete</DropdownMenuItem>
+              <DropdownMenuItem destructive onSelect={() => onDelete(r)}><Trash2 /> Hapus</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         )}

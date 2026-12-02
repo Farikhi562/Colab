@@ -7,7 +7,7 @@ import { listProjects, listWorkspaceTasks } from "@/lib/data/projects";
 import { canManageProjects, getWorkspaceOr404 } from "@/lib/data/workspaces";
 import { computeProgress } from "@/lib/progress";
 
-export const metadata: Metadata = { title: "Projects" };
+export const metadata: Metadata = { title: "Proyek" };
 
 export default async function ProjectsPage({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = await params;
@@ -18,7 +18,7 @@ export default async function ProjectsPage({ params }: { params: Promise<{ works
 
   return (
     <PageContainer>
-      <PageHeader title="Competition projects" description="Every competition your team is chasing, with live progress." />
+      <PageHeader title="Proyek kompetisi" description="Semua kompetisi yang dikejar timmu, lengkap dengan progresnya." />
       <Suspense>
         <ProjectsView workspaceId={workspaceId} projects={projects} stats={stats} canCreate={canManageProjects(workspace.role)} />
       </Suspense>

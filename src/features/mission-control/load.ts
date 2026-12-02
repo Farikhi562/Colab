@@ -5,14 +5,14 @@ import { listMembers, listMyWorkspaces } from "@/lib/data/workspaces";
 import { createClient } from "@/lib/supabase/server";
 import { TASK_COLUMNS_CLIENT } from "@/lib/task-columns";
 import type { Task } from "@/lib/types";
-import { LIMITS, type ProjectData, type ProjectMessage } from "./facts";
+import { LIMITS, type ContextLimits, type ProjectData, type ProjectMessage } from "./facts";
 
 /**
  * Everything Mission Control may see, for one project. Returns null unless the
  * signed-in user is a member of the workspace and the project belongs to it.
  * Runs on the user's own session, so row level security applies too.
  */
-export async function loadProjectData(workspaceId: string, projectId: string): Promise<ProjectData | null> {
+export async function loadProjectData(workspaceId: string, projectId: string, limits: ContextLimits = LIMITS): Promise<ProjectData | null> {
   const workspaces = await listMyWorkspaces();
   if (!workspaces.some((w) => w.id === workspaceId)) return null;
   const project = (await listProjects(workspaceId)).find((p) => p.id === projectId);
@@ -23,7 +23,7 @@ export async function loadProjectData(workspaceId: string, projectId: string): P
     supabase.from("tasks").select(TASK_COLUMNS_CLIENT).eq("workspace_id", workspaceId).eq("project_id", projectId).limit(500),
     listDeliverables(projectId),
     listMilestones(projectId),
-    listActivity({ workspaceId, projectId, limit: LIMITS.activities }),
+    listActivity({ workspaceId, projectId, limit: limits.activities }),
     listMembers(workspaceId),
     supabase.from("channels").select("id").eq("workspace_id", workspaceId).eq("project_id", projectId),
   ]);
@@ -40,7 +40,7 @@ export async function loadProjectData(workspaceId: string, projectId: string): P
       .in("channel_id", channelIds)
       .is("deleted_at", null)
       .order("created_at", { ascending: false })
-      .limit(LIMITS.messages);
+      .limit(limits.messages);
     if (error) throw new Error(error.message);
     messages = (data ?? []).map((m) => ({
       id: m.id as string,

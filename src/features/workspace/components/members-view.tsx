@@ -35,7 +35,7 @@ export function MembersView({
   async function changeRole(m: Member, next: WorkspaceRole) {
     const res = await updateMemberRoleAction(workspaceId, m.user_id, next);
     if (!res.ok) toast.error(res.error);
-    else toast.success(`${m.profile.full_name} is now ${ROLE_LABEL[next].toLowerCase()}`);
+    else toast.success(`${m.profile.full_name} sekarang ${ROLE_LABEL[next].toLowerCase()}`);
   }
 
   return (
@@ -43,12 +43,12 @@ export function MembersView({
       <section className="rounded-2xl border bg-card shadow-soft">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
           <div>
-            <h2 className="font-bold">Team members <span className="text-muted-foreground">· {members.length}</span></h2>
-            <p className="text-[13px] text-muted-foreground">Everyone here can see all projects in this workspace.</p>
+            <h2 className="font-bold">Anggota tim <span className="text-muted-foreground">· {members.length}</span></h2>
+            <p className="text-[13px] text-muted-foreground">Semua orang di sini bisa melihat seluruh proyek di ruang kerja ini.</p>
           </div>
           {canManage && (
             <Button onClick={() => setInviteOpen(true)}>
-              <UserPlus /> Invite
+              <UserPlus /> Undang
             </Button>
           )}
         </header>
@@ -62,11 +62,11 @@ export function MembersView({
                 <UserAvatar name={m.profile.full_name} src={m.profile.avatar_url} seed={m.user_id} size="lg" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">
-                    {m.profile.full_name || "Unnamed"} {isMe && <span className="font-medium text-muted-foreground">(you)</span>}
+                    {m.profile.full_name || "Tanpa nama"} {isMe && <span className="font-medium text-muted-foreground">(kamu)</span>}
                   </p>
                   <p className="truncate text-[13px] text-muted-foreground">{m.profile.email}</p>
                 </div>
-                <span className="hidden text-xs text-muted-foreground md:block">Joined {formatDate(m.joined_at, "d MMM yyyy")}</span>
+                <span className="hidden text-xs text-muted-foreground md:block">Bergabung {formatDate(m.joined_at, "d MMM yyyy")}</span>
                 <Badge className={cn(ROLE_BADGE[m.role], "gap-1")}>
                   {m.role === "owner" ? <Crown className="size-3" /> : m.role === "admin" ? <Shield className="size-3" /> : null}
                   {ROLE_LABEL[m.role]}
@@ -74,12 +74,12 @@ export function MembersView({
                 {(canRemove || canChangeRole) ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Manage ${m.profile.full_name}`}><MoreHorizontal /></Button>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Kelola ${m.profile.full_name}`}><MoreHorizontal /></Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-64">
                       {canChangeRole && (
                         <>
-                          <DropdownMenuLabel>Change role</DropdownMenuLabel>
+                          <DropdownMenuLabel>Ubah peran</DropdownMenuLabel>
                           {(["admin", "member"] as const).map((r) => (
                             <DropdownMenuItem key={r} disabled={m.role === r} onSelect={() => changeRole(m, r)}>
                               {r === "admin" ? <Shield /> : <UserPlus />}
@@ -90,14 +90,14 @@ export function MembersView({
                             </DropdownMenuItem>
                           ))}
                           <DropdownMenuItem onSelect={() => setPending({ kind: "transfer", member: m })}>
-                            <Crown /> Make owner
+                            <Crown /> Jadikan pemilik
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                         </>
                       )}
                       {canRemove && (
                         <DropdownMenuItem destructive onSelect={() => setPending({ kind: "remove", member: m })}>
-                          <UserMinus /> Remove from workspace
+                          <UserMinus /> Keluarkan dari ruang kerja
                         </DropdownMenuItem>
                       )}
                     </DropdownMenuContent>
@@ -114,20 +114,20 @@ export function MembersView({
       {canManage && (
         <section className="rounded-2xl border bg-card shadow-soft">
           <header className="border-b px-5 py-4">
-            <h2 className="font-bold">Active invite links <span className="text-muted-foreground">· {invites.length}</span></h2>
-            <p className="text-[13px] text-muted-foreground">Links are shown only once when created. Revoke any link you no longer need.</p>
+            <h2 className="font-bold">Tautan undangan aktif <span className="text-muted-foreground">· {invites.length}</span></h2>
+            <p className="text-[13px] text-muted-foreground">Tautan hanya ditampilkan sekali saat dibuat. Cabut yang sudah tidak dipakai.</p>
           </header>
           {invites.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-muted-foreground">No active invites. Create one to bring your teammates in.</p>
+            <p className="px-5 py-6 text-sm text-muted-foreground">Belum ada undangan aktif. Buat satu untuk mengajak timmu.</p>
           ) : (
             <ul className="divide-y">
               {invites.map((inv) => (
                 <li key={inv.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
                   <span className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary"><Link2 className="size-4" /></span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{inv.email ?? "Team link (anyone with the link)"}</p>
+                    <p className="truncate text-sm font-semibold">{inv.email ?? "Tautan tim (siapa pun yang punya tautan)"}</p>
                     <p className="text-xs text-muted-foreground">
-                      {ROLE_LABEL[inv.role]} · {inv.max_uses ? `${inv.use_count}/${inv.max_uses} used` : `${inv.use_count} joined`} · expires {formatDateTime(inv.expires_at)}
+                      {ROLE_LABEL[inv.role]} · {inv.max_uses ? `${inv.use_count}/${inv.max_uses} terpakai` : `${inv.use_count} bergabung`} · berakhir {formatDateTime(inv.expires_at)}
                     </p>
                   </div>
                   <Button
@@ -136,10 +136,10 @@ export function MembersView({
                     onClick={async () => {
                       const res = await revokeInviteAction(workspaceId, inv.id);
                       if (!res.ok) toast.error(res.error);
-                      else toast.success("Invite revoked");
+                      else toast.success("Undangan dicabut");
                     }}
                   >
-                    <X /> Revoke
+                    <X /> Cabut
                   </Button>
                 </li>
               ))}
@@ -149,7 +149,7 @@ export function MembersView({
       )}
 
       <section className="rounded-2xl border bg-card/60 p-5">
-        <h3 className="text-sm font-bold">Roles at a glance</h3>
+        <h3 className="text-sm font-bold">Sekilas tentang peran</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {(["owner", "admin", "member"] as const).map((r) => (
             <div key={r} className="rounded-xl border bg-card p-3">
@@ -165,13 +165,13 @@ export function MembersView({
       <ConfirmDialog
         open={pending !== null}
         onOpenChange={(o) => !o && setPending(null)}
-        title={pending?.kind === "transfer" ? `Make ${pending.member.profile.full_name} the owner?` : `Remove ${pending?.member.profile.full_name}?`}
+        title={pending?.kind === "transfer" ? `Jadikan ${pending.member.profile.full_name} pemilik?` : `Keluarkan ${pending?.member.profile.full_name}?`}
         description={
           pending?.kind === "transfer"
-            ? "They'll get full control of this workspace. You'll become an admin."
-            : "They'll lose access to all projects in this workspace. Their tasks will become unassigned."
+            ? "Dia akan memegang kendali penuh ruang kerja ini. Kamu menjadi admin."
+            : "Dia kehilangan akses ke semua proyek di ruang kerja ini. Tugasnya jadi tanpa penanggung jawab."
         }
-        confirmLabel={pending?.kind === "transfer" ? "Transfer ownership" : "Remove member"}
+        confirmLabel={pending?.kind === "transfer" ? "Pindahkan kepemilikan" : "Keluarkan anggota"}
         destructive
         onConfirm={async () => {
           if (!pending) return;
@@ -180,7 +180,7 @@ export function MembersView({
               ? await transferOwnershipAction(workspaceId, pending.member.user_id)
               : await removeMemberAction(workspaceId, pending.member.user_id);
           if (!res.ok) return void toast.error(res.error);
-          toast.success(res.message ?? "Done");
+          toast.success(res.message ?? "Selesai");
           setPending(null);
         }}
       />

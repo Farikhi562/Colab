@@ -87,7 +87,7 @@ export function ProjectFormDialog({ workspaceId, project, open, onOpenChange }: 
       toast.error(res.error);
       return;
     }
-    toast.success(res.message ?? "Saved");
+    toast.success(res.message ?? "Tersimpan");
     onOpenChange(false);
     if (!isEdit && res.data && typeof res.data === "object" && "id" in res.data) {
       router.push(`/w/${workspaceId}/projects/${res.data.id}`);
@@ -101,15 +101,15 @@ export function ProjectFormDialog({ workspaceId, project, open, onOpenChange }: 
       <DialogContent className="sm:max-w-2xl">
         <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader>
-            <DialogTitle>{isEdit ? "Edit project" : step === "template" ? "Start a competition project" : step === "plan" ? "Customize your plan" : "New competition project"}</DialogTitle>
+            <DialogTitle>{isEdit ? "Ubah proyek" : step === "template" ? "Mulai proyek kompetisi" : step === "plan" ? "Sesuaikan rencanamu" : "Proyek kompetisi baru"}</DialogTitle>
             <DialogDescription>
               {isEdit
-                ? "Update competition details and deadlines."
+                ? "Perbarui detail kompetisi dan tenggatnya."
                 : step === "template"
-                  ? "Pick a template to get suggested milestones, deliverables and tasks, or start blank."
+                  ? "Pilih templat untuk saran milestone, deliverable, dan tugas, atau mulai kosong."
                   : step === "plan"
-                    ? `Based on “${getTemplate(templateId)?.name}”. Nothing is created until you confirm.`
-                    : "Set up the basics. You can always change these later."}
+                    ? `Berdasarkan “${getTemplate(templateId)?.name}”. Tidak ada yang dibuat sebelum kamu konfirmasi.`
+                    : "Isi dasarnya dulu. Semua bisa diubah nanti."}
             </DialogDescription>
           </DialogHeader>
           {step === "template" && (
@@ -132,23 +132,23 @@ export function ProjectFormDialog({ workspaceId, project, open, onOpenChange }: 
                   form.setValue("icon", v.icon, { shouldDirty: true });
                   form.setValue("color", v.color, { shouldDirty: true });
                 }}
-                label="Project icon and color"
+                label="Ikon dan warna proyek"
               />
-              <Field label="Project name" htmlFor="p-name" error={errors.name?.message} className="flex-1">
+              <Field label="Nama proyek" htmlFor="p-name" error={errors.name?.message} className="flex-1">
                 <Input id="p-name" placeholder="GEMASTIK XIX — Pengembangan Bisnis TIK" autoFocus aria-invalid={!!errors.name} {...form.register("name")} />
               </Field>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Competition" htmlFor="p-comp" optional error={errors.competitionName?.message}>
+              <Field label="Kompetisi" htmlFor="p-comp" optional error={errors.competitionName?.message}>
                 <Input id="p-comp" placeholder="GEMASTIK XIX" {...form.register("competitionName")} />
               </Field>
-              <Field label="Category" htmlFor="p-cat" optional error={errors.category?.message}>
+              <Field label="Kategori" htmlFor="p-cat" optional error={errors.category?.message}>
                 <Input id="p-cat" list="competition-categories" placeholder="Business Plan / ICT" {...form.register("category")} />
                 <datalist id="competition-categories">
                   {COMPETITION_CATEGORIES.map((c) => <option key={c} value={c} />)}
                 </datalist>
               </Field>
-              <Field label="Organizer" htmlFor="p-org" optional error={errors.organizer?.message}>
+              <Field label="Penyelenggara" htmlFor="p-org" optional error={errors.organizer?.message}>
                 <Input id="p-org" placeholder="Puspresnas" {...form.register("organizer")} />
               </Field>
               <Field label="Status" htmlFor="p-status">
@@ -156,29 +156,29 @@ export function ProjectFormDialog({ workspaceId, project, open, onOpenChange }: 
                   {PROJECT_STATUS_KEYS.map((s) => <option key={s} value={s}>{PROJECT_STATUS[s].label}</option>)}
                 </NativeSelect>
               </Field>
-              <Field label="Registration deadline" htmlFor="p-reg" optional error={errors.registrationDeadline?.message}>
+              <Field label="Tenggat pendaftaran" htmlFor="p-reg" optional error={errors.registrationDeadline?.message}>
                 <Input id="p-reg" type="datetime-local" {...form.register("registrationDeadline")} />
               </Field>
-              <Field label="Submission deadline" htmlFor="p-sub" optional error={errors.submissionDeadline?.message}>
+              <Field label="Tenggat pengumpulan" htmlFor="p-sub" optional error={errors.submissionDeadline?.message}>
                 <Input id="p-sub" type="datetime-local" aria-invalid={!!errors.submissionDeadline} {...form.register("submissionDeadline")} />
               </Field>
             </div>
-            <Field label="Description" htmlFor="p-desc" optional error={errors.description?.message}>
-              <Textarea id="p-desc" rows={3} placeholder="What are you building? Any key requirements from the guidebook?" {...form.register("description")} />
+            <Field label="Deskripsi" htmlFor="p-desc" optional error={errors.description?.message}>
+              <Textarea id="p-desc" rows={3} placeholder="Apa yang sedang kamu buat? Ada syarat penting dari buku panduan?" {...form.register("description")} />
             </Field>
           </DialogBody>
           <DialogFooter>
             {!isEdit && step !== "template" ? (
               <Button type="button" variant="ghost" className="sm:mr-auto" onClick={() => setStep(step === "plan" ? "details" : "template")} disabled={isSubmitting}>
-                <ArrowLeft /> Back
+                <ArrowLeft /> Kembali
               </Button>
             ) : null}
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Batal</Button>
             {step === "template" ? (
-              <Button type="button" onClick={() => setStep("details")}>Continue <ArrowRight /></Button>
+              <Button type="button" onClick={() => setStep("details")}>Lanjut <ArrowRight /></Button>
             ) : (
               <Button type="submit" loading={isSubmitting}>
-                {isEdit ? "Save changes" : plan && step === "details" ? <>Next: customize plan <ArrowRight /></> : "Create project"}
+                {isEdit ? "Simpan perubahan" : plan && step === "details" ? <>Lanjut: sesuaikan rencana <ArrowRight /></> : "Buat proyek"}
               </Button>
             )}
           </DialogFooter>

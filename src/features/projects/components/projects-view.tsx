@@ -46,23 +46,23 @@ export function ProjectsView({
     <>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Segmented
-          ariaLabel="Filter projects"
+          ariaLabel="Saring proyek"
           value={filter}
           onChange={setFilter}
           options={[
-            { value: "current", label: "In progress", count: projects.filter(groups.current).length },
-            { value: "done", label: "Completed", count: projects.filter(groups.done).length },
-            { value: "archived", label: "Archived", count: projects.filter(groups.archived).length },
-            { value: "all", label: "All", count: projects.length },
+            { value: "current", label: "Dikerjakan", count: projects.filter(groups.current).length },
+            { value: "done", label: "Selesai", count: projects.filter(groups.done).length },
+            { value: "archived", label: "Diarsipkan", count: projects.filter(groups.archived).length },
+            { value: "all", label: "Semua", count: projects.length },
           ]}
         />
         <div className="relative sm:ml-auto sm:w-64">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects…" className="h-9 pl-9" aria-label="Search projects" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari proyek…" className="h-9 pl-9" aria-label="Cari proyek" />
         </div>
         {canCreate && (
           <Button onClick={() => setOpen(true)}>
-            <Plus /> New project
+            <Plus /> Proyek baru
           </Button>
         )}
       </div>
@@ -70,12 +70,12 @@ export function ProjectsView({
       {projects.length === 0 ? (
         <EmptyState
           emoji="🏁"
-          title="Belum ada project? Yuk, buat yang pertama."
-          description={canCreate ? "One project per competition. Add deadlines, milestones, and tasks for your team." : "Only owners and admins can create projects. Ask them to set one up!"}
-          action={canCreate && <Button onClick={() => setOpen(true)}><Plus /> Create project</Button>}
+          title="Belum ada proyek? Yuk, buat yang pertama."
+          description={canCreate ? "Satu proyek per kompetisi. Tambahkan tenggat, milestone, dan tugas untuk timmu." : "Hanya pemilik dan admin yang bisa membuat proyek. Minta mereka menyiapkannya!"}
+          action={canCreate && <Button onClick={() => setOpen(true)}><Plus /> Buat proyek</Button>}
         />
       ) : visible.length === 0 ? (
-        <EmptyState compact emoji="🔍" title="No projects here" description="Try another filter or search term." />
+        <EmptyState compact emoji="🔍" title="Tidak ada proyek di sini" description="Coba filter atau kata kunci lain." />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((p) => (

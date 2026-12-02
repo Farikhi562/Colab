@@ -8,7 +8,8 @@ import { fail, friendlyDbError, zodFail } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
 import { uuid } from "@/lib/validation";
-import { withAiCredit } from "@/features/credits/credits";
+import { getWorkspacePlan, withAiCredit } from "@/features/credits/credits";
+import { contextLimits } from "@/features/mission-control/facts";
 import { askGemini, isAiConfigured } from "@/features/mission-control/gemini";
 import { createTtlCache } from "@/features/mission-control/limits";
 import { loadProjectData } from "@/features/mission-control/load";
@@ -39,10 +40,11 @@ export async function askCompanionAction(
   let built;
   try {
     if (projectId) {
-      const data = await loadProjectData(workspaceId, projectId);
+      const limits = contextLimits((await getWorkspacePlan(await createClient(), workspaceId)).plan);
+      const data = await loadProjectData(workspaceId, projectId, limits);
       if (!data) return fail(NO_ACCESS);
       const resources = await listProjectResources(projectId);
-      built = buildProjectContext(intent, userId, profile.full_name, preferences, data, resources.filter((r) => r.workspace_id === workspaceId));
+      built = buildProjectContext(intent, userId, profile.full_name, preferences, data, resources.filter((r) => r.workspace_id === workspaceId), new Date(), limits);
     } else {
       const data = await loadPersonalData(workspaceId, userId);
       if (!data) return fail(NO_ACCESS);

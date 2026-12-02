@@ -42,7 +42,7 @@ export async function updateProfileAction(input: unknown): Promise<ActionResult>
   if (!parsed.success) return zodFail(parsed.error);
   // Only accept avatar URLs from our own Supabase Storage bucket.
   if (parsed.data.avatarUrl && !parsed.data.avatarUrl.startsWith(`${env.supabaseUrl}/storage/v1/object/public/avatars/${userId}/`)) {
-    return fail("Please upload your avatar using the upload button.");
+    return fail("Unggah avatar lewat tombol unggah.");
   }
   const supabase = await createClient();
   const { error } = await supabase
@@ -51,5 +51,5 @@ export async function updateProfileAction(input: unknown): Promise<ActionResult>
     .eq("id", userId);
   if (error) return fail(friendlyDbError(error));
   revalidatePath("/", "layout");
-  return { ok: true, data: undefined, message: "Profile saved" };
+  return { ok: true, data: undefined, message: "Profil tersimpan" };
 }

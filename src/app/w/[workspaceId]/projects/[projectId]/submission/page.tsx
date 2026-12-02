@@ -5,7 +5,7 @@ import { getProjectOr404 } from "@/lib/data/projects";
 import { listDeliverables } from "@/lib/data/resources";
 import { getWorkspaceOr404, listMembers } from "@/lib/data/workspaces";
 
-export const metadata: Metadata = { title: "Submission Center" };
+export const metadata: Metadata = { title: "Pusat Pengumpulan" };
 
 export default async function SubmissionPage({ params }: { params: Promise<{ workspaceId: string; projectId: string }> }) {
   const { workspaceId, projectId } = await params;

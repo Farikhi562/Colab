@@ -36,7 +36,7 @@ export function NotificationCenter({ userId, initial, initialHasMore }: { userId
       .order("created_at", { ascending: false })
       .limit(PAGE + 1);
     setLoading(false);
-    if (error) return void toast.error("Couldn't load more");
+    if (error) return void toast.error("Gagal memuat lagi");
     const rows = (data ?? []) as AppNotification[];
     setHasMore(rows.length > PAGE);
     setItems((p) => [...p, ...rows.slice(0, PAGE)]);
@@ -54,10 +54,10 @@ export function NotificationCenter({ userId, initial, initialHasMore }: { userId
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Segmented
-          ariaLabel="Filter notifications"
+          ariaLabel="Saring notifikasi"
           value={filter}
           onChange={setFilter}
-          options={[{ value: "all", label: "All" }, { value: "unread", label: "Unread", count: unread }]}
+          options={[{ value: "all", label: "Semua" }, { value: "unread", label: "Belum dibaca", count: unread }]}
         />
         <Button
           variant="outline"
@@ -68,21 +68,21 @@ export function NotificationCenter({ userId, initial, initialHasMore }: { userId
             setItems((p) => p.map((x) => ({ ...x, read_at: x.read_at ?? now })));
             const res = await markAllNotificationsReadAction();
             if (!res.ok) toast.error(res.error);
-            else toast.success("All caught up ✨");
+            else toast.success("Semua sudah dibaca ✨");
           }}
         >
-          <CheckCheck /> Mark all as read
+          <CheckCheck /> Tandai semua dibaca
         </Button>
       </div>
       {visible.length === 0 ? (
-        <EmptyState emoji="🔕" title={filter === "unread" ? "No unread notifications" : "No notifications yet"} description="Assignments, mentions, comments and deadline reminders will appear here." />
+        <EmptyState emoji="🔕" title={filter === "unread" ? "Tidak ada notifikasi belum dibaca" : "Belum ada notifikasi"} description="Penugasan, sebutan, komentar, dan pengingat tenggat akan muncul di sini." />
       ) : (
         <div className="rounded-2xl border bg-card p-1.5 shadow-soft">
           {visible.map((n) => <NotificationItem key={n.id} n={n} onOpen={open} />)}
         </div>
       )}
       {hasMore && filter === "all" && (
-        <div className="mt-4 flex justify-center"><Button variant="ghost" loading={loading} onClick={more}>Load older</Button></div>
+        <div className="mt-4 flex justify-center"><Button variant="ghost" loading={loading} onClick={more}>Muat yang lama</Button></div>
       )}
     </div>
   );

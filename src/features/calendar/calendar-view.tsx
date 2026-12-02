@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { format, parseISO } from "date-fns";
+import "@/lib/date-locale";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Clock, List } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -23,7 +24,7 @@ interface CalendarViewProps {
   workspaceCalendarHref?: string;
 }
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 
 export function CalendarView({ month, today, events, projects, lockedProjectId, workspaceCalendarHref }: CalendarViewProps) {
   const router = useRouter();
@@ -65,29 +66,29 @@ export function CalendarView({ month, today, events, projects, lockedProjectId, 
       {/* Toolbar */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon-sm" onClick={() => go(shiftMonth(month, -1))} aria-label="Previous month"><ChevronLeft /></Button>
+          <Button variant="outline" size="icon-sm" onClick={() => go(shiftMonth(month, -1))} aria-label="Bulan sebelumnya"><ChevronLeft /></Button>
           <h2 className="min-w-[150px] text-center text-lg font-extrabold tracking-tight" aria-live="polite">{monthLabel}</h2>
-          <Button variant="outline" size="icon-sm" onClick={() => go(shiftMonth(month, 1))} aria-label="Next month"><ChevronRight /></Button>
-          <Button variant="ghost" size="sm" onClick={() => go(today.slice(0, 7))}>Today</Button>
+          <Button variant="outline" size="icon-sm" onClick={() => go(shiftMonth(month, 1))} aria-label="Bulan berikutnya"><ChevronRight /></Button>
+          <Button variant="ghost" size="sm" onClick={() => go(today.slice(0, 7))}>Hari ini</Button>
         </div>
         <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
           {!lockedProjectId ? (
-            <NativeSelect value={projectId} onChange={(e) => setProjectId(e.target.value)} className="h-9 w-auto max-w-[240px]" aria-label="Filter by project">
-              <option value="all">All projects</option>
+            <NativeSelect value={projectId} onChange={(e) => setProjectId(e.target.value)} className="h-9 w-auto max-w-[240px]" aria-label="Saring per proyek">
+              <option value="all">Semua proyek</option>
               {projects.map((p) => <option key={p.id} value={p.id}>{p.icon} {p.name}</option>)}
             </NativeSelect>
           ) : (
-            workspaceCalendarHref && <Link href={workspaceCalendarHref} className="text-[13px] font-semibold text-primary hover:underline">All projects →</Link>
+            workspaceCalendarHref && <Link href={workspaceCalendarHref} className="text-[13px] font-semibold text-primary hover:underline">Semua proyek →</Link>
           )}
           <Segmented
-            ariaLabel="Calendar view"
+            ariaLabel="Tampilan kalender"
             value={view}
             onChange={setView}
-            options={[{ value: "month", label: "Month" }, { value: "agenda", label: "Agenda" }]}
+            options={[{ value: "month", label: "Bulan" }, { value: "agenda", label: "Agenda" }]}
           />
         </div>
       </div>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by event type">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Saring jenis acara">
         {EVENT_TYPE_KEYS.map((t) => (
           <button
             key={t}
@@ -130,7 +131,7 @@ export function CalendarView({ month, today, events, projects, lockedProjectId, 
                         outside && "text-muted-foreground/60",
                         isToday && "bg-primary text-primary-foreground hover:bg-primary",
                       )}
-                      aria-label={`${format(parseISO(day), "EEEE d MMMM")}, ${list.length} event${list.length === 1 ? "" : "s"}`}
+                      aria-label={`${format(parseISO(day), "EEEE d MMMM")}, ${list.length} acara`}
                     >
                       {Number(day.slice(8))}
                     </button>
@@ -152,7 +153,7 @@ export function CalendarView({ month, today, events, projects, lockedProjectId, 
                         </button>
                       ))}
                       {list.length > 3 && (
-                        <button onClick={() => setSelectedDay(day)} className="px-1.5 text-left text-[11px] font-bold text-primary hover:underline">+{list.length - 3} more</button>
+                        <button onClick={() => setSelectedDay(day)} className="px-1.5 text-left text-[11px] font-bold text-primary hover:underline">+{list.length - 3} lainnya</button>
                       )}
                     </div>
                   </div>
@@ -162,21 +163,21 @@ export function CalendarView({ month, today, events, projects, lockedProjectId, 
           </div>
 
           {selectedDay && (
-            <section className="rounded-2xl border bg-card p-2 shadow-soft" aria-label={`Events on ${selectedDay}`}>
+            <section className="rounded-2xl border bg-card p-2 shadow-soft" aria-label={`Acara pada ${selectedDay}`}>
               <h3 className="px-3 pt-2 pb-1 text-sm font-bold">{format(parseISO(selectedDay), "EEEE, d MMMM yyyy")}</h3>
-              {dayEvents.length === 0 ? <p className="px-3 pb-3 text-sm text-muted-foreground">Nothing scheduled.</p> : <AgendaList events={dayEvents} />}
+              {dayEvents.length === 0 ? <p className="px-3 pb-3 text-sm text-muted-foreground">Tidak ada jadwal.</p> : <AgendaList events={dayEvents} />}
             </section>
           )}
         </>
       ) : inMonth.length === 0 ? (
-        <EmptyState emoji="🗓️" title={`Nothing in ${monthLabel}`} description="Deadlines from tasks, milestones, deliverables and competitions appear here automatically." />
+        <EmptyState emoji="🗓️" title={`Tidak ada apa-apa di ${monthLabel}`} description="Tenggat tugas, milestone, deliverable, dan kompetisi muncul otomatis di sini." />
       ) : (
         <div className="flex flex-col gap-4">
           {[...new Set(inMonth.map((e) => e.date))].map((date) => (
             <section key={date} className={cn("rounded-2xl border bg-card p-2 shadow-soft", date === today && "border-primary/40")}>
               <h3 className="flex items-center gap-2 px-3 pt-2 pb-1 text-sm font-bold">
                 {format(parseISO(date), "EEEE, d MMMM")}
-                {date === today && <span className="rounded-full bg-primary px-2 text-[11px] text-primary-foreground">Today</span>}
+                {date === today && <span className="rounded-full bg-primary px-2 text-[11px] text-primary-foreground">Hari ini</span>}
               </h3>
               <AgendaList events={inMonth.filter((e) => e.date === date)} />
             </section>
@@ -197,14 +198,14 @@ export function CalendarView({ month, today, events, projects, lockedProjectId, 
               </DialogHeader>
               <DialogBody>
                 <dl className="grid grid-cols-[90px_1fr] gap-y-2 text-sm">
-                  <dt className="text-muted-foreground">Date</dt>
-                  <dd className="font-semibold">{format(parseISO(detail.date), "EEEE, d MMMM yyyy")}{detail.time ? ` · ${detail.time}` : " · all day"}</dd>
+                  <dt className="text-muted-foreground">Tanggal</dt>
+                  <dd className="font-semibold">{format(parseISO(detail.date), "EEEE, d MMMM yyyy")}{detail.time ? ` · ${detail.time}` : " · sepanjang hari"}</dd>
                   {detail.status && (<><dt className="text-muted-foreground">Status</dt><dd className="font-semibold capitalize">{detail.status.replace("_", " ")}{detail.done && " ✓"}</dd></>)}
                 </dl>
               </DialogBody>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setDetail(null)}>Close</Button>
-                <Button asChild><Link href={detail.href}>Open</Link></Button>
+                <Button variant="outline" onClick={() => setDetail(null)}>Tutup</Button>
+                <Button asChild><Link href={detail.href}>Buka</Link></Button>
               </DialogFooter>
             </>
           )}
@@ -229,12 +230,12 @@ function AgendaList({ events }: { events: CalendarEvent[] }) {
               <span className="block truncate text-xs text-muted-foreground">{EVENT_TYPE[e.type].label} · {e.projectIcon} {e.projectName}</span>
             </span>
             <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-muted-foreground">
-              {e.time ? <><Clock className="size-3.5" /> {e.time}</> : <><CalendarDays className="size-3.5" /> All day</>}
+              {e.time ? <><Clock className="size-3.5" /> {e.time}</> : <><CalendarDays className="size-3.5" /> Sepanjang hari</>}
             </span>
           </Link>
         </li>
       ))}
-      {events.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground"><List className="mr-1 inline size-4" />No events</li>}
+      {events.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground"><List className="mr-1 inline size-4" />Tidak ada acara</li>}
     </ul>
   );
 }

@@ -8,7 +8,7 @@ import { getCalendarEvents } from "@/lib/data/calendar";
 import { listProjects } from "@/lib/data/projects";
 import { getWorkspaceOr404 } from "@/lib/data/workspaces";
 
-export const metadata: Metadata = { title: "Competition Calendar" };
+export const metadata: Metadata = { title: "Kalender Kompetisi" };
 
 export default async function WorkspaceCalendarPage({
   params, searchParams,
@@ -23,7 +23,7 @@ export default async function WorkspaceCalendarPage({
   const events = await getCalendarEvents({ workspaceId, projects, from, to });
   return (
     <PageContainer>
-      <PageHeader title="Competition calendar" description="Every deadline across your competitions, in one place." />
+      <PageHeader title="Kalender kompetisi" description="Semua tenggat dari seluruh kompetisimu di satu tempat." />
       <Suspense>
         <CalendarView month={month} today={today} events={events} projects={projects.map((p) => ({ id: p.id, name: p.name, icon: p.icon }))} />
       </Suspense>

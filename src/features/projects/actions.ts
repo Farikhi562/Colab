@@ -25,7 +25,7 @@ function toRow(data: ReturnType<typeof projectSchema.parse>) {
 }
 
 export async function createProjectAction(workspaceId: string, input: unknown): Promise<ActionResult<{ id: string }>> {
-  if (!uuid.safeParse(workspaceId).success) return fail("Invalid workspace");
+  if (!uuid.safeParse(workspaceId).success) return fail("Ruang kerja tidak valid");
   const parsed = projectSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const supabase = await createClient();
@@ -36,38 +36,38 @@ export async function createProjectAction(workspaceId: string, input: unknown): 
     .single();
   if (error || !data) return fail(friendlyDbError(error));
   revalidatePath(`/w/${workspaceId}`, "layout");
-  return { ok: true, data: { id: data.id as string }, message: "Project created 🎉" };
+  return { ok: true, data: { id: data.id as string }, message: "Proyek dibuat 🎉" };
 }
 
 export async function updateProjectAction(workspaceId: string, projectId: string, input: unknown): Promise<ActionResult> {
-  if (!uuid.safeParse(projectId).success) return fail("Invalid project");
+  if (!uuid.safeParse(projectId).success) return fail("Proyek tidak valid");
   const parsed = projectSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const supabase = await createClient();
   const { data, error } = await supabase.from("projects").update(toRow(parsed.data)).eq("id", projectId).select("id");
   if (error) return fail(friendlyDbError(error));
-  if (!data?.length) return fail("Only owners and admins can edit projects.");
+  if (!data?.length) return fail("Hanya pemilik dan admin yang bisa mengubah proyek.");
   revalidatePath(`/w/${workspaceId}`, "layout");
-  return { ok: true, data: undefined, message: "Project updated" };
+  return { ok: true, data: undefined, message: "Proyek diperbarui" };
 }
 
 export async function updateProjectStatusAction(workspaceId: string, projectId: string, status: ProjectStatus): Promise<ActionResult> {
-  if (!uuid.safeParse(projectId).success || !PROJECT_STATUS_KEYS.includes(status)) return fail("Invalid request");
+  if (!uuid.safeParse(projectId).success || !PROJECT_STATUS_KEYS.includes(status)) return fail("Permintaan tidak valid");
   const supabase = await createClient();
   const { data, error } = await supabase.from("projects").update({ status }).eq("id", projectId).select("id");
   if (error) return fail(friendlyDbError(error));
-  if (!data?.length) return fail("Only owners and admins can change project status.");
+  if (!data?.length) return fail("Hanya pemilik dan admin yang bisa mengubah status proyek.");
   revalidatePath(`/w/${workspaceId}`, "layout");
-  return { ok: true, data: undefined, message: "Status updated" };
+  return { ok: true, data: undefined, message: "Status diperbarui" };
 }
 
 export async function deleteProjectAction(workspaceId: string, projectId: string): Promise<ActionResult> {
-  if (!uuid.safeParse(projectId).success) return fail("Invalid project");
+  if (!uuid.safeParse(projectId).success) return fail("Proyek tidak valid");
   const supabase = await createClient();
   const { data: files } = await supabase.from("project_resources").select("storage_path").eq("project_id", projectId).not("storage_path", "is", null);
   const { data, error } = await supabase.from("projects").delete().eq("id", projectId).select("id");
   if (error) return fail(friendlyDbError(error));
-  if (!data?.length) return fail("Only owners and admins can delete projects.");
+  if (!data?.length) return fail("Hanya pemilik dan admin yang bisa menghapus proyek.");
   // Stored files aren't removed by the database cascade; clean them up in batches.
   const paths = (files ?? []).map((f) => f.storage_path as string);
   for (let i = 0; i < paths.length; i += 100) await supabase.storage.from("project-files").remove(paths.slice(i, i + 100));
@@ -77,7 +77,7 @@ export async function deleteProjectAction(workspaceId: string, projectId: string
 
 /** Create a project together with a customised template plan, atomically. */
 export async function createProjectWithPlanAction(workspaceId: string, input: unknown, planInput: unknown): Promise<ActionResult<{ id: string }>> {
-  if (!uuid.safeParse(workspaceId).success) return fail("Invalid workspace");
+  if (!uuid.safeParse(workspaceId).success) return fail("Ruang kerja tidak valid");
   const parsed = projectSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const plan = projectPlanSchema.safeParse(planInput);
@@ -92,7 +92,7 @@ export async function createProjectWithPlanAction(workspaceId: string, input: un
     _deliverables: plan.data.deliverables.map((d) => ({ title: d.title, due_at: d.dueDate ? fromDateTimeLocal(`${d.dueDate}T23:59`) : null })),
     _tasks: plan.data.tasks.map((t) => ({ title: t.title, priority: t.priority, due_date: t.dueDate })),
   });
-  if (error || !data) return fail(error?.code === "42501" || error?.message.includes("row-level") ? "Only owners and admins can create projects." : friendlyDbError(error));
+  if (error || !data) return fail(error?.code === "42501" || error?.message.includes("row-level") ? "Hanya pemilik dan admin yang bisa membuat proyek." : friendlyDbError(error));
   revalidatePath(`/w/${workspaceId}`, "layout");
-  return { ok: true, data: { id: data as string }, message: "Project created from template 🎉" };
+  return { ok: true, data: { id: data as string }, message: "Proyek dibuat dari templat 🎉" };
 }

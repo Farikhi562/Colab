@@ -12,7 +12,7 @@ export function ContextPicker({ workspaceId, value, projects }: { workspaceId: s
       value={value}
       onChange={(e) => router.push(`/w/${workspaceId}/companion${e.target.value ? `?project=${e.target.value}` : ""}`)}
     >
-      <option value="">🙋 Personal (tugasku)</option>
+      <option value="">🙋 Pribadi (tugasku)</option>
       {projects.map((p) => <option key={p.id} value={p.id}>📁 {p.name}</option>)}
     </NativeSelect>
   );

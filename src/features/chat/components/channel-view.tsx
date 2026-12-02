@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { format, isSameDay, isToday, isYesterday, parseISO } from "date-fns";
+import "@/lib/date-locale";
 import {
   AlertCircle, ArrowDown, ClipboardCheck, CornerUpLeft, Hash, Info, ListPlus, Loader2, MoreHorizontal, Pencil, RotateCcw,
   Search, SendHorizontal, Trash2, WifiOff, X,
@@ -48,8 +49,8 @@ interface ChannelViewProps {
 
 function dayLabel(iso: string) {
   const d = parseISO(iso);
-  if (isToday(d)) return "Today";
-  if (isYesterday(d)) return "Yesterday";
+  if (isToday(d)) return "Hari ini";
+  if (isYesterday(d)) return "Kemarin";
   return format(d, "EEEE, d MMMM yyyy");
 }
 
@@ -89,7 +90,7 @@ export function ChannelView({
   const lastSeenAt = React.useRef<string | null>(initialMessages.at(-1)?.created_at ?? null);
 
   const nameOf = React.useCallback(
-    (id: string | null) => (id ? (memberById.get(id)?.profile.full_name ?? "Former member") : "Former member"),
+    (id: string | null) => (id ? (memberById.get(id)?.profile.full_name ?? "Mantan anggota") : "Mantan anggota"),
     [memberById],
   );
 
@@ -184,7 +185,7 @@ export function ChannelView({
         if (el) el.scrollTop = el.scrollHeight - prevHeight + el.scrollTop;
       });
     } catch {
-      toast.error("Couldn't load older messages");
+      toast.error("Gagal memuat pesan lama");
     } finally {
       setLoadingOlder(false);
     }
@@ -228,7 +229,7 @@ export function ChannelView({
     });
     if (!res.ok) {
       setMessages((prev) => prev.map((m) => (m.id === temp.id ? { ...m, pending: false, failed: true } : m)));
-      toast.error(res.error, { description: "Your message wasn't sent. You can retry it." });
+      toast.error(res.error, { description: "Pesanmu belum terkirim. Kamu bisa kirim ulang." });
       return;
     }
     setMessages((prev) => sortMessages([...prev.filter((m) => m.id !== temp.id && m.id !== res.data.id), res.data]));
@@ -293,26 +294,26 @@ export function ChannelView({
       <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-card/70 px-3 backdrop-blur sm:px-5">
         <div className="min-w-0 flex-1">{header}</div>
         {connection === "offline" && (
-          <Tooltip content="Realtime disconnected. Retrying… New messages appear after reconnecting.">
+          <Tooltip content="Koneksi realtime terputus. Mencoba lagi… Pesan baru muncul setelah tersambung.">
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
-              <WifiOff className="size-3.5" /> <span className="hidden sm:inline">Reconnecting</span>
+              <WifiOff className="size-3.5" /> <span className="hidden sm:inline">Menyambung ulang</span>
             </span>
           </Tooltip>
         )}
-        <Tooltip content="Search messages (Ctrl+Shift+F)">
-          <Button variant="ghost" size="icon-sm" onClick={onOpenSearch} aria-label="Search messages"><Search /></Button>
+        <Tooltip content="Cari pesan (Ctrl+Shift+F)">
+          <Button variant="ghost" size="icon-sm" onClick={onOpenSearch} aria-label="Cari pesan"><Search /></Button>
         </Tooltip>
-        <Tooltip content="Channel details">
-          <Button variant="ghost" size="icon-sm" onClick={onOpenDetails} aria-label="Channel details"><Info /></Button>
+        <Tooltip content="Detail kanal">
+          <Button variant="ghost" size="icon-sm" onClick={onOpenDetails} aria-label="Detail kanal"><Info /></Button>
         </Tooltip>
       </header>
 
       {/* Messages */}
       <div className="relative min-h-0 flex-1">
-        <div ref={scroller} onScroll={onScroll} className="scrollbar-thin h-full overflow-y-auto overscroll-contain px-3 py-4 sm:px-6" role="log" aria-live="polite" aria-label={`Messages in #${channel.name}`}>
+        <div ref={scroller} onScroll={onScroll} className="scrollbar-thin h-full overflow-y-auto overscroll-contain px-3 py-4 sm:px-6" role="log" aria-live="polite" aria-label={`Pesan di #${channel.name}`}>
           {hasOlder ? (
             <div className="flex justify-center pb-3">
-              <Button variant="ghost" size="sm" onClick={loadOlder} loading={loadingOlder}>Load older messages</Button>
+              <Button variant="ghost" size="sm" onClick={loadOlder} loading={loadingOlder}>Muat pesan lama</Button>
             </div>
           ) : (
             <ChannelIntro channel={channel} />
@@ -320,7 +321,7 @@ export function ChannelView({
           {loadingOlder && <div className="flex flex-col gap-3 pb-3"><Skeleton className="h-12 w-2/3 rounded-2xl" /><Skeleton className="h-10 w-1/2 rounded-2xl" /></div>}
 
           {messages.length === 0 && !hasOlder && (
-            <EmptyState compact emoji="💬" title="Belum ada pesan" description={`Be the first to say hi in #${channel.name}. Use @ to mention a teammate.`} className="mt-2 border-none bg-transparent" />
+            <EmptyState compact emoji="💬" title="Belum ada pesan" description={`Jadi yang pertama menyapa di #${channel.name}. Pakai @ untuk menyebut rekan setim.`} className="mt-2 border-none bg-transparent" />
           )}
 
           <ol className="flex flex-col">
@@ -376,7 +377,7 @@ export function ChannelView({
             onClick={jumpToLatest}
             className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-xs font-bold text-background shadow-lift animate-pop"
           >
-            <ArrowDown className="size-3.5" /> {hasNewer ? "Jump to latest" : `${unseen} new message${unseen > 1 ? "s" : ""}`}
+            <ArrowDown className="size-3.5" /> {hasNewer ? "Lompat ke terbaru" : `${unseen} pesan baru`}
           </button>
         )}
       </div>
@@ -387,10 +388,10 @@ export function ChannelView({
           <div className="mb-2 flex items-center gap-2 rounded-xl bg-primary-soft/70 px-3 py-2 text-[13px] animate-fade-up">
             <CornerUpLeft className="size-4 shrink-0 text-primary" />
             <span className="min-w-0 flex-1 truncate">
-              Replying to <span className="font-bold">{nameOf(replyTo.sender_id)}</span>
+              Membalas <span className="font-bold">{nameOf(replyTo.sender_id)}</span>
               <span className="text-muted-foreground"> · {replyTo.body}</span>
             </span>
-            <button onClick={() => setReplyTo(null)} className="rounded p-0.5 text-muted-foreground hover:text-foreground" aria-label="Cancel reply"><X className="size-4" /></button>
+            <button onClick={() => setReplyTo(null)} className="rounded p-0.5 text-muted-foreground hover:text-foreground" aria-label="Batalkan balasan"><X className="size-4" /></button>
           </div>
         )}
         <form
@@ -414,16 +415,16 @@ export function ChannelView({
             onKeyDown={(e) => {
               if (e.key === "Escape" && replyTo) setReplyTo(null);
             }}
-            placeholder={`Message #${channel.name}  ·  @ to mention`}
-            aria-label={`Message #${channel.name}`}
+            placeholder={`Pesan ke #${channel.name} · @ untuk menyebut`}
+            aria-label={`Pesan ke #${channel.name}`}
             className="py-1.5"
           />
-          <Button type="submit" size="icon-sm" className="mb-0.5 size-9 rounded-xl" disabled={!draft.trim() || tooLong} aria-label="Send message">
+          <Button type="submit" size="icon-sm" className="mb-0.5 size-9 rounded-xl" disabled={!draft.trim() || tooLong} aria-label="Kirim pesan">
             <SendHorizontal />
           </Button>
         </form>
         <p className="mt-1.5 hidden justify-between px-1 text-[11px] text-muted-foreground sm:flex">
-          <span><kbd className="font-sans font-semibold">Enter</kbd> to send · <kbd className="font-sans font-semibold">Shift + Enter</kbd> for a new line</span>
+          <span><kbd className="font-sans font-semibold">Enter</kbd> untuk kirim · <kbd className="font-sans font-semibold">Shift + Enter</kbd> untuk baris baru</span>
           {draft.length > MAX_LEN - 300 && <span className={cn(tooLong && "font-bold text-destructive")}>{draft.length}/{MAX_LEN}</span>}
         </p>
       </div>
@@ -431,9 +432,9 @@ export function ChannelView({
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(o) => !o && setDeleting(null)}
-        title="Delete message?"
-        description="It will be replaced with “This message was deleted” for everyone."
-        confirmLabel="Delete"
+        title="Hapus pesan?"
+        description="Pesan akan diganti dengan “Pesan ini dihapus” untuk semua orang."
+        confirmLabel="Hapus"
         destructive
         onConfirm={async () => {
           if (!deleting) return;
@@ -467,9 +468,9 @@ function ChannelIntro({ channel }: { channel: Channel }) {
   return (
     <div className="mb-4 px-1 pt-6">
       <span className="grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary"><Hash className="size-6" /></span>
-      <h2 className="mt-3 text-xl font-extrabold tracking-tight">Welcome to #{channel.name}</h2>
+      <h2 className="mt-3 text-xl font-extrabold tracking-tight">Selamat datang di #{channel.name}</h2>
       <p className="mt-1 max-w-lg text-sm text-muted-foreground">
-        {channel.description || "This is the very beginning of the conversation."}
+        {channel.description || "Ini awal percakapan."}
       </p>
     </div>
   );
@@ -526,7 +527,7 @@ function MessageItem({
       <div className={cn("flex min-w-0 max-w-[min(640px,85%)] flex-col", mine ? "items-end" : "items-start")}>
         {!grouped && (
           <div className={cn("mb-1 flex items-baseline gap-2 px-1", mine && "flex-row-reverse")}>
-            <span className="text-[13px] font-bold">{mine ? "You" : nameOf(m.sender_id)}</span>
+            <span className="text-[13px] font-bold">{mine ? "Kamu" : nameOf(m.sender_id)}</span>
             <time dateTime={m.created_at} title={format(parseISO(m.created_at), "EEEE, d MMM yyyy HH:mm")} className="text-[11px] text-muted-foreground">{time}</time>
           </div>
         )}
@@ -539,11 +540,11 @@ function MessageItem({
               "mb-1 flex max-w-full items-center gap-1.5 rounded-lg border-l-[3px] border-primary/40 bg-muted/70 px-2.5 py-1 text-left text-xs transition",
               !m.reply.deleted && "hover:bg-muted",
             )}
-            aria-label={m.reply.deleted ? "Original message was deleted" : `Go to replied message from ${nameOf(m.reply.sender_id)}`}
+            aria-label={m.reply.deleted ? "Pesan asli sudah dihapus" : `Ke pesan yang dibalas dari ${nameOf(m.reply.sender_id)}`}
           >
             <CornerUpLeft className="size-3 shrink-0 text-primary" />
             {m.reply.deleted ? (
-              <span className="italic text-muted-foreground">Original message was deleted</span>
+              <span className="italic text-muted-foreground">Pesan asli sudah dihapus</span>
             ) : (
               <span className="min-w-0 truncate">
                 <span className="font-bold">{nameOf(m.reply.sender_id)}</span> <span className="text-muted-foreground">{m.reply.body}</span>
@@ -563,13 +564,13 @@ function MessageItem({
               onSubmit={onEditSave}
               onKeyDown={(e) => e.key === "Escape" && onEditCancel()}
               autoFocus
-              aria-label="Edit message"
+              aria-label="Ubah pesan"
               className="px-1"
             />
             <div className="mt-2 flex items-center justify-end gap-2 text-xs">
-              <span className="mr-auto text-muted-foreground">Esc to cancel · Enter to save</span>
-              <Button size="sm" variant="ghost" onClick={onEditCancel}>Cancel</Button>
-              <Button size="sm" onClick={onEditSave}>Save</Button>
+              <span className="mr-auto text-muted-foreground">Esc untuk batal · Enter untuk simpan</span>
+              <Button size="sm" variant="ghost" onClick={onEditCancel}>Batal</Button>
+              <Button size="sm" onClick={onEditSave}>Simpan</Button>
             </div>
           </div>
         ) : (
@@ -587,7 +588,7 @@ function MessageItem({
             )}
           >
             {deleted ? (
-              <p className="text-sm italic">This message was deleted</p>
+              <p className="text-sm italic">Pesan ini dihapus</p>
             ) : (
               <MessageBody body={m.body} mentionIds={m.mentions} members={memberById} currentUserId={currentUserId} />
             )}
@@ -599,12 +600,12 @@ function MessageItem({
           </div>
         )}
 
-        {m.pending && <span className="mt-1 inline-flex items-center gap-1 px-1 text-[11px] text-muted-foreground"><Loader2 className="size-3 animate-spin" /> Sending…</span>}
+        {m.pending && <span className="mt-1 inline-flex items-center gap-1 px-1 text-[11px] text-muted-foreground"><Loader2 className="size-3 animate-spin" /> Mengirim…</span>}
         {m.failed && (
           <span className="mt-1 inline-flex items-center gap-2 px-1 text-[11px] font-semibold text-destructive">
-            <AlertCircle className="size-3.5" /> Not sent
-            <button onClick={onRetry} className="inline-flex items-center gap-0.5 underline"><RotateCcw className="size-3" /> Retry</button>
-            <button onClick={onDiscard} className="underline">Discard</button>
+            <AlertCircle className="size-3.5" /> Belum terkirim
+            <button onClick={onRetry} className="inline-flex items-center gap-0.5 underline"><RotateCcw className="size-3" /> Coba lagi</button>
+            <button onClick={onDiscard} className="underline">Buang</button>
           </span>
         )}
 
@@ -617,7 +618,7 @@ function MessageItem({
                 className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
               >
                 <ClipboardCheck className="size-3.5 shrink-0" />
-                <span className="truncate">Task: {t.title}</span>
+                <span className="truncate">Tugas: {t.title}</span>
                 <span className="shrink-0 font-medium text-emerald-700/80">· {TASK_STATUS[t.status].label}</span>
               </Link>
             ))}
@@ -632,25 +633,25 @@ function MessageItem({
             mine ? "left-12" : "right-2",
           )}
         >
-          <Tooltip content="Reply">
-            <Button variant="ghost" size="icon-sm" className="size-7" onClick={onReply} aria-label="Reply"><CornerUpLeft /></Button>
+          <Tooltip content="Balas">
+            <Button variant="ghost" size="icon-sm" className="size-7" onClick={onReply} aria-label="Balas"><CornerUpLeft /></Button>
           </Tooltip>
-          <Tooltip content="Create task">
-            <Button variant="ghost" size="icon-sm" className="size-7 [@media(hover:none)]:hidden" onClick={onConvert} aria-label="Create task from message"><ListPlus /></Button>
+          <Tooltip content="Buat tugas">
+            <Button variant="ghost" size="icon-sm" className="size-7 [@media(hover:none)]:hidden" onClick={onConvert} aria-label="Buat tugas dari pesan"><ListPlus /></Button>
           </Tooltip>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" className="size-7" aria-label="More message actions"><MoreHorizontal /></Button>
+              <Button variant="ghost" size="icon-sm" className="size-7" aria-label="Aksi pesan lainnya"><MoreHorizontal /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align={mine ? "start" : "end"}>
-              <DropdownMenuItem onSelect={onReply}><CornerUpLeft /> Reply</DropdownMenuItem>
-              <DropdownMenuItem onSelect={onConvert}><ListPlus /> Create task</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => navigator.clipboard?.writeText(m.body).then(() => toast.success("Copied"))}>
-                <ClipboardCheck /> Copy text
+              <DropdownMenuItem onSelect={onReply}><CornerUpLeft /> Balas</DropdownMenuItem>
+              <DropdownMenuItem onSelect={onConvert}><ListPlus /> Buat tugas</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => navigator.clipboard?.writeText(m.body).then(() => toast.success("Tersalin"))}>
+                <ClipboardCheck /> Salin teks
               </DropdownMenuItem>
               {(mine || canModerate) && <DropdownMenuSeparator />}
-              {mine && <DropdownMenuItem onSelect={onEdit}><Pencil /> Edit</DropdownMenuItem>}
-              {(mine || canModerate) && <DropdownMenuItem destructive onSelect={onDelete}><Trash2 /> Delete</DropdownMenuItem>}
+              {mine && <DropdownMenuItem onSelect={onEdit}><Pencil /> Ubah</DropdownMenuItem>}
+              {(mine || canModerate) && <DropdownMenuItem destructive onSelect={onDelete}><Trash2 /> Hapus</DropdownMenuItem>}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

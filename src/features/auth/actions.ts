@@ -10,12 +10,12 @@ import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema 
 
 function authMessage(message: string) {
   const m = message.toLowerCase();
-  if (m.includes("invalid login credentials")) return "Email or password is incorrect.";
-  if (m.includes("email not confirmed")) return "Please confirm your email first. Check your inbox.";
-  if (m.includes("already registered")) return "An account with this email already exists. Try signing in.";
-  if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Please wait a moment and try again.";
+  if (m.includes("invalid login credentials")) return "Email atau kata sandi salah.";
+  if (m.includes("email not confirmed")) return "Konfirmasi emailmu dulu. Cek kotak masuk.";
+  if (m.includes("already registered")) return "Akun dengan email ini sudah ada. Coba masuk.";
+  if (m.includes("rate limit") || m.includes("too many")) return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
   if (m.includes("password")) return message;
-  return "We couldn't complete that. Please try again.";
+  return "Permintaan itu gagal. Coba lagi ya.";
 }
 
 export async function signInAction(input: unknown, next?: string): Promise<ActionResult> {
@@ -65,7 +65,7 @@ export async function requestPasswordResetAction(input: unknown): Promise<Action
   });
   // Always respond the same way to avoid account enumeration.
   if (error && error.message.toLowerCase().includes("rate")) return fail(authMessage(error.message));
-  return { ok: true, data: undefined, message: "If an account exists, a reset link is on its way." };
+  return { ok: true, data: undefined, message: "Kalau akunnya ada, tautan atur ulang sedang dikirim." };
 }
 
 export async function updatePasswordAction(input: unknown): Promise<ActionResult> {

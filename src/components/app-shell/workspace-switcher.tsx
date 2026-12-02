@@ -23,7 +23,7 @@ export function WorkspaceSwitcher({
           "group flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left transition hover:bg-muted data-[state=open]:bg-muted",
           collapsed && "justify-center",
         )}
-        aria-label="Switch workspace"
+        aria-label="Ganti ruang kerja"
       >
         <IconTile icon={current.icon} color={current.color} size="md" />
         {!collapsed && (
@@ -37,7 +37,7 @@ export function WorkspaceSwitcher({
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">
-        <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
+        <DropdownMenuLabel>Ruang kerja</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={current.id}
           onValueChange={async (id) => {
@@ -54,7 +54,7 @@ export function WorkspaceSwitcher({
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => router.push("/onboarding?step=workspace")}>
-          <Plus /> Create workspace
+          <Plus /> Buat ruang kerja
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

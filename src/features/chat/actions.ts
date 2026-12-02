@@ -10,7 +10,7 @@ import type { ActionResult, ChatMessage, MessageSearchResult, Task } from "@/lib
 import { channelSchema, editMessageSchema, messageToTaskSchema, searchMessagesSchema, sendMessageSchema, uuid } from "@/lib/validation";
 
 export async function createChannelAction(workspaceId: string, input: unknown): Promise<ActionResult<{ id: string }>> {
-  if (!uuid.safeParse(workspaceId).success) return fail("Invalid workspace");
+  if (!uuid.safeParse(workspaceId).success) return fail("Ruang kerja tidak valid");
   const parsed = channelSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const supabase = await createClient();
@@ -19,14 +19,14 @@ export async function createChannelAction(workspaceId: string, input: unknown): 
     .insert({ workspace_id: workspaceId, name: parsed.data.name, description: parsed.data.description })
     .select("id")
     .single();
-  if (error?.code === "23505") return fail(`#${parsed.data.name} already exists`);
-  if (error || !data) return fail(error?.code === "42501" ? "Only owners and admins can create channels." : friendlyDbError(error));
+  if (error?.code === "23505") return fail(`#${parsed.data.name} sudah ada`);
+  if (error || !data) return fail(error?.code === "42501" ? "Hanya pemilik dan admin yang bisa membuat kanal." : friendlyDbError(error));
   revalidatePath(`/w/${workspaceId}/chat`, "layout");
-  return { ok: true, data: { id: data.id as string }, message: `#${parsed.data.name} created` };
+  return { ok: true, data: { id: data.id as string }, message: `#${parsed.data.name} dibuat` };
 }
 
 export async function updateChannelAction(workspaceId: string, channelId: string, input: unknown): Promise<ActionResult> {
-  if (!uuid.safeParse(channelId).success) return fail("Invalid channel");
+  if (!uuid.safeParse(channelId).success) return fail("Kanal tidak valid");
   const parsed = channelSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const supabase = await createClient();
@@ -35,19 +35,19 @@ export async function updateChannelAction(workspaceId: string, channelId: string
     .update({ name: parsed.data.name, description: parsed.data.description })
     .eq("id", channelId)
     .select("id");
-  if (error?.code === "23505") return fail(`#${parsed.data.name} already exists`);
+  if (error?.code === "23505") return fail(`#${parsed.data.name} sudah ada`);
   if (error) return fail(friendlyDbError(error));
-  if (!data?.length) return fail("Only owners and admins can edit channels.");
+  if (!data?.length) return fail("Hanya pemilik dan admin yang bisa mengubah kanal.");
   revalidatePath(`/w/${workspaceId}/chat`, "layout");
-  return { ok: true, data: undefined, message: "Channel updated" };
+  return { ok: true, data: undefined, message: "Kanal diperbarui" };
 }
 
 export async function deleteChannelAction(workspaceId: string, channelId: string): Promise<ActionResult> {
-  if (!uuid.safeParse(channelId).success) return fail("Invalid channel");
+  if (!uuid.safeParse(channelId).success) return fail("Kanal tidak valid");
   const supabase = await createClient();
   const { data, error } = await supabase.from("channels").delete().eq("id", channelId).select("id");
   if (error) return fail(friendlyDbError(error));
-  if (!data?.length) return fail("This channel can't be deleted (default and project channels are permanent).");
+  if (!data?.length) return fail("Kanal ini tidak bisa dihapus (kanal bawaan dan kanal proyek bersifat permanen).");
   revalidatePath(`/w/${workspaceId}/chat`, "layout");
   redirect(`/w/${workspaceId}/chat`);
 }
@@ -64,7 +64,7 @@ export async function sendMessageAction(input: unknown): Promise<ActionResult<Ch
   });
   if (error || !data) return fail(friendlyDbError(error));
   const msg = await fetchMessageById(supabase, data as string);
-  if (!msg) return fail("Message sent, but couldn't be loaded. Refresh the page.");
+  if (!msg) return fail("Pesan terkirim, tapi gagal dimuat. Muat ulang halaman.");
   return { ok: true, data: msg };
 }
 
@@ -79,12 +79,12 @@ export async function editMessageAction(input: unknown): Promise<ActionResult<Ch
   });
   if (error) return fail(friendlyDbError(error));
   const msg = await fetchMessageById(supabase, parsed.data.messageId);
-  if (!msg) return fail("Message not found");
+  if (!msg) return fail("Pesan tidak ditemukan");
   return { ok: true, data: msg };
 }
 
 export async function deleteMessageAction(messageId: string): Promise<ActionResult> {
-  if (!uuid.safeParse(messageId).success) return fail("Invalid message");
+  if (!uuid.safeParse(messageId).success) return fail("Pesan tidak valid");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("messages")
@@ -93,7 +93,7 @@ export async function deleteMessageAction(messageId: string): Promise<ActionResu
     .is("deleted_at", null)
     .select("id");
   if (error) return fail(friendlyDbError(error));
-  if (!data?.length) return fail("You can only delete your own messages.");
+  if (!data?.length) return fail("Kamu hanya bisa menghapus pesanmu sendiri.");
   return { ok: true, data: undefined };
 }
 
@@ -109,9 +109,9 @@ export async function createTaskFromMessageAction(workspaceId: string, input: un
     supabase.from("messages").select("id, workspace_id, deleted_at").eq("id", v.messageId).maybeSingle(),
     supabase.from("projects").select("id, workspace_id, status").eq("id", v.projectId).maybeSingle(),
   ]);
-  if (!msg || msg.deleted_at) return fail("The original message no longer exists.");
-  if (!project) return fail("Project not found.");
-  if (msg.workspace_id !== workspaceId || project.workspace_id !== workspaceId) return fail("Message and project must be in this workspace.");
+  if (!msg || msg.deleted_at) return fail("Pesan aslinya sudah tidak ada.");
+  if (!project) return fail("Proyek tidak ditemukan.");
+  if (msg.workspace_id !== workspaceId || project.workspace_id !== workspaceId) return fail("Pesan dan proyek harus berada di ruang kerja ini.");
 
   const { data: last } = await supabase
     .from("tasks")
@@ -138,7 +138,7 @@ export async function createTaskFromMessageAction(workspaceId: string, input: un
     .single();
   if (error || !data) return fail(friendlyDbError(error));
   revalidatePath(`/w/${workspaceId}`, "layout");
-  return { ok: true, data: data as Task, message: "Task created from message ✅" };
+  return { ok: true, data: data as Task, message: "Tugas dibuat dari pesan ✅" };
 }
 
 export async function searchMessagesAction(input: unknown): Promise<ActionResult<MessageSearchResult[]>> {

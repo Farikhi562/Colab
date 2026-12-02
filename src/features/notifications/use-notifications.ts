@@ -1,5 +1,6 @@
 "use client";
 
+import { notificationText } from "@/lib/localize";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -40,7 +41,7 @@ export function useNotifications(userId: string, limit = 15) {
           const n = payload.new as AppNotification;
           setItems((prev) => (prev ? [n, ...prev.filter((x) => x.id !== n.id)].slice(0, limit) : prev));
           setUnread((c) => c + 1);
-          toast(n.title, { description: n.body ?? undefined, action: n.link ? { label: "Open", onClick: () => router.push(n.link!) } : undefined });
+          toast(notificationText(n.title), { description: n.body ? notificationText(n.body) : undefined, action: n.link ? { label: "Buka", onClick: () => router.push(n.link!) } : undefined });
         })
         .on("postgres_changes", { event: "UPDATE", schema: "public", table: "notifications", filter: `recipient_id=eq.${userId}` }, () => void load()),
     );

@@ -6,7 +6,7 @@ import { todayISO } from "@/lib/dates";
 import { listProjects, listWorkspaceTasks } from "@/lib/data/projects";
 import { getWorkspaceOr404, listMembers } from "@/lib/data/workspaces";
 
-export const metadata: Metadata = { title: "My Tasks" };
+export const metadata: Metadata = { title: "Tugas Saya" };
 
 export default async function MyTasksPage({
   params, searchParams,
@@ -20,7 +20,7 @@ export default async function MyTasksPage({
 
   return (
     <PageContainer className="max-w-[980px]">
-      <PageHeader title="My Tasks" description="Everything assigned to you in this workspace, in one list." />
+      <PageHeader title="Tugas Saya" description="Semua tugasmu di ruang kerja ini, dalam satu daftar." />
       <MyTasksView
         workspaceId={workspaceId}
         tasks={mine}

@@ -6,7 +6,7 @@ import { todayISO } from "@/lib/dates";
 import { getProjectOr404, listProjectTasks } from "@/lib/data/projects";
 import { getWorkspaceOr404, listMembers } from "@/lib/data/workspaces";
 
-export const metadata: Metadata = { title: "Task Board" };
+export const metadata: Metadata = { title: "Papan Tugas" };
 
 export default async function BoardPage({
   params, searchParams,

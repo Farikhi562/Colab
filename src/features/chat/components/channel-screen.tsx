@@ -43,7 +43,7 @@ export function ChannelScreen({ workspaceId, channel, members, projects, project
       <button
         onClick={openChannels}
         className="flex min-w-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-left hover:bg-muted lg:pointer-events-none lg:px-0"
-        aria-label="Switch channel"
+        aria-label="Ganti kanal"
       >
         <Icon className="size-4 shrink-0 text-muted-foreground" />
         <span className="truncate text-[15px] font-extrabold">{channel.name}</span>
@@ -76,32 +76,32 @@ export function ChannelScreen({ workspaceId, channel, members, projects, project
         <SheetContent side="right" className="sm:max-w-sm">
           <div className="border-b px-5 py-4 pr-12">
             <SheetTitle className="flex items-center gap-2 text-lg font-extrabold"><Icon className="size-5 text-primary" /> {channel.name}</SheetTitle>
-            <SheetDescription className="mt-1 text-sm text-muted-foreground">{channel.description || "No description yet."}</SheetDescription>
+            <SheetDescription className="mt-1 text-sm text-muted-foreground">{channel.description || "Belum ada deskripsi."}</SheetDescription>
           </div>
           <div className="scrollbar-thin flex-1 overflow-y-auto px-5 py-4">
             <dl className="grid grid-cols-[96px_1fr] gap-y-2.5 text-sm">
-              <dt className="font-medium text-muted-foreground">Type</dt>
-              <dd className="font-semibold">{channel.project_id ? "Project channel" : channel.is_default ? "Default workspace channel" : "Workspace channel"}</dd>
-              <dt className="font-medium text-muted-foreground">Created</dt>
+              <dt className="font-medium text-muted-foreground">Ketik</dt>
+              <dd className="font-semibold">{channel.project_id ? "Kanal proyek" : channel.is_default ? "Kanal bawaan ruang kerja" : "Kanal ruang kerja"}</dd>
+              <dt className="font-medium text-muted-foreground">Dibuat</dt>
               <dd className="font-semibold">{formatDate(channel.created_at)}</dd>
-              <dt className="font-medium text-muted-foreground">Access</dt>
-              <dd className="font-semibold">Everyone in the workspace</dd>
+              <dt className="font-medium text-muted-foreground">Akses</dt>
+              <dd className="font-semibold">Semua orang di ruang kerja</dd>
             </dl>
             {project && (
               <Link href={`/w/${workspaceId}/projects/${project.id}`} className="mt-5 flex items-center gap-3 rounded-xl border bg-card p-3 shadow-soft transition hover:border-primary/40">
                 <span className="text-2xl" aria-hidden>{project.icon}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold">{project.name}</span>
-                  <span className="text-xs text-muted-foreground">{project.statusLabel} · {project.percent}% complete</span>
+                  <span className="text-xs text-muted-foreground">{project.statusLabel} · {project.percent}% selesai</span>
                 </span>
               </Link>
             )}
-            <h3 className="mt-6 mb-2 flex items-center gap-1.5 text-[13px] font-bold"><Users className="size-4" /> Members · {members.length}</h3>
+            <h3 className="mt-6 mb-2 flex items-center gap-1.5 text-[13px] font-bold"><Users className="size-4" /> Anggota · {members.length}</h3>
             <ul className="flex flex-col gap-1">
               {members.map((m) => (
                 <li key={m.user_id} className="flex items-center gap-2.5 rounded-lg px-1 py-1.5">
                   <UserAvatar name={m.profile.full_name} src={m.profile.avatar_url} seed={m.user_id} size="sm" />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{m.profile.full_name}{m.user_id === currentUserId && " (you)"}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{m.profile.full_name}{m.user_id === currentUserId && " (kamu)"}</span>
                   <span className="text-xs text-muted-foreground">{ROLE_LABEL[m.role]}</span>
                 </li>
               ))}
@@ -109,8 +109,8 @@ export function ChannelScreen({ workspaceId, channel, members, projects, project
           </div>
           {canManage && (
             <div className="flex gap-2 border-t px-5 py-3">
-              <Button variant="outline" size="sm" onClick={() => setEditing(true)}><Pencil /> Edit</Button>
-              {deletable && <Button variant="destructive-ghost" size="sm" onClick={() => setDeleting(true)}><Trash2 /> Delete channel</Button>}
+              <Button variant="outline" size="sm" onClick={() => setEditing(true)}><Pencil /> Ubah</Button>
+              {deletable && <Button variant="destructive-ghost" size="sm" onClick={() => setDeleting(true)}><Trash2 /> Hapus kanal</Button>}
             </div>
           )}
         </SheetContent>
@@ -120,10 +120,10 @@ export function ChannelScreen({ workspaceId, channel, members, projects, project
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}
-        title={`Delete #${channel.name}?`}
-        description="All messages in this channel will be permanently deleted. Tasks created from them are kept."
+        title={`Hapus #${channel.name}?`}
+        description="Semua pesan di kanal ini akan dihapus permanen. Tugas yang dibuat darinya tetap ada."
         confirmText={channel.name}
-        confirmLabel="Delete channel"
+        confirmLabel="Hapus kanal"
         destructive
         onConfirm={async () => {
           const res = await deleteChannelAction(workspaceId, channel.id);

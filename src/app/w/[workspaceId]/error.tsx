@@ -10,11 +10,11 @@ export default function WorkspaceError({ reset }: { error: Error & { digest?: st
     <PageContainer>
       <EmptyState
         emoji="😵‍💫"
-        title="Waduh, something went wrong"
-        description="We couldn't load this page. Check your connection and try again."
+        title="Waduh, ada yang salah"
+        description="Halaman ini gagal dimuat. Cek koneksimu lalu coba lagi."
         action={
           <Button onClick={reset} variant="outline">
-            <RotateCcw /> Try again
+            <RotateCcw /> Coba lagi
           </Button>
         }
       />

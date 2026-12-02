@@ -17,14 +17,14 @@ function Frame({ title, children, className }: { title: string; children: React.
 }
 
 const COLUMNS = [
-  { name: "To Do", dot: "bg-slate-400", cards: [["Riset pengguna", "High"], ["Susun anggaran", "Medium"]] },
-  { name: "In Progress", dot: "bg-violet-500", cards: [["Bikin prototype", "High"]] },
-  { name: "Done", dot: "bg-emerald-500", cards: [["Daftar lomba", "Low"]] },
+  { name: "Belum", dot: "bg-slate-400", cards: [["Riset pengguna", "Tinggi"], ["Susun anggaran", "Sedang"]] },
+  { name: "Dikerjakan", dot: "bg-violet-500", cards: [["Bikin prototipe", "Tinggi"]] },
+  { name: "Selesai", dot: "bg-emerald-500", cards: [["Daftar lomba", "Rendah"]] },
 ] as const;
 
 export function BoardPreview({ className }: { className?: string }) {
   return (
-    <Frame title="Task Board · contoh tampilan" className={className}>
+    <Frame title="Papan Tugas · contoh tampilan" className={className}>
       <div className="grid grid-cols-3 gap-2">
         {COLUMNS.map((c) => (
           <div key={c.name} className="min-w-0 rounded-xl bg-muted/60 p-2">
@@ -46,12 +46,12 @@ export function BoardPreview({ className }: { className?: string }) {
 
 export function ChatPreview() {
   return (
-    <Frame title="Team Chat · contoh">
+    <Frame title="Obrolan Tim · contoh">
       <div className="flex flex-col gap-2 text-[13px]">
         <p className="self-start rounded-2xl bg-muted px-3 py-2">Fix ya, kita pakai ide yang nomor 2.</p>
-        <p className="self-end rounded-2xl bg-primary px-3 py-2 text-primary-foreground">Sip. Aku jadiin task biar nggak tenggelam.</p>
+        <p className="self-end rounded-2xl bg-primary px-3 py-2 text-primary-foreground">Sip. Aku jadiin tugas biar nggak tenggelam.</p>
         <p className="flex items-center gap-1.5 self-end text-[11px] font-semibold text-muted-foreground">
-          <MessagesSquare className="size-3" /> Create task from message
+          <MessagesSquare className="size-3" /> Buat tugas dari pesan
         </p>
       </div>
     </Frame>
@@ -59,9 +59,9 @@ export function ChatPreview() {
 }
 
 export function SubmissionPreview() {
-  const rows = [["Proposal", "Approved", "text-emerald-700 bg-emerald-50"], ["Pitch deck", "In review", "text-amber-700 bg-amber-50"], ["Video demo", "Not started", "text-slate-600 bg-slate-100"]];
+  const rows = [["Proposal", "Disetujui", "text-emerald-700 bg-emerald-50"], ["Pitch deck", "Ditinjau", "text-amber-700 bg-amber-50"], ["Video demo", "Belum mulai", "text-slate-600 bg-slate-100"]];
   return (
-    <Frame title="Submission Center · contoh">
+    <Frame title="Pusat Pengumpulan · contoh">
       <ul className="flex flex-col gap-2">
         {rows.map(([name, status, tone]) => (
           <li key={name} className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-[13px] font-semibold">

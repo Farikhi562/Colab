@@ -33,8 +33,8 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (!TYPES.includes(file.type)) return void toast.error("Please choose a PNG, JPG, WEBP or GIF image.");
-    if (file.size > MAX_BYTES) return void toast.error("Image must be 2 MB or smaller.");
+    if (!TYPES.includes(file.type)) return void toast.error("Pilih gambar PNG, JPG, WEBP, atau GIF.");
+    if (file.size > MAX_BYTES) return void toast.error("Gambar maksimal 2 MB.");
     setUploading(true);
     const supabase = createClient();
     const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
@@ -42,7 +42,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     const { error } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: false });
     if (error) {
       setUploading(false);
-      return void toast.error("Upload failed. Is the avatars bucket set up? See SUPABASE_SETUP.md.");
+      return void toast.error("Unggah gagal. Apakah bucket avatars sudah disiapkan? Lihat SUPABASE_SETUP.md.");
     }
     const { data } = supabase.storage.from("avatars").getPublicUrl(path);
     form.setValue("avatarUrl", data.publicUrl, { shouldDirty: true });
@@ -50,13 +50,13 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     setUploading(false);
     if (!res.ok) return void toast.error(res.error);
     form.reset({ fullName: form.getValues("fullName"), avatarUrl: data.publicUrl });
-    toast.success("Avatar updated");
+    toast.success("Avatar diperbarui");
   }
 
   const onSubmit = form.handleSubmit(async (values) => {
     const res = await updateProfileAction(values);
     if (!res.ok) return void toast.error(res.error);
-    toast.success("Profile saved");
+    toast.success("Profil tersimpan");
     form.reset({ fullName: values.fullName, avatarUrl: values.avatarUrl ?? "" });
   });
 
@@ -65,28 +65,28 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
         <UserAvatar name={fullName} src={avatarUrl || null} seed={profile.id} size="xl" />
         <div className="flex flex-wrap gap-2">
-          <input ref={fileRef} type="file" accept={TYPES.join(",")} className="sr-only" onChange={onFile} aria-label="Upload avatar" />
+          <input ref={fileRef} type="file" accept={TYPES.join(",")} className="sr-only" onChange={onFile} aria-label="Unggah avatar" />
           <Button type="button" variant="outline" loading={uploading} onClick={() => fileRef.current?.click()}>
-            {!uploading && <Camera />} Upload photo
+            {!uploading && <Camera />} Unggah foto
           </Button>
           {avatarUrl && (
             <Button type="button" variant="ghost" onClick={() => form.setValue("avatarUrl", "", { shouldDirty: true })}>
-              <Trash2 /> Remove
+              <Trash2 /> Hapus
             </Button>
           )}
-          <p className="w-full text-xs text-muted-foreground">PNG, JPG, WEBP or GIF · max 2 MB</p>
+          <p className="w-full text-xs text-muted-foreground">PNG, JPG, WEBP, atau GIF · maks 2 MB</p>
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Full name" htmlFor="pf-name" error={errors.fullName?.message}>
+        <Field label="Nama lengkap" htmlFor="pf-name" error={errors.fullName?.message}>
           <Input id="pf-name" autoComplete="name" aria-invalid={!!errors.fullName} {...form.register("fullName")} />
         </Field>
-        <Field label="Email" htmlFor="pf-email" hint="Your sign-in email. Managed by your account.">
+        <Field label="Email" htmlFor="pf-email" hint="Email untuk masuk. Dikelola oleh akunmu.">
           <Input id="pf-email" value={profile.email} readOnly disabled />
         </Field>
       </div>
-      <p className="text-[13px] text-muted-foreground">Member since {formatDate(profile.created_at, "d MMMM yyyy")}</p>
-      <Button type="submit" loading={isSubmitting} disabled={!isDirty} className="self-start">Save profile</Button>
+      <p className="text-[13px] text-muted-foreground">Anggota sejak {formatDate(profile.created_at, "d MMMM yyyy")}</p>
+      <Button type="submit" loading={isSubmitting} disabled={!isDirty} className="self-start">Simpan profil</Button>
     </form>
   );
 }

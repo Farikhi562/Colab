@@ -18,10 +18,10 @@ export interface CalendarEvent {
 }
 
 export const EVENT_TYPE: Record<CalendarEventType, { label: string; chip: string; dot: string }> = {
-  task: { label: "Task deadline", chip: "bg-violet-50 text-violet-800 ring-violet-200", dot: "bg-violet-500" },
+  task: { label: "Tenggat tugas", chip: "bg-violet-50 text-violet-800 ring-violet-200", dot: "bg-violet-500" },
   milestone: { label: "Milestone", chip: "bg-sky-50 text-sky-800 ring-sky-200", dot: "bg-sky-500" },
-  registration: { label: "Registration", chip: "bg-amber-50 text-amber-900 ring-amber-200", dot: "bg-amber-500" },
-  submission: { label: "Competition submission", chip: "bg-rose-50 text-rose-800 ring-rose-200", dot: "bg-rose-500" },
+  registration: { label: "Pendaftaran", chip: "bg-amber-50 text-amber-900 ring-amber-200", dot: "bg-amber-500" },
+  submission: { label: "Pengumpulan kompetisi", chip: "bg-rose-50 text-rose-800 ring-rose-200", dot: "bg-rose-500" },
   deliverable: { label: "Deliverable", chip: "bg-emerald-50 text-emerald-800 ring-emerald-200", dot: "bg-emerald-500" },
 };
 export const EVENT_TYPE_KEYS = Object.keys(EVENT_TYPE) as CalendarEventType[];

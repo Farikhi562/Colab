@@ -1,6 +1,6 @@
 // Single source of truth for plan identities, prices and limits.
-// The database enforces AI credits with the same numbers (see the ai_credits
-// migration); a unit test keeps the two in sync. No payment system exists.
+// The database enforces members, active projects, storage and AI credits with
+// the same numbers; a unit test keeps them in sync. No payment system exists.
 
 export type PlanId = "pijar" | "rakit" | "orbit";
 
@@ -21,65 +21,54 @@ export const PLANS: Record<PlanId, Plan> = {
   pijar: {
     id: "pijar",
     name: "PIJAR",
-    tagline: "Every big thing starts somewhere.",
+    tagline: "Semua hal besar berawal dari satu percikan.",
     price: 0,
     available: true,
     limits: { members: 5, activeProjects: 1, storageMb: 500, aiCredits: 60 },
     features: [
-      "1 workspace",
-      "Up to 5 members",
-      "1 active competition project",
-      "500 MB file storage",
-      "60 AI credits per workspace per month",
-      "Team chat",
-      "Kanban task management",
-      "Project milestones",
-      "Competition deliverables",
-      "Submission tracking",
-      "Basic AI Companion",
-      "AI Mission Control within available credits",
+      "Maksimal 5 anggota",
+      "1 proyek kompetisi aktif",
+      "Penyimpanan 500 MB",
+      "60 kredit AI per ruang kerja per bulan",
+      "Manajemen proyek inti dan Kanban",
+      "Obrolan tim",
+      "Milestone dan kalender",
+      "Deliverable dan pelacakan pengumpulan",
+      "AI Companion dan Mission Control sesuai kredit",
     ],
   },
   rakit: {
     id: "rakit",
     name: "RAKIT",
-    tagline: "Build momentum together.",
+    tagline: "Bangun momentum bersama.",
     price: 39_000,
     available: false,
     limits: { members: 8, activeProjects: 5, storageMb: 5 * 1024, aiCredits: 300 },
     features: [
-      "Up to 8 members",
-      "Up to 5 active projects",
-      "5 GB file storage",
-      "300 AI credits per workspace per month",
-      "AI Companion",
-      "AI Mission Control",
-      "Competition project templates",
-      "Complete collaboration tools",
-      "Resource Hub",
-      "Deliverables and Submission Center",
-      "Project insights",
+      "Maksimal 8 anggota",
+      "5 proyek aktif",
+      "Penyimpanan 5 GB",
+      "300 kredit AI per ruang kerja per bulan",
+      "Semua yang ada di PIJAR",
+      "Kemampuan AI yang ditingkatkan (menyusul)",
+      "Wawasan proyek lanjutan (menyusul)",
     ],
   },
   orbit: {
     id: "orbit",
     name: "ORBIT",
-    tagline: "More room for bigger missions.",
+    tagline: "Ruang lebih luas untuk misi lebih besar.",
     price: 99_000,
     available: false,
     limits: { members: 15, activeProjects: null, storageMb: 20 * 1024, aiCredits: 1000 },
     features: [
-      "Up to 15 members",
-      "Unlimited active projects",
-      "20 GB file storage",
-      "1,000 AI credits per workspace per month",
-      "AI Companion",
-      "AI Mission Control",
-      "Larger project context allowance",
-      "Advanced project insights",
-      "Complete collaboration tools",
-      "Resource Hub",
-      "Deliverables and Submission Center",
+      "Maksimal 15 anggota",
+      "Proyek aktif tanpa batas",
+      "Penyimpanan 20 GB",
+      "1.000 kredit AI per ruang kerja per bulan",
+      "Semua yang ada di PIJAR",
+      "Konteks AI dua kali lebih besar",
+      "Kecerdasan proyek lanjutan (menyusul)",
     ],
   },
 };
@@ -88,4 +77,4 @@ export const PLAN_LIST: Plan[] = [PLANS.pijar, PLANS.rakit, PLANS.orbit];
 
 export const planOf = (id: unknown): Plan => PLANS[id as PlanId] ?? PLANS[DEFAULT_PLAN];
 
-export const formatRupiah = (value: number) => `Rp${value.toLocaleString("id-ID").replace(/\./g, ",")}`;
+export const formatRupiah = (value: number) => `Rp${value.toLocaleString("id-ID")}`;

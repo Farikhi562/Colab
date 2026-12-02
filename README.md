@@ -10,16 +10,15 @@ The product name **Kolab** lives in one constant (`APP_NAME` in `src/lib/constan
 
 ## Features
 
-### Public landing page, plans and AI credits
+### Paket, batas, dan kredit AI
 
-- `/` is a public landing page (signed-in users still go straight to their dashboard).
-- Plans **PIJAR** (free), **RAKIT** and **ORBIT** (coming soon) are defined in `src/lib/plans.ts`. There is **no payment gateway**, checkout or plan switching.
-- **AI credits:** 1 successful AI request = 1 credit, shared per workspace by AI Companion and AI Mission Control; monthly period in Asia/Jakarta. Cached answers and failed requests are free.
-- **Requires migration** `20261208000008_ai_credits.sql`. Until it is applied, AI works without a credit pool (only the per-user rate limit) and the meter says tracking is not active.
-- Plans are assigned only by an administrator (row in `public.workspace_plans`); no row means PIJAR.
-- Member, project and storage limits are shown (with a warning on the settings page) but **not enforced**.
-- **SCOPE** (AI Research Studio) is a coming-soon section only.
-- No new environment variables. `NEXT_PUBLIC_SITE_URL` is used for the canonical and Open Graph URLs.
+- Antarmuka hanya berbahasa Indonesia. Panduan pengguna ada di `/panduan`.
+- Paket **PIJAR** (gratis, default), **RAKIT** dan **ORBIT** (Segera Hadir) didefinisikan di `src/lib/plans.ts`. Tidak ada payment gateway.
+- Batas anggota, proyek aktif, penyimpanan, dan kredit AI **ditegakkan oleh database** (migrasi `20261208000008` dan `20261209000009`). Data lama tidak dihapus; ruang kerja yang melebihi batas hanya tidak bisa menambah.
+- Paket seumur hidup diberikan admin database lewat `supabase/grant-lifetime.sql`, terikat ke akun Auth dan berlaku untuk ruang kerja yang dimiliki akun itu. Jangan commit email asli.
+- 1 permintaan AI berhasil = 1 kredit, dipakai bersama per ruang kerja, periode bulanan Asia/Jakarta.
+- **SCOPE** masih teaser.
+- Tidak ada environment variable baru.
 
 ### AI Companion — personal assistant
 

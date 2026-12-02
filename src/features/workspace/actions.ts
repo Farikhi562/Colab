@@ -32,7 +32,7 @@ export async function createWorkspaceAction(input: unknown): Promise<ActionResul
 }
 
 export async function updateWorkspaceAction(workspaceId: string, input: unknown): Promise<ActionResult> {
-  if (!uuid.safeParse(workspaceId).success) return fail("Invalid workspace");
+  if (!uuid.safeParse(workspaceId).success) return fail("Ruang kerja tidak valid");
   const parsed = workspaceSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const supabase = await createClient();
@@ -42,17 +42,17 @@ export async function updateWorkspaceAction(workspaceId: string, input: unknown)
     .eq("id", workspaceId)
     .select("id");
   if (error) return fail(friendlyDbError(error));
-  if (!data?.length) return fail("Only the workspace owner can change settings.");
+  if (!data?.length) return fail("Hanya pemilik ruang kerja yang bisa mengubah pengaturan.");
   revalidatePath(`/w/${workspaceId}`, "layout");
-  return { ok: true, data: undefined, message: "Workspace updated" };
+  return { ok: true, data: undefined, message: "Ruang kerja diperbarui" };
 }
 
 export async function deleteWorkspaceAction(workspaceId: string): Promise<ActionResult> {
-  if (!uuid.safeParse(workspaceId).success) return fail("Invalid workspace");
+  if (!uuid.safeParse(workspaceId).success) return fail("Ruang kerja tidak valid");
   const supabase = await createClient();
   const { data, error } = await supabase.from("workspaces").delete().eq("id", workspaceId).select("id");
   if (error) return fail(friendlyDbError(error));
-  if (!data?.length) return fail("Only the workspace owner can delete it.");
+  if (!data?.length) return fail("Hanya pemilik ruang kerja yang bisa menghapusnya.");
   (await cookies()).delete("last_workspace");
   revalidatePath("/", "layout");
   redirect("/dashboard");
@@ -79,17 +79,17 @@ export async function createInviteAction(input: unknown): Promise<ActionResult<{
 }
 
 export async function revokeInviteAction(workspaceId: string, inviteId: string): Promise<ActionResult> {
-  if (!uuid.safeParse(inviteId).success) return fail("Invalid invite");
+  if (!uuid.safeParse(inviteId).success) return fail("Undangan tidak valid");
   const supabase = await createClient();
   const { error } = await supabase.rpc("revoke_workspace_invite", { _invite_id: inviteId });
   if (error) return fail(friendlyDbError(error));
   revalidatePath(`/w/${workspaceId}/members`);
-  return { ok: true, data: undefined, message: "Invite revoked" };
+  return { ok: true, data: undefined, message: "Undangan dicabut" };
 }
 
 export async function acceptInviteAction(token: string): Promise<ActionResult> {
   await requireUser();
-  if (!/^[0-9a-f]{48}$/.test(token)) return fail("Invite link is invalid");
+  if (!/^[0-9a-f]{48}$/.test(token)) return fail("Tautan undangan tidak valid");
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("accept_workspace_invite", { _token: token });
   if (error || !data) return fail(friendlyDbError(error));
@@ -99,21 +99,21 @@ export async function acceptInviteAction(token: string): Promise<ActionResult> {
 }
 
 export async function updateMemberRoleAction(workspaceId: string, userId: string, role: WorkspaceRole): Promise<ActionResult> {
-  if (!uuid.safeParse(userId).success || !["admin", "member"].includes(role)) return fail("Invalid request");
+  if (!uuid.safeParse(userId).success || !["admin", "member"].includes(role)) return fail("Permintaan tidak valid");
   const supabase = await createClient();
   const { error } = await supabase.rpc("update_member_role", { _workspace_id: workspaceId, _user_id: userId, _role: role });
   if (error) return fail(friendlyDbError(error));
   revalidatePath(`/w/${workspaceId}`, "layout");
-  return { ok: true, data: undefined, message: "Role updated" };
+  return { ok: true, data: undefined, message: "Peran diperbarui" };
 }
 
 export async function removeMemberAction(workspaceId: string, userId: string): Promise<ActionResult> {
-  if (!uuid.safeParse(userId).success) return fail("Invalid request");
+  if (!uuid.safeParse(userId).success) return fail("Permintaan tidak valid");
   const supabase = await createClient();
   const { error } = await supabase.rpc("remove_workspace_member", { _workspace_id: workspaceId, _user_id: userId });
   if (error) return fail(friendlyDbError(error));
   revalidatePath(`/w/${workspaceId}`, "layout");
-  return { ok: true, data: undefined, message: "Member removed" };
+  return { ok: true, data: undefined, message: "Anggota dikeluarkan" };
 }
 
 export async function leaveWorkspaceAction(workspaceId: string): Promise<ActionResult> {
@@ -127,10 +127,10 @@ export async function leaveWorkspaceAction(workspaceId: string): Promise<ActionR
 }
 
 export async function transferOwnershipAction(workspaceId: string, userId: string): Promise<ActionResult> {
-  if (!uuid.safeParse(userId).success) return fail("Invalid request");
+  if (!uuid.safeParse(userId).success) return fail("Permintaan tidak valid");
   const supabase = await createClient();
   const { error } = await supabase.rpc("transfer_workspace_ownership", { _workspace_id: workspaceId, _new_owner_id: userId });
   if (error) return fail(friendlyDbError(error));
   revalidatePath(`/w/${workspaceId}`, "layout");
-  return { ok: true, data: undefined, message: "Ownership transferred" };
+  return { ok: true, data: undefined, message: "Kepemilikan dipindahkan" };
 }

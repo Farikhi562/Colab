@@ -10,14 +10,14 @@ import { formatDateTime } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import type { InvitePreview } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Join workspace", robots: { index: false } };
+export const metadata: Metadata = { title: "Gabung ruang kerja", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 const STATUS_COPY: Record<Exclude<InvitePreview["status"], "valid">, { emoji: string; title: string; text: string }> = {
-  invalid: { emoji: "🔗", title: "Invite link not found", text: "Double-check the link, or ask your team for a new one." },
-  expired: { emoji: "⌛", title: "This invite has expired", text: "Ask a workspace admin to send you a fresh link." },
-  revoked: { emoji: "🚫", title: "This invite was revoked", text: "Ask a workspace admin for a new invite." },
-  used: { emoji: "✅", title: "This invite was already used", text: "Single-use links work once. Ask for a new one if you need it." },
+  invalid: { emoji: "🔗", title: "Tautan undangan tidak ditemukan", text: "Cek lagi tautannya, atau minta yang baru ke timmu." },
+  expired: { emoji: "⌛", title: "Undangan ini sudah kedaluwarsa", text: "Minta admin ruang kerja mengirim tautan baru." },
+  revoked: { emoji: "🚫", title: "Undangan ini sudah dicabut", text: "Minta undangan baru ke admin ruang kerja." },
+  used: { emoji: "✅", title: "Undangan ini sudah dipakai", text: "Tautan sekali pakai hanya berlaku sekali. Minta yang baru kalau perlu." },
 };
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
@@ -40,7 +40,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
               <span className="text-4xl" aria-hidden>{STATUS_COPY[status as keyof typeof STATUS_COPY].emoji}</span>
               <h1 className="mt-3 text-xl font-extrabold">{STATUS_COPY[status as keyof typeof STATUS_COPY].title}</h1>
               <p className="mt-1.5 text-sm text-muted-foreground">{STATUS_COPY[status as keyof typeof STATUS_COPY].text}</p>
-              <Button asChild variant="outline" className="mt-6"><Link href="/dashboard">Go to dashboard</Link></Button>
+              <Button asChild variant="outline" className="mt-6"><Link href="/dashboard">Ke beranda</Link></Button>
             </>
           ) : (
             <>
@@ -48,34 +48,34 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
                 <IconTile icon={preview.workspace_icon ?? "🚀"} color={preview.workspace_color ?? "violet"} size="xl" />
               </div>
               <p className="mt-4 text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{preview.inviter_name || "A teammate"}</span> invited you to join
+                <span className="font-semibold text-foreground">{preview.inviter_name || "Rekan setim"}</span> mengundangmu bergabung ke
               </p>
               <h1 className="mt-1 text-2xl font-extrabold tracking-tight">{preview.workspace_name}</h1>
               <p className="mt-2 text-[13px] text-muted-foreground">
-                {preview.member_count} member{preview.member_count === 1 ? "" : "s"} · You&apos;ll join as <span className="font-semibold text-foreground">{ROLE_LABEL[preview.role ?? "member"]}</span>
+                {preview.member_count} anggota · Kamu akan bergabung sebagai <span className="font-semibold text-foreground">{ROLE_LABEL[preview.role ?? "member"]}</span>
               </p>
               <div className="mt-7">
                 {preview.already_member ? (
                   <>
-                    <p className="mb-3 text-sm font-semibold text-accent-foreground">You&apos;re already in this workspace 🎉</p>
-                    <Button asChild size="lg" className="w-full"><Link href={`/w/${preview.workspace_id}`}>Open workspace</Link></Button>
+                    <p className="mb-3 text-sm font-semibold text-accent-foreground">Kamu sudah ada di ruang kerja ini 🎉</p>
+                    <Button asChild size="lg" className="w-full"><Link href={`/w/${preview.workspace_id}`}>Buka ruang kerja</Link></Button>
                   </>
                 ) : profile ? (
                   <>
                     <AcceptInviteButton token={token} />
                     <p className="mt-3 text-xs text-muted-foreground">
-                      Signed in as {profile.email}
-                      {preview.email_restricted && " · this invite is for a specific email"}
+                      Masuk sebagai {profile.email}
+                      {preview.email_restricted && " · undangan ini untuk email tertentu"}
                     </p>
                   </>
                 ) : (
                   <div className="flex flex-col gap-2">
-                    <Button asChild size="lg"><Link href={`/register?next=${next}`}>Create an account to join</Link></Button>
-                    <Button asChild variant="outline" size="lg"><Link href={`/login?next=${next}`}>I already have an account</Link></Button>
+                    <Button asChild size="lg"><Link href={`/register?next=${next}`}>Buat akun untuk bergabung</Link></Button>
+                    <Button asChild variant="outline" size="lg"><Link href={`/login?next=${next}`}>Saya sudah punya akun</Link></Button>
                   </div>
                 )}
               </div>
-              <p className="mt-5 text-xs text-muted-foreground">Invite expires {formatDateTime(preview.expires_at)}</p>
+              <p className="mt-5 text-xs text-muted-foreground">Undangan berakhir {formatDateTime(preview.expires_at)}</p>
             </>
           )}
         </div>

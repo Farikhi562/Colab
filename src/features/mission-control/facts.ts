@@ -3,7 +3,11 @@ import { daysUntil, todayISO } from "@/lib/dates";
 import { computeReadiness, isDeliverableOverdue, isReady } from "@/lib/deliverables";
 import type { Activity, Deliverable, Milestone, Project, Task } from "@/lib/types";
 
-export const LIMITS = { tasks: 30, deliverables: 15, milestones: 10, activities: 10, messages: 20 } as const;
+export const LIMITS = { tasks: 30, deliverables: 15, milestones: 10, activities: 10, messages: 20 };
+export type ContextLimits = typeof LIMITS;
+/** ORBIT sends the AI twice as much project data. The plan is decided server-side. */
+export const contextLimits = (plan: string): ContextLimits =>
+  plan === "orbit" ? { tasks: 60, deliverables: 30, milestones: 20, activities: 20, messages: 40 } : LIMITS;
 
 export interface TeamMember { id: string; name: string }
 export interface ProjectMessage { id: string; channelId: string; senderId: string | null; body: string; createdAt: string }
@@ -96,7 +100,7 @@ export function computeFacts(data: ProjectData, now = new Date()): Facts {
       blockers.push({
         severity: "high",
         label: d.title,
-        detail: late ? `Deliverable terlambat · ${nameOf(d.assignee_id)}` : "Deliverable belum siap, submission sudah dekat",
+        detail: late ? `Deliverable terlambat · ${nameOf(d.assignee_id)}` : "Deliverable belum siap, pengumpulan sudah dekat",
         href: deliverableHref(project, d.id),
       });
     }
@@ -113,7 +117,7 @@ export function computeFacts(data: ProjectData, now = new Date()): Facts {
     const days = daysUntil(date, today);
     if (days >= 0 && days <= 14) upcoming.push({ label, date, days, href });
   };
-  if (project.submission_deadline) add("Submission project", dayOf(project.submission_deadline), `${projectBase(project)}/submission`);
+  if (project.submission_deadline) add("Pengumpulan proyek", dayOf(project.submission_deadline), `${projectBase(project)}/submission`);
   open.forEach((t) => t.due_date && add(t.title, t.due_date, taskHref(project, t.id)));
   milestones.forEach((m) => m.status !== "completed" && m.due_date && add(m.title, m.due_date, milestoneHref(project)));
   deliverables.forEach((d) => !isReady(d) && d.due_at && add(d.title, dayOf(d.due_at), deliverableHref(project, d.id)));
@@ -163,7 +167,7 @@ export function describeActivity(a: Activity): string {
 }
 
 /** Compact, bounded context. Records get short refs so the model never handles real ids. */
-export function buildContext(data: ProjectData, now = new Date()) {
+export function buildContext(data: ProjectData, now = new Date(), limits: ContextLimits = LIMITS) {
   const { project } = data;
   const today = todayISO(undefined, now);
   const facts = computeFacts(data, now);
@@ -186,7 +190,7 @@ export function buildContext(data: ProjectData, now = new Date()) {
   });
   const memberRef = (id: string | null) => [...refs.values()].find((r) => r.kind === "member" && r.id === id)?.ref ?? null;
 
-  const tasks = rankTasks(data.tasks, today).slice(0, LIMITS.tasks).map((t, i) => ({
+  const tasks = rankTasks(data.tasks, today).slice(0, limits.tasks).map((t, i) => ({
     ref: register("T", i, "task", t.id, t.title, taskHref(project, t.id)),
     title: clip(t.title, 120),
     status: t.status,
@@ -196,7 +200,7 @@ export function buildContext(data: ProjectData, now = new Date()) {
   }));
   const deliverables = [...data.deliverables]
     .sort((a, b) => Number(isReady(a)) - Number(isReady(b)))
-    .slice(0, LIMITS.deliverables)
+    .slice(0, limits.deliverables)
     .map((d, i) => ({
       ref: register("D", i, "deliverable", d.id, d.title, deliverableHref(project, d.id)),
       title: clip(d.title, 120),
@@ -206,7 +210,7 @@ export function buildContext(data: ProjectData, now = new Date()) {
     }));
   const milestones = [...data.milestones]
     .sort((a, b) => Number(a.status === "completed") - Number(b.status === "completed"))
-    .slice(0, LIMITS.milestones)
+    .slice(0, limits.milestones)
     .map((m, i) => ({
       ref: register("M", i, "milestone", m.id, m.title, milestoneHref(project)),
       title: clip(m.title, 120),
@@ -214,7 +218,7 @@ export function buildContext(data: ProjectData, now = new Date()) {
       due: m.due_date,
     }));
   // Newest 20, presented oldest first so the discussion reads naturally.
-  const messages = data.messages.slice(0, LIMITS.messages).reverse().map((m, i) => ({
+  const messages = data.messages.slice(0, limits.messages).reverse().map((m, i) => ({
     ref: register("C", i, "message", m.id, clip(m.body, 60), `/w/${project.workspace_id}/chat/${m.channelId}?m=${m.id}`),
     from: memberRef(m.senderId),
     date: dayOf(m.createdAt),
@@ -243,7 +247,7 @@ export function buildContext(data: ProjectData, now = new Date()) {
     tasks,
     deliverables,
     milestones,
-    recentActivity: data.activities.slice(0, LIMITS.activities).map((a) => `${dayOf(a.created_at)} ${describeActivity(a)}`),
+    recentActivity: data.activities.slice(0, limits.activities).map((a) => `${dayOf(a.created_at)} ${describeActivity(a)}`),
     chat: messages,
   };
 

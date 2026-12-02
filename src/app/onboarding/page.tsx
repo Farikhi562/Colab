@@ -5,7 +5,7 @@ import { OnboardingWizard } from "@/features/onboarding/onboarding-wizard";
 import { requireUser } from "@/lib/auth";
 import { listMyWorkspaces } from "@/lib/data/workspaces";
 
-export const metadata: Metadata = { title: "Get started" };
+export const metadata: Metadata = { title: "Mulai" };
 export const dynamic = "force-dynamic";
 
 export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ step?: string }> }) {
@@ -20,7 +20,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         <div className="flex items-center justify-between">
           <Logo />
           {workspaces.length > 0 && (
-            <Link href="/dashboard" className="text-sm font-semibold text-muted-foreground hover:text-foreground">Back to app</Link>
+            <Link href="/dashboard" className="text-sm font-semibold text-muted-foreground hover:text-foreground">Kembali ke aplikasi</Link>
           )}
         </div>
         <main className="flex flex-1 items-center justify-center py-10">

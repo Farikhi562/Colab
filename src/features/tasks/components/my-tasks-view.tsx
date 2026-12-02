@@ -66,7 +66,7 @@ export function MyTasksView({ workspaceId, tasks: initial, projects, members, cu
     if (!res.ok) {
       toast.error(res.error);
       setTasks((ts) => ts.map((x) => (x.id === t.id ? t : x)));
-    } else if (next === "done") toast.success("Nice! Task selesai ✅");
+    } else if (next === "done") toast.success("Keren! Tugas selesai ✅");
   }
 
   const openTask = openId ? (tasks.find((t) => t.id === openId) ?? null) : null;
@@ -85,11 +85,11 @@ export function MyTasksView({ workspaceId, tasks: initial, projects, members, cu
   const sections: { key: string; title: string; tone?: string; items: Task[] }[] =
     filter === "all"
       ? [
-          { key: "overdue", title: "Overdue", tone: "text-rose-600", items: visible.filter((t) => bucket(t) === "overdue") },
-          { key: "today", title: "Due today", tone: "text-amber-700", items: visible.filter((t) => bucket(t) === "today") },
-          { key: "in_progress", title: "In progress", tone: "text-primary", items: visible.filter((t) => bucket(t) === "in_progress") },
-          { key: "upcoming", title: "Upcoming", items: visible.filter((t) => bucket(t) === "upcoming") },
-          { key: "done", title: "Completed", tone: "text-emerald-700", items: visible.filter((t) => bucket(t) === "done") },
+          { key: "overdue", title: "Terlambat", tone: "text-rose-600", items: visible.filter((t) => bucket(t) === "overdue") },
+          { key: "today", title: "Tenggat hari ini", tone: "text-amber-700", items: visible.filter((t) => bucket(t) === "today") },
+          { key: "in_progress", title: "Dikerjakan", tone: "text-primary", items: visible.filter((t) => bucket(t) === "in_progress") },
+          { key: "upcoming", title: "Mendatang", items: visible.filter((t) => bucket(t) === "upcoming") },
+          { key: "done", title: "Selesai", tone: "text-emerald-700", items: visible.filter((t) => bucket(t) === "done") },
         ]
       : [{ key: filter, title: "", items: visible }];
   const summary = {
@@ -102,60 +102,60 @@ export function MyTasksView({ workspaceId, tasks: initial, projects, members, cu
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <Segmented
-          ariaLabel="Filter by status"
+          ariaLabel="Saring per status"
           value={filter}
           onChange={setFilter}
           options={[
-            { value: "all", label: "All", count: counts.all },
-            { value: "todo", label: "To Do", count: counts.todo },
-            { value: "in_progress", label: "In Progress", count: counts.in_progress },
-            { value: "done", label: "Done", count: counts.done },
+            { value: "all", label: "Semua", count: counts.all },
+            { value: "todo", label: "Belum Dikerjakan", count: counts.todo },
+            { value: "in_progress", label: "Dikerjakan", count: counts.in_progress },
+            { value: "done", label: "Selesai", count: counts.done },
           ]}
         />
         <div className="flex flex-1 gap-2 lg:justify-end">
           <div className="relative flex-1 lg:max-w-[260px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tasks or projects…" className="h-9 pl-9" aria-label="Search my tasks" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari tugas atau proyek…" className="h-9 pl-9" aria-label="Cari tugas saya" />
           </div>
-          <NativeSelect value={sort} onChange={(e) => setSort(e.target.value as TaskSort)} className="h-9 w-auto" aria-label="Sort tasks">
-            <option value="deadline">Sort: Deadline</option>
-            <option value="priority">Sort: Priority</option>
-            <option value="recent">Sort: Recently updated</option>
+          <NativeSelect value={sort} onChange={(e) => setSort(e.target.value as TaskSort)} className="h-9 w-auto" aria-label="Urutkan tugas">
+            <option value="deadline">Urut: Tenggat</option>
+            <option value="priority">Urut: Prioritas</option>
+            <option value="recent">Urut: Baru diubah</option>
           </NativeSelect>
         </div>
       </div>
       <div className="-mt-1 flex flex-wrap items-center gap-2">
-        <NativeSelect value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="h-9 w-auto max-w-[260px]" aria-label="Filter by project">
-          <option value="all">All projects</option>
+        <NativeSelect value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="h-9 w-auto max-w-[260px]" aria-label="Saring per proyek">
+          <option value="all">Semua proyek</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.icon} {p.name}</option>)}
         </NativeSelect>
-        <NativeSelect value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value as typeof priorityFilter)} className="h-9 w-auto" aria-label="Filter by priority">
-          <option value="all">Any priority</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
+        <NativeSelect value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value as typeof priorityFilter)} className="h-9 w-auto" aria-label="Saring per prioritas">
+          <option value="all">Semua prioritas</option>
+          <option value="high">Tinggi</option>
+          <option value="medium">Sedang</option>
+          <option value="low">Rendah</option>
         </NativeSelect>
         {filtersActive && (
           <button className="text-[13px] font-semibold text-primary hover:underline" onClick={() => { setQuery(""); setProjectFilter("all"); setPriorityFilter("all"); }}>
-            Clear filters
+            Bersihkan filter
           </button>
         )}
         <p className="ml-auto text-[13px] text-muted-foreground">
-          {summary.overdue > 0 && <span className="font-semibold text-rose-600">{summary.overdue} overdue · </span>}
-          {summary.today > 0 && <span className="font-semibold text-amber-700">{summary.today} due today · </span>}
-          {summary.week} due this week
+          {summary.overdue > 0 && <span className="font-semibold text-rose-600">{summary.overdue} terlambat · </span>}
+          {summary.today > 0 && <span className="font-semibold text-amber-700">{summary.today} tenggat hari ini · </span>}
+          {summary.week} tenggat minggu ini
         </p>
       </div>
 
       {tasks.length === 0 ? (
         <EmptyState
           emoji="🧘"
-          title="No tasks assigned to you yet"
-          description="When teammates assign you a task (or you assign yourself), it shows up here."
-          action={<Link href={`/w/${workspaceId}/projects`} className="text-sm font-semibold text-primary hover:underline">Browse projects →</Link>}
+          title="Belum ada tugas untukmu"
+          description="Tugas yang diberikan rekan (atau kamu ambil sendiri) muncul di sini."
+          action={<Link href={`/w/${workspaceId}/projects`} className="text-sm font-semibold text-primary hover:underline">Lihat proyek →</Link>}
         />
       ) : visible.length === 0 ? (
-        <EmptyState compact emoji="🔍" title="Nothing matches" description="Try a different filter or search." />
+        <EmptyState compact emoji="🔍" title="Tidak ada yang cocok" description="Coba filter atau kata kunci lain." />
       ) : (
         sections.map((s) => {
           if (s.items.length === 0) return null;
@@ -190,7 +190,7 @@ export function MyTasksView({ workspaceId, tasks: initial, projects, members, cu
                             "grid size-5 shrink-0 place-items-center rounded-full border-2 transition",
                             done ? "border-emerald-500 bg-emerald-500 text-white" : "border-[#cfcadf] hover:border-emerald-500",
                           )}
-                          aria-label={done ? `Mark "${t.title}" as not done` : `Mark "${t.title}" as done`}
+                          aria-label={done ? `Tandai "${t.title}" belum selesai` : `Tandai "${t.title}" selesai`}
                           aria-pressed={done}
                         >
                           {done && <Check className="size-3" strokeWidth={3.5} />}

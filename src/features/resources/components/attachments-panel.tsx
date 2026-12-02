@@ -58,17 +58,17 @@ export function AttachmentsPanel({ projectId, taskId, deliverableId, members, cu
   const uploader = useUploader({ projectId, taskId, deliverableId, category }, add);
 
   return (
-    <section aria-label="Attachments">
+    <section aria-label="Lampiran">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="flex items-center gap-1.5 text-[13px] font-bold">
-          <Paperclip className="size-4" /> Attachments {items && items.length > 0 && <span className="text-muted-foreground">· {items.length}</span>}
+          <Paperclip className="size-4" /> Lampiran {items && items.length > 0 && <span className="text-muted-foreground">· {items.length}</span>}
         </h3>
         {allowLinks && (
-          <Button variant="ghost" size="sm" onClick={() => setLinkOpen(true)}><Link2 /> Add link</Button>
+          <Button variant="ghost" size="sm" onClick={() => setLinkOpen(true)}><Link2 /> Tambah tautan</Button>
         )}
       </div>
       {error ? (
-        <p className="text-sm text-destructive">Couldn&apos;t load attachments. <button className="font-semibold underline" onClick={load}>Retry</button></p>
+        <p className="text-sm text-destructive">Gagal memuat lampiran. <button className="font-semibold underline" onClick={load}>Coba lagi</button></p>
       ) : items === null ? (
         <Skeleton className="h-12 rounded-xl" />
       ) : (
@@ -79,7 +79,7 @@ export function AttachmentsPanel({ projectId, taskId, deliverableId, members, cu
                 key={r.id}
                 r={r}
                 compact
-                uploaderName={r.created_by ? (members.get(r.created_by)?.profile.full_name ?? "Former member") : "Former member"}
+                uploaderName={r.created_by ? (members.get(r.created_by)?.profile.full_name ?? "Mantan anggota") : "Mantan anggota"}
                 canManage={isAdmin || r.created_by === currentUserId}
                 onPreview={setPreview}
                 onEdit={setEditing}
@@ -91,7 +91,7 @@ export function AttachmentsPanel({ projectId, taskId, deliverableId, members, cu
       )}
       <div className="flex flex-col gap-2">
         <UploadProgressList items={uploader.items} onDismiss={uploader.dismiss} />
-        <Dropzone compact onFiles={uploader.upload} label="Attach files" />
+        <Dropzone compact onFiles={uploader.upload} label="Lampirkan file" />
       </div>
 
       <PreviewDialog resource={preview} onOpenChange={(o) => !o && setPreview(null)} />
@@ -102,9 +102,9 @@ export function AttachmentsPanel({ projectId, taskId, deliverableId, members, cu
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(o) => !o && setDeleting(null)}
-        title="Remove attachment?"
-        description={deleting ? `"${deleting.title}" will be permanently deleted.` : undefined}
-        confirmLabel="Remove"
+        title="Hapus lampiran?"
+        description={deleting ? `"${deleting.title}" akan dihapus permanen.` : undefined}
+        confirmLabel="Hapus"
         destructive
         onConfirm={async () => {
           if (!deleting) return;
@@ -112,7 +112,7 @@ export function AttachmentsPanel({ projectId, taskId, deliverableId, members, cu
           if (!res.ok) return void toast.error(res.error);
           setItems((xs) => xs?.filter((x) => x.id !== deleting.id) ?? xs);
           setDeleting(null);
-          toast.success("Attachment removed");
+          toast.success("Lampiran dihapus");
         }}
       />
     </section>

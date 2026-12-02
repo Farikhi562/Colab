@@ -186,13 +186,13 @@ export function KanbanBoard({ workspaceId, projectId, projectName, initialTasks,
       return n;
     });
     if (!res.ok) {
-      toast.error(res.error, { description: "Your change was reverted." });
+      toast.error(res.error, { description: "Perubahanmu dikembalikan." });
       setTasks(before.tasks);
       setColumns(before.columns);
       return;
     }
     setTasks((ts) => ts.map((t) => (t.id === activeKey ? res.data : t)));
-    if (container === "done" && original.status !== "done") toast.success("Nice! Task selesai ✅");
+    if (container === "done" && original.status !== "done") toast.success("Keren! Tugas selesai ✅");
   }
 
   function onDragCancel() {
@@ -213,28 +213,28 @@ export function KanbanBoard({ workspaceId, projectId, projectName, initialTasks,
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1 sm:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tasks…" className="h-9 pl-9" aria-label="Search tasks" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari tugas…" className="h-9 pl-9" aria-label="Cari tugas" />
         </div>
         <div className="flex gap-2">
-          <NativeSelect value={who} onChange={(e) => setWho(e.target.value as typeof who)} className="h-9 w-auto min-w-[136px]" aria-label="Filter by assignee">
-            <option value="all">Everyone</option>
-            <option value="mine">Assigned to me</option>
-            <option value="unassigned">Unassigned</option>
+          <NativeSelect value={who} onChange={(e) => setWho(e.target.value as typeof who)} className="h-9 w-auto min-w-[136px]" aria-label="Saring per penanggung jawab">
+            <option value="all">Semua orang</option>
+            <option value="mine">Ditugaskan ke saya</option>
+            <option value="unassigned">Belum ada PIC</option>
           </NativeSelect>
-          <NativeSelect value={priority} onChange={(e) => setPriority(e.target.value as typeof priority)} className="h-9 w-auto min-w-[124px]" aria-label="Filter by priority">
-            <option value="all">Any priority</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
+          <NativeSelect value={priority} onChange={(e) => setPriority(e.target.value as typeof priority)} className="h-9 w-auto min-w-[124px]" aria-label="Saring per prioritas">
+            <option value="all">Semua prioritas</option>
+            <option value="high">Tinggi</option>
+            <option value="medium">Sedang</option>
+            <option value="low">Rendah</option>
           </NativeSelect>
           {filtered && (
             <Button variant="ghost" size="sm" className="h-9" onClick={() => { setQuery(""); setWho("all"); setPriority("all"); }}>
-              <X /> Clear
+              <X /> Bersihkan
             </Button>
           )}
         </div>
         <Button className="sm:ml-auto" onClick={() => setCreateStatus("todo")}>
-          <Plus /> New task
+          <Plus /> Tugas baru
         </Button>
       </div>
 
@@ -247,7 +247,7 @@ export function KanbanBoard({ workspaceId, projectId, projectName, initialTasks,
         onDragEnd={onDragEnd}
         onDragCancel={onDragCancel}
         accessibility={{
-          screenReaderInstructions: { draggable: "Press space or enter to pick up a task. Use arrow keys to move it between columns, then press space or enter to drop." },
+          screenReaderInstructions: { draggable: "Tekan spasi atau enter untuk mengangkat tugas. Pakai tombol panah untuk memindahkan antar kolom, lalu tekan spasi atau enter untuk meletakkan." },
         }}
       >
         <div className="scrollbar-thin -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 md:grid md:snap-none md:grid-cols-3 md:overflow-visible">
@@ -326,7 +326,7 @@ function KanbanColumn({
   const s = TASK_STATUS[status];
   return (
     <section
-      aria-label={`${s.label} column`}
+      aria-label={`Kolom ${s.label}`}
       className={cn(
         "flex w-[84vw] max-w-[360px] shrink-0 snap-center flex-col rounded-2xl border border-transparent p-2 transition-colors sm:w-[320px] md:w-auto md:max-w-none",
         s.tint,
@@ -339,7 +339,7 @@ function KanbanColumn({
         <span className="rounded-full bg-card px-2 text-xs font-bold tabular-nums text-muted-foreground ring-1 ring-border">
           {filtered && ids.length !== total ? `${ids.length}/${total}` : total}
         </span>
-        <button onClick={onAdd} className="ml-auto rounded-md p-1 text-muted-foreground transition hover:bg-card hover:text-foreground" aria-label={`Add task to ${s.label}`}>
+        <button onClick={onAdd} className="ml-auto rounded-md p-1 text-muted-foreground transition hover:bg-card hover:text-foreground" aria-label={`Tambah tugas ke ${s.label}`}>
           <Plus className="size-4" />
         </button>
       </header>
@@ -351,13 +351,13 @@ function KanbanColumn({
               onClick={onAdd}
               className="flex flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#d9d5e8] px-4 py-8 text-center text-[13px] text-muted-foreground transition hover:border-primary/40 hover:bg-card/60 hover:text-foreground"
             >
-              {filtered ? "No matching tasks" : status === "done" ? "Drop finished tasks here 🎯" : "No tasks yet — add one"}
+              {filtered ? "Tidak ada tugas yang cocok" : status === "done" ? "Taruh tugas selesai di sini 🎯" : "Belum ada tugas — tambah satu"}
             </button>
           )}
         </div>
       </SortableContext>
       <button onClick={onAdd} className="mt-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-muted-foreground transition hover:bg-card hover:text-foreground">
-        <Plus className="size-4" /> Add task
+        <Plus className="size-4" /> Tambah tugas
       </button>
     </section>
   );

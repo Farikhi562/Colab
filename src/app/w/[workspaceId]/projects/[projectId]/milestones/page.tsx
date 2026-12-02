@@ -5,7 +5,7 @@ import { todayISO } from "@/lib/dates";
 import { getProjectOr404, listMilestones } from "@/lib/data/projects";
 import { canManageProjects, getWorkspaceOr404 } from "@/lib/data/workspaces";
 
-export const metadata: Metadata = { title: "Milestones" };
+export const metadata: Metadata = { title: "Milestone" };
 
 export default async function MilestonesPage({ params }: { params: Promise<{ workspaceId: string; projectId: string }> }) {
   const { workspaceId, projectId } = await params;

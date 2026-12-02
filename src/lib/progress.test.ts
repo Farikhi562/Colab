@@ -33,8 +33,8 @@ describe("dates", () => {
     expect(daysUntil("2026-12-05", "2026-12-02")).toBe(3);
     expect(isOverdue("2026-12-01", "todo", "2026-12-02")).toBe(true);
     expect(isOverdue("2026-12-01", "done", "2026-12-02")).toBe(false);
-    expect(dueLabel("2026-12-02", "2026-12-02")).toBe("Today");
-    expect(dueLabel("2026-11-29", "2026-12-02")).toBe("3d overdue");
+    expect(dueLabel("2026-12-02", "2026-12-02")).toBe("Hari ini");
+    expect(dueLabel("2026-11-29", "2026-12-02")).toBe("Terlambat 3 hari");
   });
   it("fromDateTimeLocal interprets in timezone", () => {
     expect(fromDateTimeLocal("2026-12-31T23:59", "Asia/Jakarta")).toBe("2026-12-31T16:59:00.000Z");

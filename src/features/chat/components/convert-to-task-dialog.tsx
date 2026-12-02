@@ -46,7 +46,7 @@ export function ConvertToTaskDialog({ workspaceId, channel, message, senderName,
       messageId: message?.id ?? "",
       projectId: lockedProject ?? "",
       title: message ? titleFrom(message.body) : "",
-      description: message ? `${message.body}\n\n— From #${channel.name}, ${senderName}` : "",
+      description: message ? `${message.body}\n\n— Dari #${channel.name}, ${senderName}` : "",
       assigneeId: "unassigned",
       priority: "medium",
       status: "todo",
@@ -65,8 +65,8 @@ export function ConvertToTaskDialog({ workspaceId, channel, message, senderName,
     const res = await createTaskFromMessageAction(workspaceId, values);
     if (!res.ok) return void toast.error(res.error);
     onCreated(res.data);
-    toast.success(res.message ?? "Task created", {
-      action: { label: "Open task", onClick: () => (window.location.href = `/w/${workspaceId}/projects/${res.data.project_id}/board?task=${res.data.id}`) },
+    toast.success(res.message ?? "Tugas dibuat", {
+      action: { label: "Buka tugas", onClick: () => (window.location.href = `/w/${workspaceId}/projects/${res.data.project_id}/board?task=${res.data.id}`) },
     });
     onOpenChange(false);
   });
@@ -76,8 +76,8 @@ export function ConvertToTaskDialog({ workspaceId, channel, message, senderName,
       <DialogContent className="sm:max-w-xl">
         <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader>
-            <DialogTitle>Create task from message</DialogTitle>
-            <DialogDescription>Review the details. Nothing is created until you confirm.</DialogDescription>
+            <DialogTitle>Buat tugas dari pesan</DialogTitle>
+            <DialogDescription>Cek detailnya. Tidak ada yang dibuat sebelum kamu konfirmasi.</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
             {message && (
@@ -90,36 +90,36 @@ export function ConvertToTaskDialog({ workspaceId, channel, message, senderName,
               </div>
             )}
             <Field
-              label="Project"
+              label="Proyek"
               htmlFor="mt-project"
               error={errors.projectId?.message}
-              hint={lockedProject ? "This is a project channel, so the task goes to its project." : "Messages from workspace channels need a destination project."}
+              hint={lockedProject ? "Ini kanal proyek, jadi tugasnya masuk ke proyek tersebut." : "Pesan dari kanal ruang kerja perlu proyek tujuan."}
             >
               <NativeSelect id="mt-project" disabled={Boolean(lockedProject)} aria-invalid={!!errors.projectId} {...form.register("projectId")}>
-                {!lockedProject && <option value="">Choose a project…</option>}
+                {!lockedProject && <option value="">Pilih proyek…</option>}
                 {(lockedProject ? projects.filter((p) => p.id === lockedProject) : choices).map((p) => (
                   <option key={p.id} value={p.id}>{p.icon} {p.name}</option>
                 ))}
               </NativeSelect>
             </Field>
             {lockedProject && <input type="hidden" {...form.register("projectId")} />}
-            <Field label="Task title" htmlFor="mt-title" error={errors.title?.message}>
+            <Field label="Judul tugas" htmlFor="mt-title" error={errors.title?.message}>
               <Input id="mt-title" autoFocus aria-invalid={!!errors.title} {...form.register("title")} />
             </Field>
-            <Field label="Description" htmlFor="mt-desc" optional error={errors.description?.message}>
+            <Field label="Deskripsi" htmlFor="mt-desc" optional error={errors.description?.message}>
               <Textarea id="mt-desc" rows={4} {...form.register("description")} />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Assignee" htmlFor="mt-assignee">
+              <Field label="Penanggung jawab" htmlFor="mt-assignee">
                 <NativeSelect id="mt-assignee" {...form.register("assigneeId")}>
-                  <option value="unassigned">Unassigned</option>
+                  <option value="unassigned">Belum ada PIC</option>
                   {members.map((m) => <option key={m.user_id} value={m.user_id}>{m.profile.full_name || m.profile.email}</option>)}
                 </NativeSelect>
               </Field>
-              <Field label="Deadline" htmlFor="mt-due" optional error={errors.dueDate?.message}>
+              <Field label="Tenggat" htmlFor="mt-due" optional error={errors.dueDate?.message}>
                 <Input id="mt-due" type="date" {...form.register("dueDate")} />
               </Field>
-              <Field label="Priority" htmlFor="mt-priority">
+              <Field label="Prioritas" htmlFor="mt-priority">
                 <NativeSelect id="mt-priority" {...form.register("priority")}>
                   {[...TASK_PRIORITY_KEYS].reverse().map((p) => <option key={p} value={p}>{TASK_PRIORITY[p].label}</option>)}
                 </NativeSelect>
@@ -132,8 +132,8 @@ export function ConvertToTaskDialog({ workspaceId, channel, message, senderName,
             </div>
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-            <Button type="submit" loading={isSubmitting} disabled={!lockedProject && choices.length === 0}>Create task</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Batal</Button>
+            <Button type="submit" loading={isSubmitting} disabled={!lockedProject && choices.length === 0}>Buat tugas</Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -26,7 +26,7 @@ interface IconPickerProps {
   label?: string;
 }
 
-export function IconPicker({ icon, color, icons, onChange, label = "Choose icon and color" }: IconPickerProps) {
+export function IconPicker({ icon, color, icons, onChange, label = "Pilih ikon dan warna" }: IconPickerProps) {
   return (
     <PopoverPrimitive.Root>
       <PopoverPrimitive.Trigger
@@ -36,7 +36,7 @@ export function IconPicker({ icon, color, icons, onChange, label = "Choose icon 
       >
         <IconTile icon={icon} color={color} size="xl" />
         <span className="absolute -bottom-1 -right-1 rounded-full border bg-card px-1.5 text-[10px] font-bold text-muted-foreground shadow-soft group-hover:text-primary">
-          Edit
+          Ubah
         </span>
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
@@ -45,7 +45,7 @@ export function IconPicker({ icon, color, icons, onChange, label = "Choose icon 
           align="start"
           className="z-50 w-[288px] rounded-2xl border bg-popover p-3 shadow-lift data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Icon</p>
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Ikon</p>
           <div className="grid grid-cols-8 gap-1">
             {icons.map((e) => (
               <button
@@ -53,14 +53,14 @@ export function IconPicker({ icon, color, icons, onChange, label = "Choose icon 
                 type="button"
                 onClick={() => onChange({ icon: e, color })}
                 className={cn("grid size-8 place-items-center rounded-lg text-lg transition hover:bg-muted", e === icon && "bg-primary-soft ring-1 ring-primary/40")}
-                aria-label={`Icon ${e}`}
+                aria-label={`Ikon ${e}`}
                 aria-pressed={e === icon}
               >
                 {e}
               </button>
             ))}
           </div>
-          <p className="mt-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Color</p>
+          <p className="mt-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Warna</p>
           <div className="flex flex-wrap gap-2">
             {COLOR_KEYS.map((c) => (
               <button

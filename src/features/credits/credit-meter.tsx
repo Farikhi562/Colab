@@ -7,7 +7,7 @@ export function CreditMeter({ usage }: { usage: AiUsage | null }) {
   if (!usage) {
     return (
       <p className="rounded-2xl border border-dashed p-3 text-xs text-muted-foreground">
-        Pelacakan kredit AI belum aktif untuk workspace ini.
+        Pelacakan kredit AI belum aktif untuk ruang kerja ini.
       </p>
     );
   }
@@ -28,11 +28,11 @@ export function CreditMeter({ usage }: { usage: AiUsage | null }) {
         <div className={cn("h-full rounded-full", empty ? "bg-rose-500" : low ? "bg-amber-500" : "bg-primary")} style={{ width: `${percent}%` }} />
       </div>
       {empty ? (
-        <p role="alert" className="mt-2 text-xs font-semibold text-destructive">Kredit bulan ini habis. Fitur lain tetap jalan normal; AI aktif lagi saat reset.</p>
+        <p role="alert" className="mt-2 text-xs font-semibold text-destructive">Kredit bulan ini habis. Fitur lain tetap jalan; AI aktif lagi saat reset. Paket berbayar segera hadir.</p>
       ) : low ? (
         <p className="mt-2 text-xs font-semibold text-amber-600">Kredit tinggal sedikit. Pakai untuk pertanyaan yang paling penting ya.</p>
       ) : (
-        <p className="mt-2 text-xs text-muted-foreground">1 permintaan AI yang berhasil = 1 kredit, dipakai bersama satu workspace.</p>
+        <p className="mt-2 text-xs text-muted-foreground">1 permintaan AI yang berhasil = 1 kredit, dipakai bersama satu ruang kerja.</p>
       )}
     </section>
   );

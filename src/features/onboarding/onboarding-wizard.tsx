@@ -18,7 +18,7 @@ import { PlanEditor, planFromTemplate, planToRows, TemplatePicker, type Plan } f
 import { InviteForm } from "@/features/workspace/components/invite-dialog";
 import { WorkspaceForm } from "@/features/workspace/components/workspace-form";
 
-const STEPS = ["Mulai", "Workspace", "Tim", "Project"] as const;
+const STEPS = ["Mulai", "Ruang Kerja", "Tim", "Proyek"] as const;
 
 export function OnboardingWizard({ name, startAt = 0 }: { name: string; startAt?: number }) {
   const router = useRouter();
@@ -33,7 +33,7 @@ export function OnboardingWizard({ name, startAt = 0 }: { name: string; startAt?
 
   return (
     <div className="w-full max-w-xl">
-      <ol className="mb-8 flex items-center gap-2" aria-label="Onboarding progress">
+      <ol className="mb-8 flex items-center gap-2" aria-label="Progres pengenalan">
         {STEPS.map((s, i) => (
           <li key={s} className="flex flex-1 items-center gap-2">
             <span
@@ -56,12 +56,12 @@ export function OnboardingWizard({ name, startAt = 0 }: { name: string; startAt?
           <div>
             <span className="text-4xl" aria-hidden>👋</span>
             <h1 className="mt-4 text-[1.7rem] font-extrabold leading-tight tracking-tight">Halo, {firstName(name)}! Siap ikut kompetisi?</h1>
-            <p className="mt-2 text-[15px] text-muted-foreground">Siapkan workspace tim dan mulai susun project pertamamu. Bisa dilewati kapan saja.</p>
+            <p className="mt-2 text-[15px] text-muted-foreground">Siapkan ruang kerja tim dan mulai susun proyek pertamamu. Bisa dilewati kapan saja.</p>
             <ul className="mt-6 flex flex-col gap-3">
               {[
-                { icon: <Users />, title: "Satu workspace untuk tim", text: "Undang teman lewat link yang aman." },
-                { icon: <FolderKanban />, title: "Project kompetisi yang rapi", text: "Deadline, milestone, dan resource terkumpul." },
-                { icon: <ListChecks />, title: "Semua tahu langkah berikutnya", text: "Atur task di board, ngobrol di chat, dan pantau submission." },
+                { icon: <Users />, title: "Satu ruang kerja untuk tim", text: "Undang teman lewat tautan yang aman." },
+                { icon: <FolderKanban />, title: "Proyek kompetisi yang rapi", text: "Tenggat, milestone, dan file terkumpul." },
+                { icon: <ListChecks />, title: "Semua tahu langkah berikutnya", text: "Atur tugas di papan, ngobrol di chat, dan pantau pengumpulan." },
               ].map((f) => (
                 <li key={f.title} className="flex items-start gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary [&_svg]:size-4">{f.icon}</span>
@@ -80,13 +80,13 @@ export function OnboardingWizard({ name, startAt = 0 }: { name: string; startAt?
 
         {step === 1 && (
           <div>
-            <h1 className="text-xl font-extrabold tracking-tight">Buat workspace tim</h1>
-            <p className="mt-1 mb-6 text-sm text-muted-foreground">Pakai nama timmu, misalnya &ldquo;NEXA Competition Team&rdquo;.</p>
+            <h1 className="text-xl font-extrabold tracking-tight">Buat ruang kerja tim</h1>
+            <p className="mt-1 mb-6 text-sm text-muted-foreground">Pakai nama timmu, misalnya “NEXA Competition Team”.</p>
             <WorkspaceForm
-              submitLabel="Create workspace"
+              submitLabel="Buat ruang kerja"
               onCreated={(id) => {
                 setWorkspaceId(id);
-                toast.success("Workspace created 🎉");
+                toast.success("Ruang kerja dibuat 🎉");
                 setStep(2);
               }}
             />
@@ -96,12 +96,12 @@ export function OnboardingWizard({ name, startAt = 0 }: { name: string; startAt?
         {step === 2 && workspaceId && (
           <div>
             <h1 className="text-xl font-extrabold tracking-tight">Undang teman satu tim</h1>
-            <p className="mt-1 mb-6 text-sm text-muted-foreground">Buat link undangan dan bagikan ke grup timmu.</p>
+            <p className="mt-1 mb-6 text-sm text-muted-foreground">Buat tautan undangan dan bagikan ke grup timmu.</p>
             <InviteForm workspaceId={workspaceId} callerRole="owner" />
             <div className="mt-8 flex justify-between gap-2">
               <span />
               <Button onClick={() => setStep(3)}>
-                Continue <ArrowRight />
+                Lanjut <ArrowRight />
               </Button>
             </div>
           </div>
@@ -113,7 +113,7 @@ export function OnboardingWizard({ name, startAt = 0 }: { name: string; startAt?
       {/* Every step is skippable; without a workspace, finish() lands on /dashboard. */}
       <p className="mt-4 text-center text-sm text-muted-foreground">
         <button type="button" className="font-semibold hover:text-foreground" onClick={() => (step === 2 ? setStep(3) : finish())}>
-          Skip for now
+          Lewati dulu
         </button>
       </p>
     </div>
@@ -136,12 +136,12 @@ function FirstProjectStep({ workspaceId, onBack, onDone }: { workspaceId: string
       ? await createProjectWithPlanAction(workspaceId, values, planToRows(plan, values.submissionDeadline || null))
       : await createProjectAction(workspaceId, values);
     if (!res.ok) return void toast.error(res.error);
-    toast.success("Project created — time to add tasks!");
+    toast.success("Proyek dibuat — saatnya tambah tugas!");
     onDone(res.data.id);
   });
   return (
     <form onSubmit={onSubmit} noValidate>
-      <h1 className="text-xl font-extrabold tracking-tight">Project kompetisi pertamamu</h1>
+      <h1 className="text-xl font-extrabold tracking-tight">Proyek kompetisi pertamamu</h1>
       <p className="mt-1 mb-6 text-sm text-muted-foreground">Pilih template sebagai titik awal, atau mulai dari nol. Semuanya bisa diedit nanti.</p>
       <div className="mb-5">
         <TemplatePicker value={template?.id ?? null} onChange={(id) => {
@@ -151,23 +151,23 @@ function FirstProjectStep({ workspaceId, onBack, onDone }: { workspaceId: string
         }} />
       </div>
       <div className="flex flex-col gap-4">
-        <Field label="Project name" htmlFor="ob-name" error={errors.name?.message}>
+        <Field label="Nama proyek" htmlFor="ob-name" error={errors.name?.message}>
           <Input id="ob-name" autoFocus placeholder="GEMASTIK XIX — Pengembangan Bisnis TIK" aria-invalid={!!errors.name} {...form.register("name")} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Category" htmlFor="ob-cat" optional>
+          <Field label="Kategori" htmlFor="ob-cat" optional>
             <Input id="ob-cat" list="ob-categories" placeholder="Business Plan" {...form.register("category")} />
             <datalist id="ob-categories">{COMPETITION_CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist>
           </Field>
-          <Field label="Submission deadline" htmlFor="ob-sub" optional error={errors.submissionDeadline?.message}>
+          <Field label="Tenggat pengumpulan" htmlFor="ob-sub" optional error={errors.submissionDeadline?.message}>
             <Input id="ob-sub" type="datetime-local" {...form.register("submissionDeadline")} />
           </Field>
         </div>
-        {plan && <div className="mt-2"><h2 className="mb-2 text-sm font-bold">Rencana project dari template</h2><PlanEditor plan={plan} onChange={setPlan} submissionDate={form.watch("submissionDeadline") || null} /></div>}
+        {plan && <div className="mt-2"><h2 className="mb-2 text-sm font-bold">Rencana proyek dari templat</h2><PlanEditor plan={plan} onChange={setPlan} submissionDate={form.watch("submissionDeadline") || null} /></div>}
       </div>
       <div className="mt-8 flex justify-between gap-2">
-        <Button type="button" variant="ghost" onClick={onBack}><ArrowLeft /> Back</Button>
-        <Button type="submit" loading={isSubmitting}>Create project <ArrowRight /></Button>
+        <Button type="button" variant="ghost" onClick={onBack}><ArrowLeft /> Kembali</Button>
+        <Button type="submit" loading={isSubmitting}>Buat proyek <ArrowRight /></Button>
       </div>
     </form>
   );

@@ -7,7 +7,7 @@ export function ProjectPicker({ workspaceId, value, projects }: { workspaceId: s
   const router = useRouter();
   return (
     <NativeSelect
-      aria-label="Project"
+      aria-label="Proyek"
       className="w-64 max-w-full"
       value={value}
       onChange={(e) => router.push(`/w/${workspaceId}/mission-control?project=${e.target.value}`)}

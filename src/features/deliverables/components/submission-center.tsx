@@ -63,9 +63,9 @@ export function SubmissionCenter({ base, deliverables, members, role, submission
     return (
       <EmptyState
         emoji="📦"
-        title="No deliverables to track yet"
-        description="Readiness is calculated from your deliverables. Add what the organizer expects (proposal, pitch deck, prototype…) to see what's ready and what isn't."
-        action={<Button asChild><Link href={`${base}/deliverables`}>Go to deliverables</Link></Button>}
+        title="Belum ada deliverable untuk dipantau"
+        description="Kesiapan dihitung dari deliverable. Tambahkan yang diminta penyelenggara (proposal, pitch deck, prototipe…) untuk melihat mana yang siap."
+        action={<Button asChild><Link href={`${base}/deliverables`}>Ke deliverable</Link></Button>}
       />
     );
   }
@@ -73,18 +73,18 @@ export function SubmissionCenter({ base, deliverables, members, role, submission
   return (
     <div className="flex flex-col gap-5">
       {/* Readiness */}
-      <section className="flex flex-col gap-5 rounded-2xl border bg-card p-5 shadow-soft md:flex-row md:items-center" aria-label="Submission readiness">
+      <section className="flex flex-col gap-5 rounded-2xl border bg-card p-5 shadow-soft md:flex-row md:items-center" aria-label="Kesiapan pengumpulan">
         <div className="flex items-center gap-4">
           <ProgressRing value={r.percent} size={104} stroke={10} />
           <div>
             <p className="text-lg font-extrabold leading-tight">
-              {r.percent === 100 ? "Ready to go! 🚀" : r.percent >= 60 ? "Almost there 💪" : "Keep pushing ✨"}
+              {r.percent === 100 ? "Siap meluncur! 🚀" : r.percent >= 60 ? "Sedikit lagi 💪" : "Terus gas ✨"}
             </p>
-            <p className="text-sm text-muted-foreground">{r.ready} of {r.total} deliverables approved or submitted</p>
+            <p className="text-sm text-muted-foreground">{r.ready} dari {r.total} deliverable disetujui atau terkumpul</p>
             {submissionDeadline && (
               <p className={cn("mt-1 inline-flex items-center gap-1 text-xs font-bold", daysLeft !== null && daysLeft <= 3 ? "text-rose-600" : "text-primary")}>
                 <CalendarCheck2 className="size-3.5" />
-                {daysLeft !== null && daysLeft < 0 ? "Submission closed" : daysLeft === 0 ? "Submission closes today" : `${daysLeft} days to submission`} · {formatDateTime(submissionDeadline)}
+                {daysLeft !== null && daysLeft < 0 ? "Pengumpulan ditutup" : daysLeft === 0 ? "Pengumpulan ditutup hari ini" : `${daysLeft} hari menuju pengumpulan`} · {formatDateTime(submissionDeadline)}
               </p>
             )}
           </div>
@@ -93,7 +93,7 @@ export function SubmissionCenter({ base, deliverables, members, role, submission
           {[
             { label: "Total", v: r.total, cls: "text-foreground" },
             ...DELIVERABLE_STATUS_KEYS.map((s) => ({ label: DELIVERABLE_STATUS[s].label, v: r.byStatus[s], cls: s === "submitted" ? "text-emerald-600" : s === "approved" ? "text-sky-600" : s === "in_review" ? "text-amber-700" : "text-foreground" })),
-            { label: "Overdue", v: r.overdue, cls: r.overdue ? "text-rose-600" : "text-muted-foreground" },
+            { label: "Terlambat", v: r.overdue, cls: r.overdue ? "text-rose-600" : "text-muted-foreground" },
           ].map((s) => (
             <div key={s.label} className="px-1">
               <p className={cn("text-xl font-extrabold tabular-nums", s.cls)}>{s.v}</p>
@@ -102,13 +102,13 @@ export function SubmissionCenter({ base, deliverables, members, role, submission
           ))}
         </div>
       </section>
-      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label="Deliverables by status">
+      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label="Deliverable per status">
         {DELIVERABLE_STATUS_KEYS.map((s) => (r.byStatus[s] ? <span key={s} className={cn("h-full", DELIVERABLE_STATUS[s].bar)} style={{ width: `${(r.byStatus[s] / r.total) * 100}%` }} title={`${DELIVERABLE_STATUS[s].label}: ${r.byStatus[s]}`} /> : null))}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <Panel title="Submission checklist" icon={<CheckCheck />}>
-          <ul className="flex flex-col" aria-label="Submission checklist">
+        <Panel title="Daftar periksa pengumpulan" icon={<CheckCheck />}>
+          <ul className="flex flex-col" aria-label="Daftar periksa pengumpulan">
             {[...deliverables].sort((a, b) => order(a) - order(b)).map((d) => {
               const a = d.assignee_id ? byId.get(d.assignee_id) : undefined;
               const state = d.status === "submitted" ? "submitted" : d.status === "approved" ? "ready" : d.status === "in_review" ? "review" : "todo";
@@ -119,7 +119,7 @@ export function SubmissionCenter({ base, deliverables, members, role, submission
                       "grid size-7 shrink-0 place-items-center rounded-full",
                       state === "submitted" ? "bg-emerald-500 text-white" : state === "ready" ? "bg-sky-500 text-white" : state === "review" ? "bg-amber-100 text-amber-700" : "border-2 border-[#d9d5e8] text-transparent",
                     )}
-                    aria-label={state === "submitted" ? "Submitted" : state === "ready" ? "Approved, ready to submit" : state === "review" ? "Needs review" : "Incomplete"}
+                    aria-label={state === "submitted" ? "Terkumpul" : state === "ready" ? "Disetujui, siap dikumpulkan" : state === "review" ? "Perlu ditinjau" : "Belum lengkap"}
                   >
                     {state === "submitted" ? <CheckCheck className="size-4" /> : state === "ready" ? <Check className="size-4" strokeWidth={3} /> : state === "review" ? <Eye className="size-3.5" /> : <Circle className="size-2" />}
                   </span>
@@ -127,14 +127,14 @@ export function SubmissionCenter({ base, deliverables, members, role, submission
                     <span className={cn("block truncate text-sm font-semibold", state === "submitted" && "text-muted-foreground line-through decoration-muted-foreground/40")}>{d.title}</span>
                     <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                       <span className="font-semibold">{DELIVERABLE_STATUS[d.status].label}</span>
-                      <span>· {a ? a.profile.full_name : "Unassigned"}</span>
+                      <span>· {a ? a.profile.full_name : "Belum ada PIC"}</span>
                       {state !== "submitted" && <>· <DueLabel d={d} /></>}
-                      {state === "submitted" && d.submitted_at && <span>· submitted {formatDateTime(d.submitted_at)}</span>}
+                      {state === "submitted" && d.submitted_at && <span>· dikumpulkan {formatDateTime(d.submitted_at)}</span>}
                     </span>
                   </Link>
                   {isAdmin && state === "ready" && (
                     <Button size="sm" className="shrink-0 bg-emerald-600 hover:bg-emerald-700" onClick={() => setConfirming(d)}>
-                      <Send /> <span className="hidden sm:inline">Confirm submission</span><span className="sm:hidden">Submit</span>
+                      <Send /> <span className="hidden sm:inline">Konfirmasi pengumpulan</span><span className="sm:hidden">Kumpulkan</span>
                     </Button>
                   )}
                 </li>
@@ -144,9 +144,9 @@ export function SubmissionCenter({ base, deliverables, members, role, submission
         </Panel>
 
         <div className="flex min-w-0 flex-col gap-5">
-          <Panel title={`Needs review · ${needsReview.length}`} icon={<Eye />}>
+          <Panel title={`Perlu ditinjau · ${needsReview.length}`} icon={<Eye />}>
             {needsReview.length === 0 ? (
-              <p className="px-2 py-3 text-sm text-muted-foreground">Nothing is waiting for review.</p>
+              <p className="px-2 py-3 text-sm text-muted-foreground">Tidak ada yang menunggu tinjauan.</p>
             ) : (
               <ul>
                 {needsReview.map((d) => (
@@ -159,9 +159,9 @@ export function SubmissionCenter({ base, deliverables, members, role, submission
               </ul>
             )}
           </Panel>
-          <Panel title="Deadlines approaching" icon={<Timer />}>
+          <Panel title="Tenggat mendekat" icon={<Timer />}>
             {upcoming.length === 0 ? (
-              <p className="px-2 py-3 text-sm text-muted-foreground">No open deliverables with deadlines.</p>
+              <p className="px-2 py-3 text-sm text-muted-foreground">Tidak ada deliverable terbuka yang bertenggat.</p>
             ) : (
               <ul>
                 {upcoming.map((d) => (
@@ -178,19 +178,19 @@ export function SubmissionCenter({ base, deliverables, members, role, submission
               </ul>
             )}
           </Panel>
-          <Panel title="Who's responsible" icon={<CheckCheck />}>
+          <Panel title="Siapa bertanggung jawab" icon={<CheckCheck />}>
             <ul>
               {owners.map(({ m, total, ready, overdue }) => (
                 <li key={m.user_id} className="flex items-center gap-3 rounded-xl px-2 py-2">
                   <UserAvatar name={m.profile.full_name} src={m.profile.avatar_url} seed={m.user_id} size="sm" />
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold">{m.profile.full_name}</span>
                   <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-                    {ready}/{total} ready{overdue ? <span className="text-rose-600"> · {overdue} late</span> : null}
+                    {ready}/{total} siap{overdue ? <span className="text-rose-600"> · {overdue} terlambat</span> : null}
                   </span>
                 </li>
               ))}
-              {unassigned > 0 && <li className="mx-2 mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">{unassigned} incomplete deliverable{unassigned > 1 ? "s" : ""} without an owner</li>}
-              {owners.length === 0 && unassigned === 0 && <li className="px-2 py-3 text-sm text-muted-foreground">No one is assigned yet.</li>}
+              {unassigned > 0 && <li className="mx-2 mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">{unassigned} deliverable belum lengkap tanpa penanggung jawab</li>}
+              {owners.length === 0 && unassigned === 0 && <li className="px-2 py-3 text-sm text-muted-foreground">Belum ada yang ditugaskan.</li>}
             </ul>
           </Panel>
         </div>
@@ -199,14 +199,14 @@ export function SubmissionCenter({ base, deliverables, members, role, submission
       <ConfirmDialog
         open={confirming !== null}
         onOpenChange={(o) => !o && setConfirming(null)}
-        title="Confirm this was submitted?"
-        description={<>Only confirm after the team has <strong>actually submitted “{confirming?.title}”</strong> to the organizer. Approval alone doesn&apos;t count as submission.</>}
-        confirmLabel="Yes, it's submitted"
+        title="Konfirmasi sudah dikumpulkan?"
+        description={<>Konfirmasi hanya setelah tim <strong>benar-benar mengumpulkan “{confirming?.title}”</strong> ke penyelenggara. Disetujui saja belum berarti terkumpul.</>}
+        confirmLabel="Ya, sudah dikumpulkan"
         onConfirm={async () => {
           if (!confirming) return;
           const res = await confirmSubmissionAction(confirming.id);
           if (!res.ok) return void toast.error(res.error);
-          toast.success("Submission confirmed 🎉");
+          toast.success("Pengumpulan dikonfirmasi 🎉");
           setConfirming(null);
           router.refresh();
         }}

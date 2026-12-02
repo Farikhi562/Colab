@@ -34,7 +34,7 @@ export function WorkspaceForm({ workspace, readOnly, submitLabel, onCreated }: W
     if (workspace) {
       const res = await updateWorkspaceAction(workspace.id, values);
       if (!res.ok) return void toast.error(res.error);
-      toast.success("Workspace updated");
+      toast.success("Ruang kerja diperbarui");
       form.reset(values as typeof defaults);
     } else {
       const res = await createWorkspaceAction(values);
@@ -58,20 +58,20 @@ export function WorkspaceForm({ workspace, readOnly, submitLabel, onCreated }: W
                 form.setValue("icon", v.icon, { shouldDirty: true });
                 form.setValue("color", v.color, { shouldDirty: true });
               }}
-              label="Workspace icon and color"
+              label="Ikon dan warna ruang kerja"
             />
           )}
-          <Field label="Workspace name" htmlFor="ws-name" error={errors.name?.message} className="flex-1">
+          <Field label="Nama ruang kerja" htmlFor="ws-name" error={errors.name?.message} className="flex-1">
             <Input id="ws-name" placeholder="NEXA Competition Team" autoFocus={!workspace} aria-invalid={!!errors.name} {...form.register("name")} />
           </Field>
         </div>
-        <Field label="Description" htmlFor="ws-desc" optional error={errors.description?.message}>
+        <Field label="Deskripsi" htmlFor="ws-desc" optional error={errors.description?.message}>
           <Textarea id="ws-desc" rows={2} placeholder="Tim kompetisi Informatika angkatan 2023 🚀" {...form.register("description")} />
         </Field>
       </fieldset>
       {!readOnly && (
         <Button type="submit" loading={isSubmitting} disabled={workspace ? !isDirty : false} className="self-start" size={workspace ? "default" : "lg"}>
-          {submitLabel ?? (workspace ? "Save changes" : "Create workspace")}
+          {submitLabel ?? (workspace ? "Simpan perubahan" : "Buat ruang kerja")}
         </Button>
       )}
     </form>

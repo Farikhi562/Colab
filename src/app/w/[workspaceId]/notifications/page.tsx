@@ -7,7 +7,7 @@ import { getWorkspaceOr404 } from "@/lib/data/workspaces";
 import { createClient } from "@/lib/supabase/server";
 import type { AppNotification } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Notifications" };
+export const metadata: Metadata = { title: "Notifikasi" };
 
 export default async function NotificationsPage({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = await params;
@@ -23,7 +23,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
   const rows = (data ?? []) as AppNotification[];
   return (
     <PageContainer className="max-w-[760px]">
-      <PageHeader title="Notifications" description="Everything that needs your attention, across all your workspaces." />
+      <PageHeader title="Notifikasi" description="Semua yang perlu perhatianmu, dari seluruh ruang kerja." />
       <NotificationCenter userId={userId} initial={rows.slice(0, 30)} initialHasMore={rows.length > 30} />
     </PageContainer>
   );

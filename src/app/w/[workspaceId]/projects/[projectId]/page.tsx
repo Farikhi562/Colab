@@ -22,7 +22,7 @@ import { computeProgress } from "@/lib/progress";
 import { sortTasks } from "@/lib/task-sort";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Project overview" };
+export const metadata: Metadata = { title: "Ringkasan Proyek" };
 
 function Countdown({ label, iso, icon }: { label: string; iso: string | null; icon: React.ReactNode }) {
   const d = iso ? daysUntilTimestamp(iso) : null;
@@ -31,7 +31,7 @@ function Countdown({ label, iso, icon }: { label: string; iso: string | null; ic
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary [&_svg]:size-5">{icon}</span>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold text-muted-foreground">{label}</p>
-        <p className="truncate text-sm font-bold">{iso ? formatDateTime(iso) : "Not set"}</p>
+        <p className="truncate text-sm font-bold">{iso ? formatDateTime(iso) : "Belum diisi"}</p>
       </div>
       {d !== null && (
         <span
@@ -40,7 +40,7 @@ function Countdown({ label, iso, icon }: { label: string; iso: string | null; ic
             d < 0 ? "bg-muted text-muted-foreground" : d <= 3 ? "bg-rose-50 text-rose-700" : d <= 10 ? "bg-amber-50 text-amber-700" : "bg-accent/60 text-accent-foreground",
           )}
         >
-          {d < 0 ? "Closed" : d === 0 ? "Today" : `${d}d left`}
+          {d < 0 ? "Ditutup" : d === 0 ? "Hari ini" : `${d} hari lagi`}
         </span>
       )}
     </div>
@@ -80,10 +80,10 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
   const unassigned = tasks.filter((t) => !t.assignee_id && t.status !== "done").length;
 
   const statItems = [
-    { label: "Total tasks", value: stats.total, icon: <ListTodo />, cls: "text-foreground" },
-    { label: "Completed", value: stats.done, icon: <CheckCircle2 />, cls: "text-emerald-600" },
-    { label: "In progress", value: stats.inProgress, icon: <CircleDashed />, cls: "text-primary" },
-    { label: "Overdue", value: stats.overdue, icon: <AlertTriangle />, cls: stats.overdue ? "text-rose-600" : "text-muted-foreground" },
+    { label: "Total tugas", value: stats.total, icon: <ListTodo />, cls: "text-foreground" },
+    { label: "Selesai", value: stats.done, icon: <CheckCircle2 />, cls: "text-emerald-600" },
+    { label: "Dikerjakan", value: stats.inProgress, icon: <CircleDashed />, cls: "text-primary" },
+    { label: "Terlambat", value: stats.overdue, icon: <AlertTriangle />, cls: stats.overdue ? "text-rose-600" : "text-muted-foreground" },
   ];
 
   return (
@@ -107,15 +107,15 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
             <EmptyState
               compact
               emoji="🧩"
-              title="No tasks yet"
-              description="Progress is calculated from completed tasks. Break the project into tasks to get started."
-              action={<Link href={`${base}/board`} className="text-sm font-semibold text-primary hover:underline">Open task board →</Link>}
+              title="Belum ada tugas"
+              description="Progres dihitung dari tugas yang selesai. Pecah proyek jadi tugas-tugas untuk mulai."
+              action={<Link href={`${base}/board`} className="text-sm font-semibold text-primary hover:underline">Buka papan tugas →</Link>}
             />
           )}
 
           {stats.total > 0 && (
-            <Panel title="Task distribution" bodyClassName="px-5 pb-5">
-              <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={`${stats.todo} to do, ${stats.inProgress} in progress, ${stats.done} done`}>
+            <Panel title="Sebaran tugas" bodyClassName="px-5 pb-5">
+              <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={`${stats.todo} belum, ${stats.inProgress} dikerjakan, ${stats.done} selesai`}>
                 {([["todo", stats.todo], ["in_progress", stats.inProgress], ["done", stats.done]] as const).map(([k, n]) =>
                   n > 0 ? <span key={k} className={cn("h-full", TASK_STATUS[k].dot)} style={{ width: `${(n / stats.total) * 100}%` }} /> : null,
                 )}
@@ -125,7 +125,7 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
                   <span key={k} className="inline-flex items-center gap-1.5"><span className={cn("size-2 rounded-full", TASK_STATUS[k].dot)} />{TASK_STATUS[k].label} <span className="text-muted-foreground">{n}</span></span>
                 ))}
               </div>
-              <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Open by priority</p>
+              <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Belum selesai per prioritas</p>
               <div className="mt-2 flex gap-2">
                 {byPriority.map(({ p, n }) => (
                   <span key={p} className={cn("rounded-lg px-2.5 py-1 text-xs font-bold ring-1 ring-inset", TASK_PRIORITY[p].className)}>{TASK_PRIORITY[p].label} · {n}</span>
@@ -135,7 +135,7 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
           )}
 
           {overdueTasks.length > 0 && (
-            <Panel title={<span className="text-rose-600">Overdue tasks · {overdueTasks.length}</span>}>
+            <Panel title={<span className="text-rose-600">Tugas terlambat · {overdueTasks.length}</span>}>
               <ul className="flex flex-col">
                 {overdueTasks.slice(0, 6).map((t) => {
                   const a = t.assignee_id ? memberById.get(t.assignee_id) : undefined;
@@ -144,7 +144,7 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
                       <Link href={`${base}/board?task=${t.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition hover:bg-muted/60">
                         <AlertTriangle className="size-4 shrink-0 text-rose-500" />
                         <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t.title}</span>
-                        {a ? <UserAvatar name={a.profile.full_name} src={a.profile.avatar_url} seed={a.user_id} size="xs" /> : <span className="text-xs text-muted-foreground">Unassigned</span>}
+                        {a ? <UserAvatar name={a.profile.full_name} src={a.profile.avatar_url} seed={a.user_id} size="xs" /> : <span className="text-xs text-muted-foreground">Belum ada PIC</span>}
                         <DueChip date={t.due_date} status={t.status} today={today} />
                       </Link>
                     </li>
@@ -155,17 +155,17 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
           )}
 
           {/* Competition info */}
-          <Panel title="Competition info" bodyClassName="px-5 pb-5">
+          <Panel title="Info kompetisi" bodyClassName="px-5 pb-5">
             <div className="grid gap-3 sm:grid-cols-2">
-              <Countdown label="Registration deadline" iso={project.registration_deadline} icon={<CalendarClock />} />
-              <Countdown label="Submission deadline" iso={project.submission_deadline} icon={<CalendarCheck2 />} />
+              <Countdown label="Tenggat pendaftaran" iso={project.registration_deadline} icon={<CalendarClock />} />
+              <Countdown label="Tenggat pengumpulan" iso={project.submission_deadline} icon={<CalendarCheck2 />} />
             </div>
             <dl className="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               {[
-                { icon: <Flag />, label: "Competition", value: project.competition_name },
-                { icon: <Tag />, label: "Category", value: project.category },
-                { icon: <Building2 />, label: "Organizer", value: project.organizer },
-                { icon: <UserRound />, label: "Created by", value: creator ? `${creator.profile.full_name} · ${formatDate(project.created_at)}` : formatDate(project.created_at) },
+                { icon: <Flag />, label: "Kompetisi", value: project.competition_name },
+                { icon: <Tag />, label: "Kategori", value: project.category },
+                { icon: <Building2 />, label: "Penyelenggara", value: project.organizer },
+                { icon: <UserRound />, label: "Dibuat oleh", value: creator ? `${creator.profile.full_name} · ${formatDate(project.created_at)}` : formatDate(project.created_at) },
               ].map((row) => (
                 <div key={row.label} className="flex items-start gap-2.5">
                   <span className="mt-0.5 text-muted-foreground [&_svg]:size-4">{row.icon}</span>
@@ -182,9 +182,9 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
           </Panel>
 
           {/* Upcoming */}
-          <Panel title="Upcoming deadlines" action={<Link href={`${base}/board`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">Board <ArrowRight className="size-3.5" /></Link>}>
+          <Panel title="Tenggat Mendatang" action={<Link href={`${base}/board`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">Board <ArrowRight className="size-3.5" /></Link>}>
             {upcoming.length === 0 && nextMilestones.length === 0 ? (
-              <EmptyState compact emoji="📭" title="Nothing due soon" description="Tasks and milestones with due dates appear here." className="border-none bg-transparent" />
+              <EmptyState compact emoji="📭" title="Tidak ada tenggat dekat" description="Tugas dan milestone bertenggat tampil di sini." className="border-none bg-transparent" />
             ) : (
               <ul className="flex flex-col">
                 {nextMilestones.map((m) => (
@@ -193,7 +193,7 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
                       <span className="grid size-7 place-items-center rounded-lg bg-primary-soft text-primary"><Flag className="size-3.5" /></span>
                       <span className="min-w-0 flex-1 truncate text-sm font-semibold">{m.title}</span>
                       <span className="text-xs font-semibold text-muted-foreground">
-                        {m.due_date ? (daysUntil(m.due_date, today) < 0 ? <span className="text-rose-600">Overdue</span> : formatDate(m.due_date, "d MMM")) : "No date"}
+                        {m.due_date ? (daysUntil(m.due_date, today) < 0 ? <span className="text-rose-600">Terlambat</span> : formatDate(m.due_date, "d MMM")) : "Tanpa tanggal"}
                       </span>
                     </Link>
                   </li>
@@ -216,12 +216,12 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
 
         <div className="flex min-w-0 flex-col gap-5">
           <Panel
-            title="Recent discussion"
+            title="Diskusi terbaru"
             action={channel && <Link href={`/w/${workspaceId}/chat/${channel.id}`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">#{channel.name} <ArrowRight className="size-3.5" /></Link>}
           >
             {discussion.length === 0 ? (
-              <EmptyState compact emoji="💬" title="No discussion yet" description="Talk about this project in its channel." className="border-none bg-transparent"
-                action={channel && <Link href={`/w/${workspaceId}/chat/${channel.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"><MessagesSquare className="size-4" /> Open #{channel.name}</Link>} />
+              <EmptyState compact emoji="💬" title="Belum ada diskusi" description="Bahas proyek ini di kanalnya." className="border-none bg-transparent"
+                action={channel && <Link href={`/w/${workspaceId}/chat/${channel.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"><MessagesSquare className="size-4" /> Buka #{channel.name}</Link>} />
             ) : (
               <ul className="flex flex-col">
                 {discussion.map((m) => {
@@ -229,9 +229,9 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
                   return (
                     <li key={m.id}>
                       <Link href={`/w/${workspaceId}/chat/${m.channel_id}?m=${m.id}`} className="flex gap-2.5 rounded-xl px-2 py-2 transition hover:bg-muted/60">
-                        <UserAvatar name={s?.profile.full_name ?? "Former member"} src={s?.profile.avatar_url} seed={m.sender_id ?? "x"} size="sm" />
+                        <UserAvatar name={s?.profile.full_name ?? "Mantan anggota"} src={s?.profile.avatar_url} seed={m.sender_id ?? "x"} size="sm" />
                         <span className="min-w-0 flex-1">
-                          <span className="flex items-baseline gap-2 text-xs"><span className="font-bold">{s?.profile.full_name ?? "Former member"}</span><span className="text-muted-foreground">{formatDateTime(m.created_at)}</span></span>
+                          <span className="flex items-baseline gap-2 text-xs"><span className="font-bold">{s?.profile.full_name ?? "Mantan anggota"}</span><span className="text-muted-foreground">{formatDateTime(m.created_at)}</span></span>
                           <span className="line-clamp-2 text-[13px] text-foreground/80">{m.body}</span>
                         </span>
                       </Link>
@@ -241,7 +241,7 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
               </ul>
             )}
           </Panel>
-          <Panel title="Team workload">
+          <Panel title="Beban kerja tim">
             <ul className="flex flex-col">
               {workload.map(({ member, total, done }) => (
                 <li key={member.user_id} className="flex items-center gap-3 rounded-xl px-2 py-2">
@@ -251,19 +251,19 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
                     <span className="text-xs text-muted-foreground">{ROLE_LABEL[member.role]}</span>
                   </span>
                   <span className="text-right text-xs font-semibold tabular-nums text-muted-foreground">
-                    {total === 0 ? "No tasks" : <><span className="text-foreground">{done}</span>/{total} done</>}
+                    {total === 0 ? "Tidak ada tugas" : <><span className="text-foreground">{done}</span>/{total} selesai</>}
                   </span>
                 </li>
               ))}
             </ul>
             {unassigned > 0 && (
               <p className="mx-2 mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
-                {unassigned} open task{unassigned > 1 ? "s" : ""} still unassigned
+                {unassigned} tugas terbuka belum ada PIC
               </p>
             )}
           </Panel>
-          <Panel title="Recent activity">
-            <ActivityFeed items={activity} members={members} emptyText="Changes to this project's tasks and milestones appear here." />
+          <Panel title="Aktivitas terbaru">
+            <ActivityFeed items={activity} members={members} emptyText="Perubahan tugas dan milestone proyek ini tampil di sini." />
           </Panel>
         </div>
       </div>

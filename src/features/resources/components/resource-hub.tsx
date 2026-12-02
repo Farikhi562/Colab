@@ -72,34 +72,34 @@ export function ResourceHub({ workspaceId, projectId, initial, members, taskTitl
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <Segmented
-          ariaLabel="Resource source"
+          ariaLabel="Sumber file"
           value={scope}
           onChange={setScope}
           options={[
-            { value: "all", label: "All", count: counts.all },
-            { value: "library", label: "Library", count: counts.library },
-            { value: "tasks", label: "Task files", count: counts.tasks },
-            { value: "deliverables", label: "Deliverables", count: counts.deliverables },
+            { value: "all", label: "Semua", count: counts.all },
+            { value: "library", label: "Pustaka", count: counts.library },
+            { value: "tasks", label: "File tugas", count: counts.tasks },
+            { value: "deliverables", label: "Deliverable", count: counts.deliverables },
           ]}
         />
         <div className="flex gap-2 lg:ml-auto">
-          <Button variant="outline" onClick={() => setLinkOpen(true)}><Link2 /> Add link</Button>
-          <Button onClick={() => setUploadOpen(true)}><Upload /> Upload files</Button>
+          <Button variant="outline" onClick={() => setLinkOpen(true)}><Link2 /> Tambah tautan</Button>
+          <Button onClick={() => setUploadOpen(true)}><Upload /> Unggah file</Button>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
         <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search resources…" className="h-9 pl-9" aria-label="Search resources" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari file…" className="h-9 pl-9" aria-label="Cari file" />
         </div>
-        <NativeSelect value={category} onChange={(e) => setCategory(e.target.value as typeof category)} className="h-9 w-auto" aria-label="Filter by category">
-          <option value="all">All categories</option>
+        <NativeSelect value={category} onChange={(e) => setCategory(e.target.value as typeof category)} className="h-9 w-auto" aria-label="Saring per kategori">
+          <option value="all">Semua kategori</option>
           {RESOURCE_CATEGORY_KEYS.map((c) => <option key={c} value={c}>{RESOURCE_CATEGORY[c].label}</option>)}
         </NativeSelect>
-        <NativeSelect value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 w-auto" aria-label="Sort resources">
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-          <option value="name">Name A–Z</option>
+        <NativeSelect value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 w-auto" aria-label="Urutkan file">
+          <option value="newest">Terbaru dulu</option>
+          <option value="oldest">Terlama dulu</option>
+          <option value="name">Nama A–Z</option>
         </NativeSelect>
       </div>
 
@@ -108,29 +108,29 @@ export function ResourceHub({ workspaceId, projectId, initial, members, taskTitl
       {items.length === 0 ? (
         <EmptyState
           emoji="🗂️"
-          title="Belum ada resource"
-          description="Upload the guidebook, research papers, drafts and designs, or save links to Figma, Docs and repos, so the whole team finds them in one place."
+          title="Belum ada file"
+          description="Unggah buku panduan, makalah, draf, dan desain, atau simpan tautan Figma, Docs, dan repo supaya seluruh tim menemukannya di satu tempat."
           action={
             <div className="flex flex-wrap justify-center gap-2">
-              <Button onClick={() => setUploadOpen(true)}><Upload /> Upload files</Button>
-              <Button variant="outline" onClick={() => setLinkOpen(true)}><Link2 /> Add link</Button>
+              <Button onClick={() => setUploadOpen(true)}><Upload /> Unggah file</Button>
+              <Button variant="outline" onClick={() => setLinkOpen(true)}><Link2 /> Tambah tautan</Button>
             </div>
           }
         />
       ) : visible.length === 0 ? (
-        <EmptyState compact emoji="🔍" title="Nothing matches" description="Try another search, category or source." />
+        <EmptyState compact emoji="🔍" title="Tidak ada yang cocok" description="Coba kata kunci, kategori, atau sumber lain." />
       ) : (
-        <ul className="flex flex-col rounded-2xl border bg-card p-1.5 shadow-soft" aria-label="Resources">
+        <ul className="flex flex-col rounded-2xl border bg-card p-1.5 shadow-soft" aria-label="File & Tautan">
           {visible.map((r) => (
             <ResourceRow
               key={r.id}
               r={r}
-              uploaderName={r.created_by ? (memberById.get(r.created_by)?.profile.full_name ?? "Former member") : "Former member"}
+              uploaderName={r.created_by ? (memberById.get(r.created_by)?.profile.full_name ?? "Mantan anggota") : "Mantan anggota"}
               canManage={isAdmin || r.created_by === currentUserId}
               context={
                 r.task_id ? (
                   <Link className="font-semibold text-primary hover:underline" href={`/w/${workspaceId}/projects/${projectId}/board?task=${r.task_id}`}>
-                    Task: {taskTitles[r.task_id] ?? "task"}
+                    Tugas: {taskTitles[r.task_id] ?? "task"}
                   </Link>
                 ) : r.deliverable_id ? (
                   <Link className="font-semibold text-primary hover:underline" href={`/w/${workspaceId}/projects/${projectId}/deliverables?d=${r.deliverable_id}`}>
@@ -149,11 +149,11 @@ export function ResourceHub({ workspaceId, projectId, initial, members, taskTitl
       <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Upload files</DialogTitle>
-            <DialogDescription>Files are stored privately; only members of this workspace can open them.</DialogDescription>
+            <DialogTitle>Unggah file</DialogTitle>
+            <DialogDescription>File disimpan privat; hanya anggota ruang kerja ini yang bisa membukanya.</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4 pb-6">
-            <Field label="Category" htmlFor="up-cat">
+            <Field label="Kategori" htmlFor="up-cat">
               <NativeSelect id="up-cat" value={uploadCategory} onChange={(e) => setUploadCategory(e.target.value as ResourceCategory)}>
                 {RESOURCE_CATEGORY_KEYS.map((c) => <option key={c} value={c}>{RESOURCE_CATEGORY[c].label}</option>)}
               </NativeSelect>
@@ -170,9 +170,9 @@ export function ResourceHub({ workspaceId, projectId, initial, members, taskTitl
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(o) => !o && setDeleting(null)}
-        title="Delete resource?"
-        description={deleting ? `"${deleting.title}" will be permanently deleted${deleting.kind === "file" ? " for everyone, including the stored file" : ""}.` : undefined}
-        confirmLabel="Delete"
+        title="Hapus file?"
+        description={deleting ? `"${deleting.title}" akan dihapus permanen${deleting.kind === "file" ? " untuk semua orang, termasuk file yang tersimpan" : ""}.` : undefined}
+        confirmLabel="Hapus"
         destructive
         onConfirm={async () => {
           if (!deleting) return;
@@ -180,7 +180,7 @@ export function ResourceHub({ workspaceId, projectId, initial, members, taskTitl
           if (!res.ok) return void toast.error(res.error);
           setItems((xs) => xs.filter((x) => x.id !== deleting.id));
           setDeleting(null);
-          toast.success("Deleted");
+          toast.success("Dihapus");
         }}
       />
     </div>

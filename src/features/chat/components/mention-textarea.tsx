@@ -91,11 +91,11 @@ export const MentionTextarea = React.forwardRef<HTMLTextAreaElement, MentionText
         <ul
           id={listId}
           role="listbox"
-          aria-label="Mention a teammate"
+          aria-label="Sebut rekan setim"
           className="absolute bottom-full left-0 z-30 mb-2 w-64 overflow-hidden rounded-xl border bg-popover p-1 shadow-lift animate-pop"
         >
           <li className="px-2.5 pt-1.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground" role="presentation">
-            Mention a teammate
+            Sebut rekan setim
           </li>
           {suggestions.map((m, i) => (
             <li

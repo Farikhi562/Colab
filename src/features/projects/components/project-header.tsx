@@ -29,14 +29,14 @@ export function ProjectHeader({
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const base = `/w/${workspaceId}/projects/${project.id}`;
   const tabs = [
-    { href: base, label: "Overview" },
-    { href: `${base}/board`, label: "Task Board" },
-    { href: `${base}/discussion`, label: "Discussion" },
-    { href: `${base}/milestones`, label: "Milestones" },
-    { href: `${base}/resources`, label: "Resources" },
-    { href: `${base}/deliverables`, label: "Deliverables" },
-    { href: `${base}/submission`, label: "Submission Center" },
-    { href: `${base}/calendar`, label: "Calendar" },
+    { href: base, label: "Ringkasan" },
+    { href: `${base}/board`, label: "Papan Tugas" },
+    { href: `${base}/discussion`, label: "Diskusi" },
+    { href: `${base}/milestones`, label: "Milestone" },
+    { href: `${base}/resources`, label: "File & Tautan" },
+    { href: `${base}/deliverables`, label: "Deliverable" },
+    { href: `${base}/submission`, label: "Pusat Pengumpulan" },
+    { href: `${base}/calendar`, label: "Kalender" },
   ];
 
   async function changeStatus(status: string) {
@@ -48,8 +48,8 @@ export function ProjectHeader({
   return (
     <div className="border-b bg-card/60">
       <div className="mx-auto w-full max-w-[1240px] px-4 pt-5 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1 text-[13px] font-semibold text-muted-foreground">
-          <Link href={`/w/${workspaceId}/projects`} className="hover:text-foreground">Projects</Link>
+        <nav aria-label="Jejak navigasi" className="mb-3 flex items-center gap-1 text-[13px] font-semibold text-muted-foreground">
+          <Link href={`/w/${workspaceId}/projects`} className="hover:text-foreground">Proyek</Link>
           <ChevronRight className="size-3.5" />
           <span className="truncate text-foreground/80">{project.name}</span>
         </nav>
@@ -61,11 +61,11 @@ export function ProjectHeader({
               <div className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
                 {canManage ? (
                   <DropdownMenu>
-                    <DropdownMenuTrigger className="rounded-full" aria-label="Change project status">
+                    <DropdownMenuTrigger className="rounded-full" aria-label="Ubah status proyek">
                       <ProjectStatusBadge status={project.status} className="cursor-pointer hover:brightness-95" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start">
-                      <DropdownMenuLabel>Project status</DropdownMenuLabel>
+                      <DropdownMenuLabel>Status proyek</DropdownMenuLabel>
                       <DropdownMenuRadioGroup value={project.status} onValueChange={changeStatus}>
                         {PROJECT_STATUS_KEYS.map((s) => (
                           <DropdownMenuRadioItem key={s} value={s}>
@@ -85,26 +85,26 @@ export function ProjectHeader({
           <div className="flex items-center gap-4">
             <div className="w-full min-w-[180px] md:w-52">
               <div className="mb-1.5 flex justify-between text-xs font-semibold">
-                <span className="text-muted-foreground">{stats.done}/{stats.total} tasks done</span>
+                <span className="text-muted-foreground">{stats.done}/{stats.total} tugas selesai</span>
                 <span className="tabular-nums">{stats.percent}%</span>
               </div>
-              <Progress value={stats.percent} label="Project progress" />
+              <Progress value={stats.percent} label="Progres proyek" />
             </div>
             {canManage && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon" aria-label="Project actions"><MoreHorizontal /></Button>
+                  <Button variant="outline" size="icon" aria-label="Aksi proyek"><MoreHorizontal /></Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => setEditOpen(true)}><Pencil /> Edit details</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setEditOpen(true)}><Pencil /> Ubah detail</DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem destructive onSelect={() => setDeleteOpen(true)}><Trash2 /> Delete project</DropdownMenuItem>
+                  <DropdownMenuItem destructive onSelect={() => setDeleteOpen(true)}><Trash2 /> Hapus proyek</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
           </div>
         </div>
-        <nav aria-label="Project sections" className="scrollbar-thin -mb-px mt-4 flex gap-1 overflow-x-auto">
+        <nav aria-label="Bagian proyek" className="scrollbar-thin -mb-px mt-4 flex gap-1 overflow-x-auto">
           {tabs.map((t) => {
             const active = pathname === t.href;
             return (
@@ -130,10 +130,10 @@ export function ProjectHeader({
           <ConfirmDialog
             open={deleteOpen}
             onOpenChange={setDeleteOpen}
-            title="Delete this project?"
-            description="All tasks, milestones and comments in this project will be permanently deleted. This can't be undone."
+            title="Hapus proyek ini?"
+            description="Semua tugas, milestone, dan komentar di proyek ini akan dihapus permanen. Tidak bisa dibatalkan."
             confirmText={project.name.length <= 40 ? project.name : "DELETE"}
-            confirmLabel="Delete project"
+            confirmLabel="Hapus proyek"
             destructive
             onConfirm={async () => {
               const res = await deleteProjectAction(workspaceId, project.id);

@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: `${APP_NAME} — ${APP_TAGLINE}`,
     short_name: APP_NAME,
-    description: "Organize your competition team's projects, deadlines, milestones and tasks in one calm place.",
+    description: "Atur proyek, tenggat, milestone, dan tugas tim kompetisimu di satu tempat.",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",

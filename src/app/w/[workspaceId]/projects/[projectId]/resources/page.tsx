@@ -6,7 +6,7 @@ import { getProjectOr404, listProjectTasks } from "@/lib/data/projects";
 import { listDeliverables, listProjectResources } from "@/lib/data/resources";
 import { getWorkspaceOr404, listMembers } from "@/lib/data/workspaces";
 
-export const metadata: Metadata = { title: "Resources" };
+export const metadata: Metadata = { title: "File & Tautan" };
 
 export default async function ResourcesPage({ params }: { params: Promise<{ workspaceId: string; projectId: string }> }) {
   const { workspaceId, projectId } = await params;

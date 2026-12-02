@@ -13,24 +13,24 @@ export type Intent = (typeof INTENTS)[number];
 
 export const TONES = {
   auto: "Gaya: otomatis",
-  professional: "Professional",
-  academic: "Academic",
-  friendly: "Friendly",
-  concise: "Concise",
-  persuasive: "Persuasive",
+  professional: "Profesional",
+  academic: "Akademis",
+  friendly: "Santai",
+  concise: "Ringkas",
+  persuasive: "Persuasif",
 } as const;
 export type Tone = keyof typeof TONES;
 
 /** Quick actions. `{topic}` is replaced with whatever the user has typed, if anything. */
 export const QUICK_ACTIONS: { intent: Intent; label: string; hint: string; emoji: string; empty: string; topic: string }[] = [
-  { intent: "plan_day", label: "Plan My Day", hint: "Susun rencana hari ini", emoji: "🌤️", empty: "Susun rencana hari ini berdasarkan task dan deadline-ku.", topic: "Susun rencana hari ini. Catatan tambahanku: {topic}" },
-  { intent: "breakdown", label: "Break Down My Task", hint: "Pecah jadi langkah kecil", emoji: "🧩", empty: "Pecah task-ku yang paling mendesak jadi langkah-langkah kecil.", topic: "Pecah ini jadi langkah-langkah kecil: {topic}" },
-  { intent: "write", label: "Help Me Write", hint: "Proposal, email, pesan tim", emoji: "✍️", empty: "Aku butuh bantuan menulis. Tawarkan opsi yang paling relevan dan tanyakan satu hal yang perlu kamu tahu.", topic: "Bantu aku menulis: {topic}" },
-  { intent: "brainstorm", label: "Brainstorm Ideas", hint: "Ide dan problem statement", emoji: "💡", empty: "Brainstorm ide untuk kompetisiku.", topic: "Brainstorm ide tentang: {topic}" },
-  { intent: "explain", label: "Explain This", hint: "Jelaskan dengan simpel", emoji: "📚", empty: "Aku mau dijelaskan sesuatu. Tanyakan topiknya dengan singkat.", topic: "Jelaskan ini dengan contoh praktis: {topic}" },
-  { intent: "pitch", label: "Prepare My Pitch", hint: "Script dan latihan juri", emoji: "🎤", empty: "Bantu siapkan pitch: kerangka script dan 5 pertanyaan juri yang mungkin muncul.", topic: "Bantu siapkan pitch untuk: {topic}" },
-  { intent: "workload", label: "Analyze My Workload", hint: "Cek beban dan progres", emoji: "📊", empty: "Analisis beban kerjaku, progres seminggu terakhir, dan apa yang perlu dikerjakan berikutnya.", topic: "Analisis beban kerjaku. Fokus: {topic}" },
-  { intent: "decide", label: "Help Me Decide", hint: "Bandingkan pilihan", emoji: "⚖️", empty: "Bantu aku memutuskan task mana yang harus diprioritaskan, beserta trade-off-nya.", topic: "Bantu aku memutuskan: {topic}" },
+  { intent: "plan_day", label: "Rencanakan Hariku", hint: "Susun rencana hari ini", emoji: "🌤️", empty: "Susun rencana hari ini berdasarkan tugas dan tenggatku.", topic: "Susun rencana hari ini. Catatan tambahanku: {topic}" },
+  { intent: "breakdown", label: "Pecah Tugasku", hint: "Pecah jadi langkah kecil", emoji: "🧩", empty: "Pecah tugasku yang paling mendesak jadi langkah-langkah kecil.", topic: "Pecah ini jadi langkah-langkah kecil: {topic}" },
+  { intent: "write", label: "Bantu Aku Menulis", hint: "Proposal, email, pesan tim", emoji: "✍️", empty: "Aku butuh bantuan menulis. Tawarkan opsi yang paling relevan dan tanyakan satu hal yang perlu kamu tahu.", topic: "Bantu aku menulis: {topic}" },
+  { intent: "brainstorm", label: "Cari Ide", hint: "Ide dan rumusan masalah", emoji: "💡", empty: "Cari ide untuk kompetisiku.", topic: "Cari ide tentang: {topic}" },
+  { intent: "explain", label: "Jelaskan Ini", hint: "Jelaskan dengan simpel", emoji: "📚", empty: "Aku mau dijelaskan sesuatu. Tanyakan topiknya dengan singkat.", topic: "Jelaskan ini dengan contoh praktis: {topic}" },
+  { intent: "pitch", label: "Siapkan Pitching", hint: "Naskah dan latihan juri", emoji: "🎤", empty: "Bantu siapkan pitching: kerangka naskah dan 5 pertanyaan juri yang mungkin muncul.", topic: "Bantu siapkan pitching untuk: {topic}" },
+  { intent: "workload", label: "Analisis Bebanku", hint: "Cek beban dan progres", emoji: "📊", empty: "Analisis beban kerjaku, progres seminggu terakhir, dan apa yang perlu dikerjakan berikutnya.", topic: "Analisis beban kerjaku. Fokus: {topic}" },
+  { intent: "decide", label: "Bantu Aku Memutuskan", hint: "Bandingkan pilihan", emoji: "⚖️", empty: "Bantu aku memutuskan tugas mana yang harus diprioritaskan, beserta untung ruginya.", topic: "Bantu aku memutuskan: {topic}" },
 ];
 
 export const aiPreferencesSchema = z

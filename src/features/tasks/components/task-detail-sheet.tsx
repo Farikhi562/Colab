@@ -78,12 +78,12 @@ export function TaskDetailSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="sm:max-w-[560px]">
-        <SheetDescription className="sr-only">Task details and comments</SheetDescription>
+        <SheetDescription className="sr-only">Detail dan komentar tugas</SheetDescription>
         <div className="flex items-center gap-2 border-b px-5 py-3.5 pr-12 text-[13px] font-semibold text-muted-foreground">
           {projectLabel}
           {saving && (
             <span className="ml-auto inline-flex items-center gap-1 text-xs text-primary">
-              <Loader2 className="size-3.5 animate-spin" /> Saving…
+              <Loader2 className="size-3.5 animate-spin" /> Menyimpan…
             </span>
           )}
         </div>
@@ -92,7 +92,7 @@ export function TaskDetailSheet({
           <div className="px-5 pt-5">
             <SheetTitle className="sr-only">{task.title}</SheetTitle>
             <Textarea
-              aria-label="Task title"
+              aria-label="Judul tugas"
               value={title}
               disabled={!editable}
               rows={1}
@@ -125,10 +125,10 @@ export function TaskDetailSheet({
                   {TASK_STATUS_KEYS.map((s) => <option key={s} value={s}>{TASK_STATUS[s].label}</option>)}
                 </NativeSelect>
               </dd>
-              <dt className="flex items-center gap-2 font-medium text-muted-foreground"><Flag className="size-4" /> Priority</dt>
+              <dt className="flex items-center gap-2 font-medium text-muted-foreground"><Flag className="size-4" /> Prioritas</dt>
               <dd>
                 <NativeSelect
-                  aria-label="Priority"
+                  aria-label="Prioritas"
                   value={task.priority}
                   disabled={!editable || saving === "priority"}
                   onChange={(e) => save("priority", { priority: e.target.value })}
@@ -137,23 +137,23 @@ export function TaskDetailSheet({
                   {[...TASK_PRIORITY_KEYS].reverse().map((p) => <option key={p} value={p}>{TASK_PRIORITY[p].label}</option>)}
                 </NativeSelect>
               </dd>
-              <dt className="flex items-center gap-2 font-medium text-muted-foreground"><UserRound className="size-4" /> Assignee</dt>
+              <dt className="flex items-center gap-2 font-medium text-muted-foreground"><UserRound className="size-4" /> Penanggung jawab</dt>
               <dd>
                 <NativeSelect
-                  aria-label="Assignee"
+                  aria-label="Penanggung jawab"
                   value={task.assignee_id ?? "unassigned"}
                   disabled={!editable || saving === "assignee"}
                   onChange={(e) => save("assignee", { assigneeId: e.target.value === "unassigned" ? null : e.target.value })}
                   className="h-9 w-full max-w-[220px]"
                 >
-                  <option value="unassigned">Unassigned</option>
+                  <option value="unassigned">Belum ada PIC</option>
                   {members.map((m) => <option key={m.user_id} value={m.user_id}>{m.profile.full_name || m.profile.email}</option>)}
                 </NativeSelect>
               </dd>
-              <dt className="flex items-center gap-2 font-medium text-muted-foreground"><CalendarDays className="size-4" /> Due date</dt>
+              <dt className="flex items-center gap-2 font-medium text-muted-foreground"><CalendarDays className="size-4" /> Tanggal tenggat</dt>
               <dd>
                 <Input
-                  aria-label="Due date"
+                  aria-label="Tanggal tenggat"
                   type="date"
                   value={task.due_date ?? ""}
                   disabled={!editable || saving === "due"}
@@ -164,22 +164,22 @@ export function TaskDetailSheet({
             </dl>
 
             <div className="mt-6">
-              <label htmlFor="task-desc" className="text-[13px] font-bold">Description</label>
+              <label htmlFor="task-desc" className="text-[13px] font-bold">Deskripsi</label>
               <Textarea
                 id="task-desc"
                 value={description}
                 disabled={!editable}
                 maxLength={5000}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder={editable ? "Add more detail, links, or a checklist…" : "No description"}
+                placeholder={editable ? "Tambahkan detail, tautan, atau daftar periksa…" : "Tanpa deskripsi"}
                 rows={5}
                 className="mt-2"
               />
               {descDirty && editable && (
                 <div className="mt-2 flex justify-end gap-2 animate-fade-up">
-                  <Button size="sm" variant="ghost" onClick={() => setDescription(task.description ?? "")}>Discard</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setDescription(task.description ?? "")}>Buang</Button>
                   <Button size="sm" loading={saving === "description"} onClick={() => save("description", { description: description.trim() || null })}>
-                    Save description
+                    Simpan deskripsi
                   </Button>
                 </div>
               )}
@@ -190,10 +190,10 @@ export function TaskDetailSheet({
             </div>
 
             <p className="mt-4 text-xs text-muted-foreground">
-              Created by <span className="font-semibold text-foreground/80">{creator?.profile.full_name ?? "a former member"}</span> · {formatDateTime(task.created_at)}
+              Dibuat oleh <span className="font-semibold text-foreground/80">{creator?.profile.full_name ?? "mantan anggota"}</span> · {formatDateTime(task.created_at)}
               <br />
-              Last updated {timeAgo(task.updated_at)}
-              {!editable && <span className="mt-1 block text-amber-700">View only — only admins, the creator, or the assignee can edit this task.</span>}
+              Terakhir diubah {timeAgo(task.updated_at)}
+              {!editable && <span className="mt-1 block text-amber-700">Hanya lihat — hanya admin, pembuat, atau penanggung jawab yang bisa mengubah tugas ini.</span>}
             </p>
           </div>
 
@@ -203,7 +203,7 @@ export function TaskDetailSheet({
         {deletable && (
           <div className="flex justify-end border-t px-5 py-3">
             <Button variant="destructive-ghost" size="sm" onClick={() => setConfirmDelete(true)}>
-              <Trash2 /> Delete task
+              <Trash2 /> Hapus tugas
             </Button>
           </div>
         )}
@@ -211,9 +211,9 @@ export function TaskDetailSheet({
         <ConfirmDialog
           open={confirmDelete}
           onOpenChange={setConfirmDelete}
-          title="Delete this task?"
-          description={`"${task.title}" and its comments will be permanently deleted.`}
-          confirmLabel="Delete task"
+          title="Hapus tugas ini?"
+          description={`"${task.title}" beserta komentarnya akan dihapus permanen.`}
+          confirmLabel="Hapus tugas"
           destructive
           onConfirm={async () => {
             const res = await deleteTaskAction(workspaceId, task.id);
@@ -221,7 +221,7 @@ export function TaskDetailSheet({
               toast.error(res.error);
               return;
             }
-            toast.success("Task deleted");
+            toast.success("Tugas dihapus");
             setConfirmDelete(false);
             onOpenChange(false);
             onDeleted(task.id);
@@ -291,9 +291,9 @@ function CommentsSection({
   }
 
   return (
-    <section className="mt-6 border-t bg-muted/30 px-5 py-5" aria-label="Comments">
+    <section className="mt-6 border-t bg-muted/30 px-5 py-5" aria-label="Komentar">
       <h3 className="text-[13px] font-bold">
-        Discussion {comments && comments.length > 0 && <span className="text-muted-foreground">· {comments.length}</span>}
+        Diskusi {comments && comments.length > 0 && <span className="text-muted-foreground">· {comments.length}</span>}
       </h3>
       <div className="mt-3 flex flex-col gap-3">
         {comments === null && !loadError && (
@@ -304,25 +304,25 @@ function CommentsSection({
         )}
         {loadError && (
           <p className="text-sm text-destructive">
-            Couldn&apos;t load comments. <button className="font-semibold underline" onClick={load}>Retry</button>
+            Gagal memuat komentar. <button className="font-semibold underline" onClick={load}>Coba lagi</button>
           </p>
         )}
-        {comments?.length === 0 && <p className="text-sm text-muted-foreground">No comments yet. Start the discussion 💬</p>}
+        {comments?.length === 0 && <p className="text-sm text-muted-foreground">Belum ada komentar. Mulai diskusinya 💬</p>}
         {comments?.map((c) => {
           const author = c.author_id ? members.get(c.author_id) : undefined;
           const canDelete = c.author_id === currentUserId || role === "owner" || role === "admin";
           return (
             <div key={c.id} className="group flex gap-2.5 animate-fade-up">
-              <UserAvatar name={author?.profile.full_name ?? "Former member"} src={author?.profile.avatar_url} seed={c.author_id ?? "x"} size="sm" />
+              <UserAvatar name={author?.profile.full_name ?? "Mantan anggota"} src={author?.profile.avatar_url} seed={c.author_id ?? "x"} size="sm" />
               <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm border bg-card px-3 py-2">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-[13px] font-bold">{author?.profile.full_name ?? "Former member"}</span>
+                  <span className="text-[13px] font-bold">{author?.profile.full_name ?? "Mantan anggota"}</span>
                   <span className="text-xs text-muted-foreground">{timeAgo(c.created_at)}</span>
                   {canDelete && (
                     <button
                       onClick={() => remove(c.id)}
                       className="ml-auto rounded p-0.5 text-muted-foreground opacity-0 transition hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100"
-                      aria-label="Delete comment"
+                      aria-label="Hapus komentar"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -337,7 +337,7 @@ function CommentsSection({
       <form onSubmit={send} className="mt-4 flex items-end gap-2">
         <div className="flex min-h-[44px] flex-1 rounded-lg border border-input bg-card px-3 py-2 focus-within:border-primary focus-within:shadow-ring">
           <MentionTextarea
-            aria-label="Write a comment"
+            aria-label="Tulis komentar"
             value={body}
             onValueChange={setBody}
             members={memberList}
@@ -346,13 +346,13 @@ function CommentsSection({
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send();
             }}
-            placeholder="Write a comment… @ to mention  (Ctrl/⌘ + Enter)"
+            placeholder="Tulis komentar… @ untuk menyebut (Ctrl/⌘ + Enter)"
             maxLength={2000}
             maxRows={6}
             className="text-sm"
           />
         </div>
-        <Button type="submit" size="icon" loading={sending} disabled={!body.trim()} aria-label="Send comment">
+        <Button type="submit" size="icon" loading={sending} disabled={!body.trim()} aria-label="Kirim komentar">
           {!sending && <Send />}
         </Button>
       </form>

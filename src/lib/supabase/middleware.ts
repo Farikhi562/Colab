@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/register", "/auth", "/invite", "/forgot-password", "/api/cron"];
+const PUBLIC_PATHS = ["/login", "/register", "/auth", "/invite", "/forgot-password", "/api/cron", "/panduan"];
 const AUTH_ONLY_PATHS = ["/login", "/register", "/forgot-password"];
 
 function isPublic(pathname: string) {

@@ -1,4 +1,5 @@
 import { differenceInCalendarDays, format, formatDistanceToNowStrict, parseISO } from "date-fns";
+import "./date-locale";
 import { env } from "./env";
 
 /** Today's date (YYYY-MM-DD) in the app timezone. */
@@ -23,11 +24,11 @@ export function isOverdue(dateOnly: string | null, status: string, today = today
 
 export function dueLabel(dateOnly: string, today = todayISO()) {
   const d = daysUntil(dateOnly, today);
-  if (d === 0) return "Today";
-  if (d === 1) return "Tomorrow";
-  if (d === -1) return "Yesterday";
-  if (d < 0) return `${Math.abs(d)}d overdue`;
-  if (d <= 6) return `In ${d} days`;
+  if (d === 0) return "Hari ini";
+  if (d === 1) return "Besok";
+  if (d === -1) return "Kemarin";
+  if (d < 0) return `Terlambat ${Math.abs(d)} hari`;
+  if (d <= 6) return `${d} hari lagi`;
   return format(parseDateOnly(dateOnly), "d MMM");
 }
 
@@ -38,7 +39,7 @@ export function formatDate(value: string | null | undefined, pattern = "d MMM yy
 
 export function formatDateTime(value: string | null | undefined) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat("id-ID", {
     timeZone: env.timeZone,
     day: "numeric",
     month: "short",
@@ -74,7 +75,7 @@ export function fromDateTimeLocal(value: string | null | undefined, timeZone = e
   const asUtc = new Date(`${value}:00Z`);
   if (Number.isNaN(asUtc.getTime())) return null;
   // Find the offset of the timezone at that instant and correct for it.
-  const tzParts = new Intl.DateTimeFormat("en-US", {
+  const tzParts = new Intl.DateTimeFormat("en-GB", {
     timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
   }).formatToParts(asUtc);
   const g = (t: string) => Number(tzParts.find((p) => p.type === t)?.value ?? 0);

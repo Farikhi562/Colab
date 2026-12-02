@@ -30,13 +30,13 @@ export function ChannelDialog({
     if (channel) {
       const res = await updateChannelAction(workspaceId, channel.id, values);
       if (!res.ok) return void toast.error(res.error);
-      toast.success("Channel updated");
+      toast.success("Kanal diperbarui");
       onOpenChange(false);
       router.refresh();
     } else {
       const res = await createChannelAction(workspaceId, values);
       if (!res.ok) return void toast.error(res.error);
-      toast.success(res.message ?? "Channel created");
+      toast.success(res.message ?? "Kanal dibuat");
       onOpenChange(false);
       router.push(`/w/${workspaceId}/chat/${res.data.id}`);
     }
@@ -47,23 +47,23 @@ export function ChannelDialog({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader>
-            <DialogTitle>{channel ? "Edit channel" : "New channel"}</DialogTitle>
-            <DialogDescription>Channels are visible to everyone in this workspace.</DialogDescription>
+            <DialogTitle>{channel ? "Ubah kanal" : "Kanal baru"}</DialogTitle>
+            <DialogDescription>Kanal terlihat oleh semua orang di ruang kerja ini.</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
-            <Field label="Name" htmlFor="ch-name" error={errors.name?.message} hint={nameLocked ? "Default channels can't be renamed." : "Lowercase, numbers and dashes, e.g. ui-ux"}>
+            <Field label="Nama" htmlFor="ch-name" error={errors.name?.message} hint={nameLocked ? "Kanal bawaan tidak bisa diganti namanya." : "Huruf kecil, angka, dan tanda hubung, mis. ui-ux"}>
               <div className="relative">
                 <Hash className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input id="ch-name" className="pl-9" autoFocus={!channel} disabled={nameLocked} placeholder="brainstorming" aria-invalid={!!errors.name} {...form.register("name")} />
               </div>
             </Field>
-            <Field label="Description" htmlFor="ch-desc" optional error={errors.description?.message}>
-              <Textarea id="ch-desc" rows={2} placeholder="What's this channel about?" {...form.register("description")} />
+            <Field label="Deskripsi" htmlFor="ch-desc" optional error={errors.description?.message}>
+              <Textarea id="ch-desc" rows={2} placeholder="Kanal ini untuk bahas apa?" {...form.register("description")} />
             </Field>
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-            <Button type="submit" loading={isSubmitting}>{channel ? "Save" : "Create channel"}</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Batal</Button>
+            <Button type="submit" loading={isSubmitting}>{channel ? "Simpan" : "Buat kanal"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

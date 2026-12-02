@@ -15,9 +15,6 @@ export interface AiUsage {
   resetsOn: string;
 }
 
-/** The ai_credits migration has not been applied to this database yet. */
-const notInstalled = (error: RpcError) => error?.code === "PGRST202" || error?.code === "42883";
-
 export async function getAiUsage(client: Rpc, workspaceId: string): Promise<AiUsage | null> {
   const { data, error } = await client.rpc("get_ai_usage", { _workspace_id: workspaceId });
   if (error || !data) return null;
@@ -25,9 +22,22 @@ export async function getAiUsage(client: Rpc, workspaceId: string): Promise<AiUs
   return { plan: planOf(row.plan).id, limit: row.limit, used: row.used, remaining: Math.max(0, row.limit - row.used), resetsOn: row.resets_on };
 }
 
+export interface WorkspacePlan {
+  plan: PlanId;
+  lifetime: boolean;
+  storageBytes: number;
+}
+
+/** The effective plan, decided by the database. Falls back to the free plan. */
+export async function getWorkspacePlan(client: Rpc, workspaceId: string): Promise<WorkspacePlan> {
+  const { data } = await client.rpc("get_workspace_plan", { _workspace_id: workspaceId });
+  const row = data as { plan: string; lifetime: boolean; storage_bytes: number } | null;
+  return { plan: planOf(row?.plan).id, lifetime: Boolean(row?.lifetime), storageBytes: Number(row?.storage_bytes ?? 0) };
+}
+
 export type Outcome<T> = { ok: true; data: T } | { ok: false; error: string };
 
-export const EXHAUSTED = "Kredit AI workspace bulan ini sudah habis. Kredit terisi lagi di awal bulan depan ya.";
+export const EXHAUSTED = "Kredit AI ruang kerja bulan ini sudah habis. Terisi lagi awal bulan depan. Paket berbayar segera hadir.";
 
 /**
  * Runs one provider request under a credit. The credit is kept only when `run`
@@ -40,8 +50,6 @@ export async function withAiCredit<T>(
   run: () => Promise<Outcome<T>>,
 ): Promise<Outcome<T>> {
   const { data, error } = await client.rpc("reserve_ai_credit", { _workspace_id: workspaceId, _request_key: requestKey });
-  // Before the migration there is no credit pool; the per-user rate limit still applies.
-  if (notInstalled(error)) return run();
   const reservation = data as { status?: string; id?: string } | null;
   if (error || !reservation) return { ok: false, error: "Kredit AI belum bisa diperiksa. Coba lagi ya." };
   if (reservation.status === "exhausted") return { ok: false, error: EXHAUSTED };

@@ -45,7 +45,7 @@ export function TaskFormDialog({
       return;
     }
     onCreated?.(res.data);
-    toast.success("Task created");
+    toast.success("Tugas dibuat");
     if (keepOpen) form.reset({ ...defaults, status: values.status, assigneeId: values.assigneeId ?? "unassigned" });
     else onOpenChange(false);
   };
@@ -55,27 +55,27 @@ export function TaskFormDialog({
       <DialogContent className="sm:max-w-xl">
         <form onSubmit={form.handleSubmit((v) => submit(v, false))} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader>
-            <DialogTitle>New task</DialogTitle>
-            <DialogDescription>Break the work into something one person can finish.</DialogDescription>
+            <DialogTitle>Tugas baru</DialogTitle>
+            <DialogDescription>Pecah pekerjaan jadi sesuatu yang bisa diselesaikan satu orang.</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
-            <Field label="Title" htmlFor="t-title" error={errors.title?.message}>
-              <Input id="t-title" placeholder="e.g. Draft the problem statement" autoFocus aria-invalid={!!errors.title} {...form.register("title")} />
+            <Field label="Judul" htmlFor="t-title" error={errors.title?.message}>
+              <Input id="t-title" placeholder="mis. Susun rumusan masalah" autoFocus aria-invalid={!!errors.title} {...form.register("title")} />
             </Field>
-            <Field label="Description" htmlFor="t-desc" optional error={errors.description?.message}>
-              <Textarea id="t-desc" rows={3} placeholder="Add context, links, or acceptance criteria" {...form.register("description")} />
+            <Field label="Deskripsi" htmlFor="t-desc" optional error={errors.description?.message}>
+              <Textarea id="t-desc" rows={3} placeholder="Tambahkan konteks, tautan, atau kriteria selesai" {...form.register("description")} />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Assignee" htmlFor="t-assignee">
+              <Field label="Penanggung jawab" htmlFor="t-assignee">
                 <NativeSelect id="t-assignee" {...form.register("assigneeId")}>
-                  <option value="unassigned">Unassigned</option>
+                  <option value="unassigned">Belum ada PIC</option>
                   {members.map((m) => <option key={m.user_id} value={m.user_id}>{m.profile.full_name || m.profile.email}</option>)}
                 </NativeSelect>
               </Field>
-              <Field label="Due date" htmlFor="t-due" optional error={errors.dueDate?.message}>
+              <Field label="Tanggal tenggat" htmlFor="t-due" optional error={errors.dueDate?.message}>
                 <Input id="t-due" type="date" {...form.register("dueDate")} />
               </Field>
-              <Field label="Priority" htmlFor="t-priority">
+              <Field label="Prioritas" htmlFor="t-priority">
                 <NativeSelect id="t-priority" {...form.register("priority")}>
                   {[...TASK_PRIORITY_KEYS].reverse().map((p) => <option key={p} value={p}>{TASK_PRIORITY[p].label}</option>)}
                 </NativeSelect>
@@ -89,10 +89,10 @@ export function TaskFormDialog({
           </DialogBody>
           <DialogFooter>
             <Button type="button" variant="ghost" className="sm:mr-auto" disabled={isSubmitting} onClick={form.handleSubmit((v) => submit(v, true))}>
-              Create & add another
+              Buat & tambah lagi
             </Button>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-            <Button type="submit" loading={isSubmitting}>Create task</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Batal</Button>
+            <Button type="submit" loading={isSubmitting}>Buat tugas</Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -35,9 +35,9 @@ export default async function MissionControlPage({
   if (!projectId) {
     return (
       <PageContainer>
-        <PageHeader title="AI Mission Control" description="Buat project dulu, baru kita analisis bareng." />
+        <PageHeader title="AI Mission Control" description="Buat proyek dulu, baru kita analisis bareng." />
         <Button asChild>
-          <Link href={`/w/${workspaceId}/projects?new=1`}>Buat project</Link>
+          <Link href={`/w/${workspaceId}/projects?new=1`}>Buat proyek</Link>
         </Button>
       </PageContainer>
     );
@@ -51,9 +51,9 @@ export default async function MissionControlPage({
   return (
     <PageContainer>
       <PageHeader
-        eyebrow="Chief of staff timmu ✨"
+        eyebrow="Kepala staf timmu ✨"
         title="AI Mission Control"
-        description="Tanya kondisi project, temukan blocker, dan ubah saran jadi task."
+        description="Tanya kondisi proyek, temukan hambatan, dan ubah saran jadi tugas."
         actions={<ProjectPicker workspaceId={workspaceId} value={projectId} projects={options.map((p) => ({ id: p.id, name: p.name }))} />}
       />
       <div className="mb-5">

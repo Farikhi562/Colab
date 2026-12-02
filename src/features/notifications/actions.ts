@@ -8,7 +8,7 @@ import type { ActionResult } from "@/lib/types";
 import { uuid } from "@/lib/validation";
 
 export async function markNotificationReadAction(id: string): Promise<ActionResult> {
-  if (!uuid.safeParse(id).success) return fail("Invalid notification");
+  if (!uuid.safeParse(id).success) return fail("Notifikasi tidak valid");
   const supabase = await createClient();
   // RLS restricts this to the caller's own notifications.
   const { error } = await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id).is("read_at", null);

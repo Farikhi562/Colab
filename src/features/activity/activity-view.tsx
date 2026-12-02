@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { format, isToday, isYesterday, parseISO } from "date-fns";
+import "@/lib/date-locale";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { createClient } from "@/lib/supabase/client";
@@ -14,8 +15,8 @@ const COLUMNS = "id, workspace_id, project_id, actor_id, action, entity_type, en
 
 function dayLabel(iso: string) {
   const d = parseISO(iso);
-  if (isToday(d)) return "Today";
-  if (isYesterday(d)) return "Yesterday";
+  if (isToday(d)) return "Hari ini";
+  if (isYesterday(d)) return "Kemarin";
   return format(d, "EEEE, d MMMM");
 }
 
@@ -70,36 +71,36 @@ export function ActivityView({ workspaceId, members, projects }: { workspaceId: 
     <div>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Segmented
-          ariaLabel="Filter activity"
+          ariaLabel="Saring aktivitas"
           value={filter}
           onChange={setFilter}
           options={[
-            { value: "all", label: "All" },
-            { value: "project", label: "Projects" },
-            { value: "task", label: "Tasks" },
-            { value: "member", label: "Members" },
-            { value: "discussion", label: "Discussion" },
+            { value: "all", label: "Semua" },
+            { value: "project", label: "Proyek" },
+            { value: "task", label: "Tugas" },
+            { value: "member", label: "Anggota" },
+            { value: "discussion", label: "Diskusi" },
           ]}
         />
         <select
           value={projectId}
           onChange={(e) => setProjectId(e.target.value)}
-          aria-label="Filter by project"
+          aria-label="Saring per proyek"
           className="h-9 rounded-lg border border-input bg-card px-3 text-sm font-medium sm:ml-auto"
         >
-          <option value="all">All projects</option>
+          <option value="all">Semua proyek</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.icon} {p.name}</option>)}
         </select>
       </div>
 
       {error ? (
         <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">
-          Couldn&apos;t load activity. <button className="font-semibold text-primary underline" onClick={() => load()}>Retry</button>
+          Gagal memuat aktivitas. <button className="font-semibold text-primary underline" onClick={() => load()}>Coba lagi</button>
         </p>
       ) : items === null ? (
         <div className="flex flex-col gap-2">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-12 animate-pulse rounded-xl bg-muted" />)}</div>
       ) : items.length === 0 ? (
-        <ActivityFeed items={[]} members={members} emptyText="Nothing here yet. Activity is recorded automatically as your team works." />
+        <ActivityFeed items={[]} members={members} emptyText="Belum ada apa-apa. Aktivitas tercatat otomatis saat timmu bekerja." />
       ) : (
         <div className="flex flex-col gap-5">
           {groups.map((g) => (
@@ -110,7 +111,7 @@ export function ActivityView({ workspaceId, members, projects }: { workspaceId: 
           ))}
           {hasMore && (
             <div className="flex justify-center">
-              <Button variant="ghost" loading={loading} onClick={() => load(items.at(-1)?.created_at)}>Load older activity</Button>
+              <Button variant="ghost" loading={loading} onClick={() => load(items.at(-1)?.created_at)}>Muat aktivitas lama</Button>
             </div>
           )}
         </div>

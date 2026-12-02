@@ -66,11 +66,11 @@ export function MilestoneTimeline({ workspaceId, projectId, milestones: initial,
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          <span className="font-bold text-foreground">{completed}</span> of {items.length} milestones reached
+          <span className="font-bold text-foreground">{completed}</span> dari {items.length} milestone tercapai
         </p>
         {canManage && (
           <Button onClick={() => setEditing("new")}>
-            <Plus /> Add milestone
+            <Plus /> Tambah milestone
           </Button>
         )}
       </div>
@@ -79,8 +79,8 @@ export function MilestoneTimeline({ workspaceId, projectId, milestones: initial,
         <EmptyState
           emoji="🗺️"
           title="Belum ada milestone"
-          description={canManage ? "Map out the big checkpoints: registration, proposal, prototype, final submission." : "Your admins haven't added milestones yet."}
-          action={canManage && <Button onClick={() => setEditing("new")}><Plus /> Add first milestone</Button>}
+          description={canManage ? "Petakan titik penting: pendaftaran, proposal, prototipe, pengumpulan akhir." : "Admin belum menambahkan milestone."}
+          action={canManage && <Button onClick={() => setEditing("new")}><Plus /> Tambah milestone pertama</Button>}
         />
       ) : (
         <ol className="relative">
@@ -100,7 +100,7 @@ export function MilestoneTimeline({ workspaceId, projectId, milestones: initial,
                     done ? "border-emerald-500 bg-emerald-500 text-white" : m.status === "in_progress" ? "border-primary bg-primary-soft text-primary" : "border-[#d9d5e8] bg-card text-muted-foreground",
                     canManage && !done && "hover:border-emerald-400 hover:text-emerald-500",
                   )}
-                  aria-label={done ? `Mark ${m.title} as not completed` : `Mark ${m.title} as completed`}
+                  aria-label={done ? `Tandai ${m.title} belum selesai` : `Tandai ${m.title} selesai`}
                   aria-pressed={done}
                 >
                   {done ? <Check className="size-4" strokeWidth={3} /> : <Flag className="size-4" />}
@@ -114,7 +114,7 @@ export function MilestoneTimeline({ workspaceId, projectId, milestones: initial,
                         <Badge className={MILESTONE_STATUS[m.status].className}>{MILESTONE_STATUS[m.status].label}</Badge>
                         {m.due_date && (
                           <span className={cn("text-xs font-semibold", overdue ? "text-rose-600" : "text-muted-foreground")}>
-                            {overdue ? "Overdue · " : "Due "}{formatDate(m.due_date, "EEE, d MMM yyyy")}
+                            {overdue ? "Terlambat ·" : "Tenggat"}{formatDate(m.due_date, "EEE, d MMM yyyy")}
                           </span>
                         )}
                       </div>
@@ -122,14 +122,14 @@ export function MilestoneTimeline({ workspaceId, projectId, milestones: initial,
                     {canManage && (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${m.title}`}><MoreHorizontal /></Button>
+                          <Button variant="ghost" size="icon-sm" aria-label={`Aksi untuk ${m.title}`}><MoreHorizontal /></Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem onSelect={() => setEditing(m)}><Pencil /> Edit</DropdownMenuItem>
-                          <DropdownMenuItem disabled={i === 0} onSelect={() => move(i, -1)}><ArrowUp /> Move up</DropdownMenuItem>
-                          <DropdownMenuItem disabled={isLast} onSelect={() => move(i, 1)}><ArrowDown /> Move down</DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => setEditing(m)}><Pencil /> Ubah</DropdownMenuItem>
+                          <DropdownMenuItem disabled={i === 0} onSelect={() => move(i, -1)}><ArrowUp /> Naikkan</DropdownMenuItem>
+                          <DropdownMenuItem disabled={isLast} onSelect={() => move(i, 1)}><ArrowDown /> Turunkan</DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem destructive onSelect={() => setDeleting(m)}><Trash2 /> Delete</DropdownMenuItem>
+                          <DropdownMenuItem destructive onSelect={() => setDeleting(m)}><Trash2 /> Hapus</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     )}
@@ -152,16 +152,16 @@ export function MilestoneTimeline({ workspaceId, projectId, milestones: initial,
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(o) => !o && setDeleting(null)}
-        title="Delete milestone?"
-        description={deleting ? `"${deleting.title}" will be removed from the timeline.` : undefined}
-        confirmLabel="Delete"
+        title="Hapus milestone?"
+        description={deleting ? `"${deleting.title}" akan dihapus dari linimasa.` : undefined}
+        confirmLabel="Hapus"
         destructive
         onConfirm={async () => {
           if (!deleting) return;
           const res = await deleteMilestoneAction(workspaceId, projectId, deleting.id);
           if (!res.ok) return void toast.error(res.error);
           setItems((xs) => xs.filter((x) => x.id !== deleting.id));
-          toast.success("Milestone deleted");
+          toast.success("Milestone dihapus");
           setDeleting(null);
         }}
       />
@@ -188,7 +188,7 @@ function MilestoneDialog({
       ? await updateMilestoneAction(workspaceId, projectId, milestone.id, values)
       : await createMilestoneAction(workspaceId, projectId, values);
     if (!res.ok) return void toast.error(res.error);
-    toast.success(res.message ?? "Saved");
+    toast.success(res.message ?? "Tersimpan");
     onOpenChange(false);
   });
 
@@ -197,12 +197,12 @@ function MilestoneDialog({
       <DialogContent>
         <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader>
-            <DialogTitle>{milestone ? "Edit milestone" : "New milestone"}</DialogTitle>
-            <DialogDescription>Milestones are the big checkpoints of your competition journey.</DialogDescription>
+            <DialogTitle>{milestone ? "Ubah milestone" : "Milestone baru"}</DialogTitle>
+            <DialogDescription>Milestone adalah titik penting perjalanan kompetisimu.</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
-            <Field label="Title" htmlFor="m-title" error={errors.title?.message}>
-              <Input id="m-title" autoFocus placeholder="Proposal finalized" aria-invalid={!!errors.title} {...form.register("title")} />
+            <Field label="Judul" htmlFor="m-title" error={errors.title?.message}>
+              <Input id="m-title" autoFocus placeholder="Proposal rampung" aria-invalid={!!errors.title} {...form.register("title")} />
             </Field>
             {!milestone && suggestions.length > 0 && (
               <div className="-mt-2 flex flex-wrap gap-1.5">
@@ -213,11 +213,11 @@ function MilestoneDialog({
                 ))}
               </div>
             )}
-            <Field label="Description" htmlFor="m-desc" optional error={errors.description?.message}>
+            <Field label="Deskripsi" htmlFor="m-desc" optional error={errors.description?.message}>
               <Textarea id="m-desc" rows={2} {...form.register("description")} />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Due date" htmlFor="m-due" optional error={errors.dueDate?.message}>
+              <Field label="Tanggal tenggat" htmlFor="m-due" optional error={errors.dueDate?.message}>
                 <Input id="m-due" type="date" {...form.register("dueDate")} />
               </Field>
               <Field label="Status" htmlFor="m-status">
@@ -228,8 +228,8 @@ function MilestoneDialog({
             </div>
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-            <Button type="submit" loading={isSubmitting}>{milestone ? "Save" : "Add milestone"}</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Batal</Button>
+            <Button type="submit" loading={isSubmitting}>{milestone ? "Simpan" : "Tambah milestone"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

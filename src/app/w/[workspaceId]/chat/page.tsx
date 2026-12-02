@@ -9,7 +9,7 @@ export default async function ChatIndex({ params }: { params: Promise<{ workspac
   if (target) redirect(`/w/${workspaceId}/chat/${target.id}`);
   return (
     <div className="grid flex-1 place-items-center p-6">
-      <EmptyState emoji="💬" title="No channels yet" description="Run the P02 migration to create #general for this workspace." />
+      <EmptyState emoji="💬" title="Belum ada kanal" description="Jalankan migrasi P02 untuk membuat #general di ruang kerja ini." />
     </div>
   );
 }

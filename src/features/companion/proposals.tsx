@@ -55,11 +55,11 @@ export function ProposalList({
         }
       }
     } catch {
-      toast.error("Koneksi bermasalah. Cek Task Board dulu sebelum coba lagi.");
+      toast.error("Koneksi bermasalah. Cek Papan Tugas dulu sebelum coba lagi.");
     }
     setSaving(false);
     if (done.length) {
-      toast.success(`${done.length} task masuk ke Kanban 🎉`);
+      toast.success(`${done.length} tugas masuk ke Kanban 🎉`);
       onChange(drafts.filter((d) => !done.includes(d.key)));
       onCreated();
     }
@@ -68,21 +68,21 @@ export function ProposalList({
   if (!drafts.length) return null;
   return (
     <div className="mt-3 flex flex-col gap-3 rounded-2xl border border-primary/30 bg-card p-3">
-      <p className="text-xs font-semibold text-muted-foreground">Usulan task. Edit dulu; hanya yang kamu setujui yang dibuat.</p>
+      <p className="text-xs font-semibold text-muted-foreground">Usulan tugas. Ubah dulu; hanya yang kamu setujui yang dibuat.</p>
       {drafts.map((d) => (
         <div key={d.key} className={cn("rounded-xl border p-3", !d.selected && "opacity-60")}>
           <div className="flex items-center gap-2">
             <input type="checkbox" className="size-4 shrink-0 accent-primary" checked={d.selected} disabled={saving} aria-label={`Pilih ${d.title}`} onChange={(e) => update(d.key, { selected: e.target.checked })} />
-            <Input aria-label="Judul task" value={d.title} maxLength={200} disabled={saving} onChange={(e) => update(d.key, { title: e.target.value })} />
+            <Input aria-label="Judul tugas" value={d.title} maxLength={200} disabled={saving} onChange={(e) => update(d.key, { title: e.target.value })} />
             <Button type="button" variant="ghost" size="icon-sm" disabled={saving} aria-label="Tolak usulan" onClick={() => onChange(drafts.filter((x) => x.key !== d.key))}>
               <X />
             </Button>
           </div>
-          <Textarea aria-label="Deskripsi task" className="mt-2 min-h-[56px]" value={d.description} maxLength={1000} disabled={saving} onChange={(e) => update(d.key, { description: e.target.value })} />
+          <Textarea aria-label="Deskripsi tugas" className="mt-2 min-h-[56px]" value={d.description} maxLength={1000} disabled={saving} onChange={(e) => update(d.key, { description: e.target.value })} />
           <div className={cn("mt-2 grid gap-2", fixedProject ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
             {!fixedProject && (
-              <NativeSelect aria-label="Project" value={d.projectId ?? ""} disabled={saving} onChange={(e) => update(d.key, { projectId: e.target.value || null })}>
-                <option value="">Pilih project…</option>
+              <NativeSelect aria-label="Proyek" value={d.projectId ?? ""} disabled={saving} onChange={(e) => update(d.key, { projectId: e.target.value || null })}>
+                <option value="">Pilih proyek…</option>
                 {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </NativeSelect>
             )}
@@ -98,9 +98,9 @@ export function ProposalList({
         </div>
       ))}
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {selected.some((d) => !d.projectId) && <span className="mr-auto text-xs text-amber-600">Pilih project untuk tiap task yang dicentang.</span>}
+        {selected.some((d) => !d.projectId) && <span className="mr-auto text-xs text-amber-600">Pilih proyek untuk tiap tugas yang dicentang.</span>}
         <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={() => onChange([])}>Tolak semua</Button>
-        <Button type="button" size="sm" loading={saving} disabled={!ready} onClick={approve}>Setujui & buat {selected.length} task</Button>
+        <Button type="button" size="sm" loading={saving} disabled={!ready} onClick={approve}>Setujui & buat {selected.length} tugas</Button>
       </div>
     </div>
   );

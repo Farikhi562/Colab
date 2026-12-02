@@ -8,7 +8,7 @@ import { getCalendarEvents } from "@/lib/data/calendar";
 import { getProjectOr404 } from "@/lib/data/projects";
 import { getWorkspaceOr404 } from "@/lib/data/workspaces";
 
-export const metadata: Metadata = { title: "Calendar" };
+export const metadata: Metadata = { title: "Kalender" };
 
 export default async function ProjectCalendarPage({
   params, searchParams,

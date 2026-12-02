@@ -8,10 +8,10 @@ import type { AccountPreferences } from "@/lib/types";
 import { updateAccountPreferencesAction } from "./actions";
 
 const ITEMS = [
-  ["taskAssignments", "Task baru ditugaskan ke saya"], ["taskMentions", "Saya disebut di komentar task"],
-  ["messageMentions", "Saya disebut di chat"], ["taskComments", "Komentar baru di task saya"],
-  ["projectActivity", "Perubahan status task di workspace"], ["deadlineReminders", "Pengingat deadline task dan project"],
-  ["milestoneReminders", "Pengingat deadline milestone"],
+  ["taskAssignments", "Tugas baru ditugaskan ke saya"], ["taskMentions", "Saya disebut di komentar tugas"],
+  ["messageMentions", "Saya disebut di chat"], ["taskComments", "Komentar baru di tugas saya"],
+  ["projectActivity", "Perubahan status tugas di ruang kerja"], ["deadlineReminders", "Pengingat tenggat tugas dan proyek"],
+  ["milestoneReminders", "Pengingat tenggat milestone"],
 ] as const;
 
 export function AccountPreferencesForm({ initial }: { initial: AccountPreferences }) {

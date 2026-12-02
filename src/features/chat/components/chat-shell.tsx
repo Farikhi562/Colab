@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { format, parseISO } from "date-fns";
+import "@/lib/date-locale";
 import { FolderKanban, Hash, Megaphone, Plus, Search } from "lucide-react";
 import { UserAvatar } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -66,12 +67,12 @@ export function ChatShell({ workspaceId, workspaceName, channels, projectNames, 
   return (
     <ChatContext.Provider value={{ openSearch: () => setSearchOpen(true), openChannels: () => setMobileList(true) }}>
       <div className="flex h-[calc(100dvh-3.5rem)] min-h-0 md:h-dvh">
-        <aside className="hidden w-[248px] shrink-0 border-r bg-card/40 lg:block" aria-label="Channels">{list}</aside>
+        <aside className="hidden w-[248px] shrink-0 border-r bg-card/40 lg:block" aria-label="Kanal">{list}</aside>
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>
       </div>
       <Sheet open={mobileList} onOpenChange={setMobileList}>
         <SheetContent side="left" className="p-0" aria-describedby={undefined} hideClose>
-          <SheetTitle className="sr-only">Channels</SheetTitle>
+          <SheetTitle className="sr-only">Kanal</SheetTitle>
           {list}
         </SheetContent>
       </Sheet>
@@ -128,21 +129,21 @@ function ChannelList({
     <div className="flex h-full flex-col">
       <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Team chat</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Obrolan tim</p>
           <p className="truncate text-sm font-bold">{workspaceName}</p>
         </div>
-        <Tooltip content="Search (Ctrl+Shift+F)">
-          <button onClick={onSearch} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Search messages">
+        <Tooltip content="Cari (Ctrl+Shift+F)">
+          <button onClick={onSearch} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Cari pesan">
             <Search className="size-4" />
           </button>
         </Tooltip>
       </div>
-      <nav className="scrollbar-thin flex-1 overflow-y-auto p-3" aria-label="Channel list">
+      <nav className="scrollbar-thin flex-1 overflow-y-auto p-3" aria-label="Daftar kanal">
         <div className="mb-1.5 flex items-center justify-between px-2.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Channels</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Kanal</span>
           {canManage && (
-            <Tooltip content="New channel">
-              <button onClick={onCreate} className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="New channel">
+            <Tooltip content="Kanal baru">
+              <button onClick={onCreate} className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Kanal baru">
                 <Plus className="size-3.5" />
               </button>
             </Tooltip>
@@ -151,11 +152,11 @@ function ChannelList({
         <div className="flex flex-col gap-0.5">{workspaceChannels.map(item)}</div>
         <div className="mt-5 mb-1.5 flex items-center gap-1.5 px-2.5">
           <FolderKanban className="size-3.5 text-muted-foreground/80" />
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Project channels</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Kanal proyek</span>
         </div>
         <div className="flex flex-col gap-0.5">
           {projectChannels.length === 0 ? (
-            <p className="px-2.5 text-[13px] text-muted-foreground">Created automatically for each project.</p>
+            <p className="px-2.5 text-[13px] text-muted-foreground">Dibuat otomatis untuk setiap proyek.</p>
           ) : (
             projectChannels.map(item)
           )}
@@ -217,40 +218,40 @@ function SearchDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl" aria-describedby="search-desc">
-        <DialogTitle className="sr-only">Search messages</DialogTitle>
-        <DialogDescription id="search-desc" className="sr-only">Search messages in this workspace</DialogDescription>
+        <DialogTitle className="sr-only">Cari pesan</DialogTitle>
+        <DialogDescription id="search-desc" className="sr-only">Cari pesan di ruang kerja ini</DialogDescription>
         <div className="flex items-center gap-2 border-b px-4 py-3 pr-12">
           <Search className="size-4 text-muted-foreground" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search messages…"
-            aria-label="Search messages"
+            placeholder="Cari pesan…"
+            aria-label="Cari pesan"
             className="h-9 flex-1 bg-transparent text-[15px] outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
           />
         </div>
         {current && (
           <div className="border-b px-4 py-2">
             <Segmented
-              ariaLabel="Search scope"
+              ariaLabel="Cakupan pencarian"
               value={scope}
               onChange={setScope}
-              options={[{ value: "all", label: "All channels" }, { value: "channel", label: `#${current.name}` }]}
+              options={[{ value: "all", label: "Semua kanal" }, { value: "channel", label: `#${current.name}` }]}
             />
           </div>
         )}
         <div className="scrollbar-thin max-h-[60dvh] min-h-[180px] overflow-y-auto p-2">
           {query.trim().length < 2 ? (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">Type at least 2 characters to search 🔎</p>
+            <p className="px-3 py-8 text-center text-sm text-muted-foreground">Ketik minimal 2 karakter untuk mencari 🔎</p>
           ) : loading && !results ? (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">Searching…</p>
+            <p className="px-3 py-8 text-center text-sm text-muted-foreground">Mencari…</p>
           ) : error ? (
             <p className="px-3 py-8 text-center text-sm text-destructive">{error}</p>
           ) : results && results.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">No messages match “{query.trim()}”.</p>
+            <p className="px-3 py-8 text-center text-sm text-muted-foreground">Tidak ada pesan yang cocok dengan “{query.trim()}”.</p>
           ) : (
-            <ul aria-label="Search results">
+            <ul aria-label="Hasil pencarian">
               {results?.map((r) => {
                 const sender = r.sender_id ? memberById.get(r.sender_id) : undefined;
                 return (
@@ -262,10 +263,10 @@ function SearchDialog({
                       }}
                       className="flex w-full gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-muted"
                     >
-                      <UserAvatar name={sender?.profile.full_name ?? "Former member"} src={sender?.profile.avatar_url} seed={r.sender_id ?? "x"} size="sm" />
+                      <UserAvatar name={sender?.profile.full_name ?? "Mantan anggota"} src={sender?.profile.avatar_url} seed={r.sender_id ?? "x"} size="sm" />
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-baseline gap-x-2 text-xs">
-                          <span className="font-bold text-foreground">{sender?.profile.full_name ?? "Former member"}</span>
+                          <span className="font-bold text-foreground">{sender?.profile.full_name ?? "Mantan anggota"}</span>
                           <span className="font-semibold text-primary">#{r.channel_name}</span>
                           <span className="text-muted-foreground">{format(parseISO(r.created_at), "d MMM yyyy, HH:mm")}</span>
                         </span>

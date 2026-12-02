@@ -34,12 +34,12 @@ export function TaskCardView({ task, assignee, today, editable, onOpen, overlay,
         type="button"
         onClick={() => onOpen(task)}
         className="absolute inset-0 z-0 rounded-xl"
-        aria-label={`Open task ${task.title}`}
+        aria-label={`Buka tugas ${task.title}`}
       />
       <div className="pointer-events-none relative z-10">
         <div className="mb-2 flex items-center gap-1.5">
           <PriorityBadge priority={task.priority} />
-          {!editable && <Lock className="ml-auto size-3.5 text-muted-foreground/60" aria-label="View only" />}
+          {!editable && <Lock className="ml-auto size-3.5 text-muted-foreground/60" aria-label="Hanya lihat" />}
         </div>
         <p className={cn("text-sm font-semibold leading-snug", task.status === "done" && "text-muted-foreground line-through decoration-muted-foreground/40")}>
           {task.title}
@@ -54,7 +54,7 @@ export function TaskCardView({ task, assignee, today, editable, onOpen, overlay,
             {assignee ? (
               <UserAvatar name={assignee.profile.full_name} src={assignee.profile.avatar_url} seed={assignee.user_id} size="sm" />
             ) : (
-              <span className="grid size-7 place-items-center rounded-full border border-dashed border-muted-foreground/30 text-[10px] text-muted-foreground" title="Unassigned">?</span>
+              <span className="grid size-7 place-items-center rounded-full border border-dashed border-muted-foreground/30 text-[10px] text-muted-foreground" title="Belum ada PIC">?</span>
             )}
           </span>
         </div>
@@ -75,8 +75,8 @@ export function SortableTaskCard(props: Omit<TaskCardProps, "overlay">) {
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn("touch-manipulation rounded-xl", isDragging && "opacity-40", props.editable && "cursor-grab active:cursor-grabbing")}
       {...(props.editable
-        ? { ...attributes, ...listeners, "aria-roledescription": "Draggable task", "aria-label": `Move task: ${props.task.title}` }
-        : { "aria-label": `Task: ${props.task.title} (view only)`, role: "group" })}
+        ? { ...attributes, ...listeners, "aria-roledescription": "Tugas yang bisa diseret", "aria-label": `Pindahkan tugas: ${props.task.title}` }
+        : { "aria-label": `Tugas: ${props.task.title} (hanya lihat)`, role: "group" })}
     >
       <TaskCardView {...props} />
     </div>

@@ -19,7 +19,7 @@ export function Field({ label, htmlFor, error, hint, optional, className, childr
       {label && (
         <Label htmlFor={htmlFor} className="flex items-center gap-1.5">
           {label}
-          {optional && <span className="text-xs font-medium text-muted-foreground">(optional)</span>}
+          {optional && <span className="text-xs font-medium text-muted-foreground">(opsional)</span>}
         </Label>
       )}
       {children}
