@@ -12,6 +12,7 @@ import type { ColorKey, Profile, WorkspaceWithRole } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import { NotificationsProvider } from "@/features/notifications/use-notifications";
+import { InstallApp } from "@/features/pwa/install-app";
 import { COLLAB_NAV, MAIN_NAV, WORKSPACE_NAV, type NavItem } from "./nav-config";
 import { UserMenu } from "./user-menu";
 import { WorkspaceSwitcher } from "./workspace-switcher";
@@ -165,6 +166,7 @@ function SidebarBody({
       </nav>
 
       <div className={cn("border-t border-sidebar-border p-3", collapsed && "p-2")}>
+        <InstallApp variant="sidebar" collapsed={collapsed} />
         <UserMenu profile={profile} workspaceId={current.id} collapsed={collapsed} />
       </div>
     </div>
