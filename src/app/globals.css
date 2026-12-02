@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/* ─── Design tokens ─────────────────────────────────────────────────────── */
+:root {
+  --radius: 0.75rem;
+
+  --background: #f8f7fc;
+  --foreground: #242238;
+  --card: #ffffff;
+  --card-foreground: #242238;
+  --popover: #ffffff;
+  --popover-foreground: #242238;
+
+  --primary: #6b5ae3;
+  --primary-hover: #5a48d2;
+  --primary-foreground: #ffffff;
+  --primary-soft: #eeebfc;
+
+  --secondary: #f1eefc;
+  --secondary-foreground: #4a3fae;
+
+  --accent: #c9eedc;
+  --accent-foreground: #1d6a4a;
+
+  --muted: #f3f2f8;
+  --muted-foreground: #716f86;
+
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
+  --warning: #f5a524;
+
+  --border: #ebe9f2;
+  --input: #e4e1ee;
+  --ring: #a69bf3;
+
+  --sidebar: #fbfaff;
+  --sidebar-border: #eeecf5;
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --shadow-soft: 0 1px 2px rgb(36 34 56 / 0.04), 0 6px 20px -10px rgb(36 34 56 / 0.10);
+  --shadow-lift: 0 2px 4px rgb(36 34 56 / 0.05), 0 16px 40px -16px rgb(70 52 180 / 0.25);
+  --shadow-ring: 0 0 0 4px rgb(107 90 227 / 0.12);
+
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: rgb(107 90 227 / 0.18);
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(36 34 56 / 0.15) transparent;
+  }
+  .bg-dots {
+    background-image: radial-gradient(rgb(107 90 227 / 0.12) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}

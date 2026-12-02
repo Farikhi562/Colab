@@ -1,0 +1,124 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { TASK_COLUMNS } from "@/lib/data/projects";
+import { fail, friendlyDbError, zodFail } from "@/lib/errors";
+import type { ActionResult, Task, TaskComment } from "@/lib/types";
+import { commentSchema, moveTaskSchema, taskPatchSchema, taskSchema, uuid } from "@/lib/validation";
+
+function revalidateTaskViews(workspaceId: string, projectId?: string) {
+  revalidatePath(`/w/${workspaceId}`, "page");
+  revalidatePath(`/w/${workspaceId}/my-tasks`, "page");
+  if (projectId) revalidatePath(`/w/${workspaceId}/projects/${projectId}`, "layout");
+}
+
+export async function createTaskAction(workspaceId: string, projectId: string, input: unknown): Promise<ActionResult<Task>> {
+  if (!uuid.safeParse(projectId).success) return fail("Invalid project");
+  const parsed = taskSchema.safeParse(input);
+  if (!parsed.success) return zodFail(parsed.error);
+  const supabase = await createClient();
+  // New tasks go to the bottom of their column.
+  const { data: last } = await supabase
+    .from("tasks")
+    .select("position")
+    .eq("project_id", projectId)
+    .eq("status", parsed.data.status)
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { data, error } = await supabase
+    .from("tasks")
+    .insert({
+      project_id: projectId,
+      title: parsed.data.title,
+      description: parsed.data.description,
+      assignee_id: parsed.data.assigneeId,
+      priority: parsed.data.priority,
+      status: parsed.data.status,
+      due_date: parsed.data.dueDate,
+      position: ((last?.position as number | undefined) ?? 0) + 1024,
+    })
+    .select(TASK_COLUMNS)
+    .single();
+  if (error || !data) return fail(friendlyDbError(error));
+  revalidateTaskViews(workspaceId, projectId);
+  return { ok: true, data: data as Task, message: "Task created" };
+}
+
+const PATCH_COLUMNS: Record<string, string> = {
+  title: "title",
+  description: "description",
+  assigneeId: "assignee_id",
+  priority: "priority",
+  status: "status",
+  dueDate: "due_date",
+};
+
+export async function updateTaskAction(workspaceId: string, taskId: string, patch: unknown): Promise<ActionResult<Task>> {
+  if (!uuid.safeParse(taskId).success) return fail("Invalid task");
+  const parsed = taskPatchSchema.safeParse(patch);
+  if (!parsed.success) return zodFail(parsed.error);
+  const row: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(parsed.data)) {
+    // Only include fields that were actually sent.
+    if (PATCH_COLUMNS[k] && (patch as Record<string, unknown>)[k] !== undefined) row[PATCH_COLUMNS[k]] = v;
+  }
+  if (Object.keys(row).length === 0) return fail("Nothing to update");
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("tasks").update(row).eq("id", taskId).select(TASK_COLUMNS);
+  if (error) return fail(friendlyDbError(error));
+  const task = data?.[0] as Task | undefined;
+  if (!task) return fail("You can only edit tasks you created or are assigned to.");
+  revalidateTaskViews(workspaceId, task.project_id);
+  return { ok: true, data: task };
+}
+
+export async function moveTaskAction(workspaceId: string, input: unknown): Promise<ActionResult<Task>> {
+  const parsed = moveTaskSchema.safeParse(input);
+  if (!parsed.success) return zodFail(parsed.error);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .update({ status: parsed.data.status, position: parsed.data.position })
+    .eq("id", parsed.data.taskId)
+    .select(TASK_COLUMNS);
+  if (error) return fail(friendlyDbError(error));
+  const task = data?.[0] as Task | undefined;
+  if (!task) return fail("You can only move tasks you created or are assigned to.");
+  revalidateTaskViews(workspaceId, task.project_id);
+  return { ok: true, data: task };
+}
+
+export async function deleteTaskAction(workspaceId: string, taskId: string): Promise<ActionResult> {
+  if (!uuid.safeParse(taskId).success) return fail("Invalid task");
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("tasks").delete().eq("id", taskId).select("id, project_id");
+  if (error) return fail(friendlyDbError(error));
+  if (!data?.length) return fail("Only owners, admins, or the task creator can delete it.");
+  revalidateTaskViews(workspaceId, data[0]?.project_id as string);
+  return { ok: true, data: undefined, message: "Task deleted" };
+}
+
+export async function addCommentAction(workspaceId: string, input: unknown): Promise<ActionResult<TaskComment>> {
+  const parsed = commentSchema.safeParse(input);
+  if (!parsed.success) return zodFail(parsed.error);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("task_comments")
+    .insert({ task_id: parsed.data.taskId, body: parsed.data.body, mentioned_user_ids: parsed.data.mentionIds })
+    .select("id, task_id, author_id, body, mentioned_user_ids, created_at, updated_at")
+    .single();
+  if (error || !data) return fail(friendlyDbError(error));
+  revalidatePath(`/w/${workspaceId}`, "page");
+  return { ok: true, data: data as TaskComment };
+}
+
+export async function deleteCommentAction(commentId: string): Promise<ActionResult> {
+  if (!uuid.safeParse(commentId).success) return fail("Invalid comment");
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("task_comments").delete().eq("id", commentId).select("id");
+  if (error) return fail(friendlyDbError(error));
+  if (!data?.length) return fail("You can only delete your own comments.");
+  return { ok: true, data: undefined };
+}
