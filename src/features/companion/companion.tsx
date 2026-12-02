@@ -59,10 +59,11 @@ export function Companion({
     setInput("");
     try {
       const res = await askCompanionAction(workspaceId, {
-        intent, tone, projectId, message, history: recentHistory(messages.map(({ role, text: t }) => ({ role, text: t })), message),
+        requestId: crypto.randomUUID?.(), intent, tone, projectId, message, history: recentHistory(messages.map(({ role, text: t }) => ({ role, text: t })), message),
       });
       if (!res.ok) setFailed({ error: res.error, text: message, intent });
       else {
+        router.refresh(); // updates the credit meter
         const id = `${Date.now()}`;
         setMessages((list) => [
           ...list,

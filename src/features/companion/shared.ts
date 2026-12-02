@@ -46,6 +46,8 @@ export const aiPreferencesSchema = z
 export const readPreferences = (value: unknown): AiPreferences => aiPreferencesSchema.safeParse(value ?? {}).data ?? aiPreferencesSchema.parse({});
 
 export const companionInputSchema = z.object({
+  /** One per submission, so a double send cannot be charged twice. */
+  requestId: uuid.optional(),
   intent: z.enum(INTENTS),
   tone: z.enum(Object.keys(TONES) as [Tone, ...Tone[]]).default("auto"),
   projectId: uuid.nullable(),

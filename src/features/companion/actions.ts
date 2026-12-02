@@ -1,6 +1,6 @@
 "use server";
 
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { listProjectResources } from "@/lib/data/resources";
@@ -8,6 +8,7 @@ import { fail, friendlyDbError, zodFail } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
 import { uuid } from "@/lib/validation";
+import { withAiCredit } from "@/features/credits/credits";
 import { askGemini, isAiConfigured } from "@/features/mission-control/gemini";
 import { createTtlCache } from "@/features/mission-control/limits";
 import { loadProjectData } from "@/features/mission-control/load";
@@ -59,12 +60,15 @@ export async function askCompanionAction(
   const limited = takeAiSlot(userId);
   if (limited) return fail(limited);
 
-  const result = await askGemini(prompt, { system: COMPANION_SYSTEM, schema: COMPANION_SCHEMA });
+  const result = await withAiCredit<CompanionReply>(await createClient(), workspaceId, parsed.data.requestId ?? randomUUID(), async () => {
+    const response = await askGemini(prompt, { system: COMPANION_SYSTEM, schema: COMPANION_SCHEMA });
+    if (!response.ok) return response;
+    const reply = resolveReply(response.text, built.targets, built.today);
+    return reply ? { ok: true, data: reply } : { ok: false, error: "Format jawaban AI tidak terbaca. Coba lagi ya." };
+  });
   if (!result.ok) return fail(result.error);
-  const reply = resolveReply(result.text, built.targets, built.today);
-  if (!reply) return fail("Format jawaban AI tidak terbaca. Coba lagi ya.");
-  cache.set(key, reply);
-  return { ok: true, data: { ...reply, cached: false } };
+  cache.set(key, result.data);
+  return { ok: true, data: { ...result.data, cached: false } };
 }
 
 /** Preferences live in the user's private account row and are fully editable. */

@@ -8,6 +8,8 @@ export const MAX_QUESTION = 500;
 export const MAX_PROPOSALS = 5;
 
 export const askSchema = z.object({
+  /** One per submission, so a double send cannot be charged twice. */
+  requestId: z.string().uuid().optional(),
   question: z.string().trim().min(3, "Tulis pertanyaanmu dulu ya").max(MAX_QUESTION, `Maksimal ${MAX_QUESTION} karakter`),
   history: z
     .array(z.object({ question: z.string().max(MAX_QUESTION), answer: z.string().max(400) }))

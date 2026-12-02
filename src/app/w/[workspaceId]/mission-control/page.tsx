@@ -5,6 +5,9 @@ import { PageContainer, PageHeader } from "@/components/app-shell/page-header";
 import { Button } from "@/components/ui/button";
 import { listProjects } from "@/lib/data/projects";
 import { getWorkspaceOr404 } from "@/lib/data/workspaces";
+import { createClient } from "@/lib/supabase/server";
+import { CreditMeter } from "@/features/credits/credit-meter";
+import { getAiUsage } from "@/features/credits/credits";
 import { computeFacts } from "@/features/mission-control/facts";
 import { isAiConfigured } from "@/features/mission-control/gemini";
 import { loadProjectData } from "@/features/mission-control/load";
@@ -42,6 +45,7 @@ export default async function MissionControlPage({
 
   const data = await loadProjectData(workspaceId, projectId);
   if (!data) notFound();
+  const usage = await getAiUsage(await createClient(), workspaceId);
   const options = projects.some((p) => p.id === projectId) ? projects : [data.project, ...projects];
 
   return (
@@ -52,6 +56,9 @@ export default async function MissionControlPage({
         description="Tanya kondisi project, temukan blocker, dan ubah saran jadi task."
         actions={<ProjectPicker workspaceId={workspaceId} value={projectId} projects={options.map((p) => ({ id: p.id, name: p.name }))} />}
       />
+      <div className="mb-5">
+        <CreditMeter usage={usage} />
+      </div>
       {/* key: switching project starts a fresh conversation */}
       <MissionControl key={projectId} workspaceId={workspaceId} projectId={projectId} facts={computeFacts(data)} members={data.members} aiReady={isAiConfigured()} />
     </PageContainer>

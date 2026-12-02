@@ -1,11 +1,13 @@
 "use server";
 
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { requireUser } from "@/lib/auth";
 import { todayISO } from "@/lib/dates";
 import { fail, zodFail } from "@/lib/errors";
+import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
 import { uuid } from "@/lib/validation";
+import { withAiCredit } from "@/features/credits/credits";
 import { createTaskAction } from "@/features/tasks/actions";
 import { buildContext } from "./facts";
 import { askGemini, isAiConfigured } from "./gemini";
@@ -55,12 +57,16 @@ export async function analyzeProjectAction(
   const limited = takeAiSlot(userId);
   if (limited) return fail(limited);
 
-  const result = await askGemini(prompt);
+  // One workspace credit, kept only if a usable answer comes back.
+  const result = await withAiCredit<Analysis>(await createClient(), workspaceId, parsed.data.requestId ?? randomUUID(), async () => {
+    const response = await askGemini(prompt);
+    if (!response.ok) return response;
+    const analysis = resolveAnalysis(response.text, refs, today);
+    return analysis ? { ok: true, data: analysis } : { ok: false, error: "Format jawaban AI tidak terbaca. Coba lagi ya." };
+  });
   if (!result.ok) return fail(result.error);
-  const analysis = resolveAnalysis(result.text, refs, today);
-  if (!analysis) return fail("Format jawaban AI tidak terbaca. Coba lagi ya.");
-  cache.set(key, analysis);
-  return { ok: true, data: { analysis, cached: false } };
+  cache.set(key, result.data);
+  return { ok: true, data: { analysis: result.data, cached: false } };
 }
 
 /** Creates only the drafts the user approved, after re-checking everything on the server. */

@@ -88,13 +88,14 @@ export function MissionControl({
     setError(null);
     startAsking(async () => {
       try {
-        const res = await analyzeProjectAction(workspaceId, projectId, { question: value, history: history.filter((h) => h.question !== value) });
+        const res = await analyzeProjectAction(workspaceId, projectId, { requestId: crypto.randomUUID?.(), question: value, history: history.filter((h) => h.question !== value) });
         if (!res.ok) return void setError(res.error);
         const next = res.data.analysis;
         setAnalysis(next);
         setAsked(value);
         setCached(res.data.cached);
         setQuestion("");
+        router.refresh(); // updates the credit meter
         setDrafts(next.proposals.map((p, i) => ({ ...p, key: `${Date.now()}-${i}`, selected: true })));
         setHistory((h) => [...h, { question: value, answer: next.answer.slice(0, 400) }].slice(-2));
       } catch {

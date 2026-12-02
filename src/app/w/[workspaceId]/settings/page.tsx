@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/dates";
 import { canEditWorkspace, getWorkspaceOr404, listMembers } from "@/lib/data/workspaces";
 import { listProjects } from "@/lib/data/projects";
 import { ROLE_LABEL } from "@/lib/constants";
+import { PlanCard } from "@/features/credits/plan-card";
 
 export const metadata: Metadata = { title: "Workspace settings" };
 
@@ -40,6 +41,11 @@ export default async function SettingsPage({ params }: { params: Promise<{ works
             </div>
           ))}
         </section>
+        <PlanCard
+          workspaceId={workspaceId}
+          members={members.length}
+          activeProjects={projects.filter((p) => p.status === "planning" || p.status === "active").length}
+        />
         <DangerZone workspaceId={workspaceId} workspaceName={workspace.name} role={workspace.role} />
       </div>
     </PageContainer>

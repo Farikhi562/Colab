@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { PageContainer, PageHeader } from "@/components/app-shell/page-header";
 import { requireUser } from "@/lib/auth";
 import { listProjects } from "@/lib/data/projects";
+import { createClient } from "@/lib/supabase/server";
 import { getWorkspaceOr404, listMembers } from "@/lib/data/workspaces";
+import { CreditMeter } from "@/features/credits/credit-meter";
+import { getAiUsage } from "@/features/credits/credits";
 import { Companion } from "@/features/companion/companion";
 import { ContextPicker } from "@/features/companion/context-picker";
 import { PreferencesPanel } from "@/features/companion/preferences";
@@ -26,6 +29,7 @@ export default async function CompanionPage({
   const [all, members] = await Promise.all([listProjects(workspaceId), listMembers(workspaceId)]);
   const projectId = (await searchParams).project || null;
   if (projectId && !all.some((p) => p.id === projectId)) notFound();
+  const usage = await getAiUsage(await createClient(), workspaceId);
   const projects = all.filter((p) => p.status !== "archived" || p.id === projectId).map((p) => ({ id: p.id, name: p.name }));
 
   return (
@@ -37,6 +41,7 @@ export default async function CompanionPage({
         actions={<ContextPicker workspaceId={workspaceId} value={projectId ?? ""} projects={projects} />}
       />
       <div className="flex flex-col gap-4">
+        <CreditMeter usage={usage} />
         <PreferencesPanel initial={readPreferences(profile.preferences?.ai)} />
         {/* key: each context has its own conversation */}
         <Companion
