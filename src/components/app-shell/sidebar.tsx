@@ -184,9 +184,9 @@ export function AppShell(props: ShellProps) {
   const pathname = usePathname();
 
   React.useEffect(() => {
-    const saved = rest.profile.preferences?.theme ?? "system";
+    const saved = rest.profile.preferences?.theme;
     const match = document.cookie.match(/(?:^|; )app_theme=(light|dark|system)/);
-    const theme = match?.[1] ?? saved;
+    const theme = saved ?? match?.[1] ?? "light";
     const apply = () => {
       const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
       document.documentElement.classList.toggle("dark", dark);

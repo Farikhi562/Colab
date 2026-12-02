@@ -34,7 +34,7 @@ The product name **Kolab** lives in one constant (`APP_NAME` in `src/lib/constan
 | **Replies** | Reply to any message, quoted preview, click to jump & highlight; deleted originals show "Original message was deleted" (no broken references) |
 | **@Mentions** | Suggestions while typing `@`, keyboard navigation; stored as structured rows (`message_mentions`), rendered from stored ids, never from free text; only workspace members can be mentioned; also available in task comments |
 | **Message → Task** | "Create task" on any message opens a prefilled, editable form (title, description with context, assignee, deadline, priority, status). Workspace-channel messages require choosing a project. Creates a real task with `source_message_id`; the message shows a task chip that opens the task |
-| **Search** | Workspace-wide or current-channel message search (Ctrl/⌘+K), trigram-indexed; results show sender, channel and date and jump to the message in context |
+| **Search** | Workspace-wide or current-channel message search (Ctrl/⌘+Shift+F; Ctrl/⌘+K opens global search), trigram-indexed; results show sender, channel and date and jump to the message in context |
 | **Workspace overview** | Greeting + contextual date + nudge, one compact "workspace pulse" (active projects, total, completed, in progress, overdue, overall %), your focus list, upcoming competition & milestone deadlines, recent activity, team with open-task counts |
 | **Project overview** | Adds task distribution (status bar + open-by-priority), overdue tasks, recent discussion from the project channel |
 | **My Tasks** | Sections Overdue / Due today / In progress / Upcoming / Completed; filters by status, project and priority; search; sort by deadline/priority/recent |

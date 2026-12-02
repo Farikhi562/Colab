@@ -40,7 +40,7 @@ export function ChatShell({ workspaceId, workspaceName, channels, projectNames, 
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "f") {
         e.preventDefault();
         setSearchOpen(true);
       }
@@ -131,7 +131,7 @@ function ChannelList({
           <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Team chat</p>
           <p className="truncate text-sm font-bold">{workspaceName}</p>
         </div>
-        <Tooltip content="Search (Ctrl+K)">
+        <Tooltip content="Search (Ctrl+Shift+F)">
           <button onClick={onSearch} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Search messages">
             <Search className="size-4" />
           </button>

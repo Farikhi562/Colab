@@ -299,7 +299,7 @@ export function ChannelView({
             </span>
           </Tooltip>
         )}
-        <Tooltip content="Search messages (Ctrl+K)">
+        <Tooltip content="Search messages (Ctrl+Shift+F)">
           <Button variant="ghost" size="icon-sm" onClick={onOpenSearch} aria-label="Search messages"><Search /></Button>
         </Tooltip>
         <Tooltip content="Channel details">

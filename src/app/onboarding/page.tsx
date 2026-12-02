@@ -15,7 +15,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   return (
     <div className="relative min-h-dvh overflow-hidden">
       <div className="bg-dots pointer-events-none absolute inset-0 opacity-60" aria-hidden />
-      <div className="pointer-events-none absolute -top-40 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-[#e4defc] blur-3xl" aria-hidden />
+      <div className="pointer-events-none absolute -top-40 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-primary-soft blur-3xl" aria-hidden />
       <div className="relative flex min-h-dvh flex-col px-5 py-6">
         <div className="flex items-center justify-between">
           <Logo />

@@ -3,7 +3,7 @@ import { CalendarClock, CheckCircle2, Sparkles } from "lucide-react";
 /** Decorative product preview shown beside auth forms on large screens. */
 export function BrandPanel() {
   return (
-    <aside aria-hidden className="relative hidden overflow-hidden bg-[#efecfd] lg:block">
+    <aside aria-hidden className="force-light relative hidden overflow-hidden bg-[#efecfd] text-foreground lg:block">
       <div className="bg-dots absolute inset-0 opacity-70" />
       <div className="absolute -right-24 -top-24 size-[420px] rounded-full bg-[#dcd5fb] blur-3xl" />
       <div className="absolute -bottom-32 -left-20 size-[380px] rounded-full bg-[#c9eedc] blur-3xl opacity-80" />

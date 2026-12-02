@@ -13,6 +13,7 @@ export function GlobalSearch({ workspaceId, compact = false }: { workspaceId: st
   const [query, setQuery] = React.useState("");
   const [results, setResults] = React.useState<GlobalSearchResult[]>([]);
   const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
   const router = useRouter();
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -29,6 +30,7 @@ export function GlobalSearch({ workspaceId, compact = false }: { workspaceId: st
       const result = await globalSearchAction(workspaceId, query);
       if (cancelled) return;
       setResults(result.ok ? result.data : []);
+      setError(result.ok ? null : result.error);
       setLoading(false);
     }, 250);
     return () => { cancelled = true; window.clearTimeout(timer); };
@@ -44,7 +46,7 @@ export function GlobalSearch({ workspaceId, compact = false }: { workspaceId: st
         <DialogHeader className="pb-3"><DialogTitle className="text-base">Cari di workspace</DialogTitle><DialogDescription>Project, task, chat, resource, deliverable, dan milestone.</DialogDescription></DialogHeader>
         <div className="px-5 pb-3"><div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ketik minimal 2 karakter…" className="pl-9" /></div></div>
         <DialogBody className="border-t pt-2">
-          {query.trim().length < 2 ? <p className="py-8 text-center text-sm text-muted-foreground">Mulai dengan mengetik kata kunci.</p> : loading ? <p className="py-8 text-center text-sm text-muted-foreground">Sedang mencari…</p> : results.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Tidak ada hasil yang cocok.</p> : Object.entries(grouped).map(([kind, items]) => <section key={kind} className="mb-3"><h3 className="px-2 py-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">{kind}</h3>{items.map((item) => <Link key={`${kind}-${item.id}`} href={item.href} onClick={(e) => { e.preventDefault(); openResult(item.href); }} className="block rounded-lg px-2.5 py-2.5 hover:bg-muted focus-visible:bg-muted"><div className="truncate text-sm font-semibold">{item.title}</div><div className="mt-0.5 truncate text-xs text-muted-foreground">{item.snippet} <span className="text-primary">· {item.context}</span></div></Link>)}</section>)}
+          {query.trim().length < 2 ? <p className="py-8 text-center text-sm text-muted-foreground">Mulai dengan mengetik kata kunci.</p> : loading ? <p className="py-8 text-center text-sm text-muted-foreground">Sedang mencari…</p> : error ? <p role="alert" className="py-8 text-center text-sm text-destructive">{error}</p> : results.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Tidak ada hasil yang cocok.</p> : Object.entries(grouped).map(([kind, items]) => <section key={kind} className="mb-3"><h3 className="px-2 py-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">{kind}</h3>{items.map((item) => <Link key={`${kind}-${item.id}`} href={item.href} onClick={(e) => { e.preventDefault(); openResult(item.href); }} className="block rounded-lg px-2.5 py-2.5 hover:bg-muted focus-visible:bg-muted"><div className="truncate text-sm font-semibold">{item.title}</div><div className="mt-0.5 truncate text-xs text-muted-foreground">{item.snippet} <span className="text-primary">· {item.context}</span></div></Link>)}</section>)}
         </DialogBody>
         <div className="flex items-center gap-1 border-t px-5 py-2 text-[11px] text-muted-foreground"><Command className="size-3" /> K untuk membuka pencarian</div>
       </DialogContent>

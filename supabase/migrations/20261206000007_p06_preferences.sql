@@ -2,7 +2,7 @@
 -- Additive and safe for existing profiles; no existing rows are rewritten.
 create table public.account_preferences (
   user_id uuid primary key references public.profiles(id) on delete cascade,
-  preferences jsonb not null default '{"theme":"system","notifications":{"taskAssignments":true,"taskMentions":true,"messageMentions":true,"taskComments":true,"projectActivity":true,"deadlineReminders":true,"milestoneReminders":true}}'::jsonb
+  preferences jsonb not null default '{"theme":"light","notifications":{"taskAssignments":true,"taskMentions":true,"messageMentions":true,"taskComments":true,"projectActivity":true,"deadlineReminders":true,"milestoneReminders":true}}'::jsonb
     check (jsonb_typeof(preferences) = 'object'),
   updated_at timestamptz not null default now()
 );

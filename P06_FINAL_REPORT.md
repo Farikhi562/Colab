@@ -9,13 +9,22 @@
 - Existing profile editing/password reset, owner-protected workspace settings, invitations, membership and role controls remain in place.
 - Added additive migration `supabase/migrations/20261206000007_p06_preferences.sql` and updated the Supabase setup guide.
 
+## Fixed during final audit
+
+- Ctrl/Cmd+K opened both global search and chat search; chat message search now uses Ctrl/Cmd+Shift+F.
+- Theme defaults to light (dark is opt-in), the saved account preference now wins over a stale cookie, and status badges and a few hardcoded surfaces were adapted for dark mode.
+- Search now shows errors instead of "no results", and deliverable results link to the item.
+- Installable PWA, optional onboarding and the daily cron schedule were re-verified as present.
+
 ## Security review
 
 - Search validates the workspace ID, confirms current membership, uses explicit workspace predicates, and runs through the user's Supabase session. Search results do not use service-role credentials.
 - Preferences are held outside the team-visible profile table, with RLS scoped to `auth.uid()` and column-limited update grants.
 - Existing P0–P05 RLS, server authorization, invite token hashing, and private file-storage controls were reviewed in the existing migrations and security tests; this P06 change does not relax those policies.
 - No service-role or AI keys were added. AI Assistant is not present in this checkout.
-- Live multi-account Supabase verification was unavailable; run the migration before beta and test with accounts in separate workspaces.
+- Checked on the live database (read-only): RLS is enabled on all public tables, the `project-files` bucket is private, and the `anon` role has no table grants.
+- Supabase Security Advisor: warnings for SECURITY DEFINER functions callable over RPC (mostly trigger functions, which cannot be invoked directly; `get_invite_preview` and `run_scheduled_reminders` are intentional and token/secret protected), one INFO for `private.scheduler_secrets` (RLS with no policy, deny-all), and leaked-password protection is disabled (enable in Auth settings).
+- Multi-account cross-workspace access was NOT tested.
 
 ## Verification
 
@@ -24,16 +33,17 @@
 | TypeScript (`npm run typecheck`) | Pass |
 | ESLint (`npm run lint`) | Pass |
 | Unit tests (`npm test`) | Pass, 22 tests across 3 files |
-| Production build (`npm run build`) | Pending final run |
+| Production build (`next build`) | Pass; smoke test of public pages and protected redirect passed |
 | Database security suite (`npm run test:db`) | Not run: Windows Bash launch was blocked with `E_ACCESSDENIED`; local PostgreSQL tools are unavailable |
 | P06 browser E2E | Not run: no Playwright/E2E suite or logs are included in this checkout |
-| Live Supabase / manual multi-user verification | Not run: no valid production connection credentials in this environment |
+| Live Supabase schema check | Migrations 1-6 objects present; migration 7 NOT yet applied |
+| Manual multi-user / logged-in browser verification | Not run |
 
 Historical P05 E2E results in `IMPLEMENTATION_REPORT.md` are not counted as P06 verification.
 
 ## Remaining limitations and launch requirements
 
-- Apply migrations 1–7 in order; an existing P05 database only needs migration 7 for P06 preferences.
+- Apply migrations 1–7 in order; an existing P05 database only needs migration 7. Until it is applied, saving preferences fails.
 - Configure Supabase Auth redirect URLs, public URL/anon key, site URL, and cron secret as described in `SUPABASE_SETUP.md`.
 - Email notifications and AI Assistant are not implemented/configured.
 - Search returns up to five matches per entity group and searches primary titles (message body for messages); it is intended for the beta-sized workspace dataset.

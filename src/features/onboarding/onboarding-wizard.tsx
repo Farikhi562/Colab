@@ -39,7 +39,7 @@ export function OnboardingWizard({ name, startAt = 0 }: { name: string; startAt?
             <span
               className={cn(
                 "grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold transition",
-                i < step ? "bg-primary text-white" : i === step ? "bg-primary-soft text-primary ring-2 ring-primary/30" : "bg-muted text-muted-foreground",
+                i < step ? "bg-primary text-primary-foreground" : i === step ? "bg-primary-soft text-primary ring-2 ring-primary/30" : "bg-muted text-muted-foreground",
               )}
               aria-current={i === step ? "step" : undefined}
             >

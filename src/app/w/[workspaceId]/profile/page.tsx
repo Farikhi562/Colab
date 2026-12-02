@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Profile" };
 export default async function ProfilePage() {
   const { profile } = await requireUser();
   const preferences: AccountPreferences = profile.preferences ?? {
-    theme: "system",
+    theme: "light",
     notifications: { taskAssignments: true, taskMentions: true, messageMentions: true, taskComments: true, projectActivity: true, deadlineReminders: true, milestoneReminders: true },
   };
   return (

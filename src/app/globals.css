@@ -3,7 +3,8 @@
 @import "@fontsource-variable/plus-jakarta-sans";
 
 /* ─── Design tokens ─────────────────────────────────────────────────────── */
-:root {
+:root,
+.force-light {
   --radius: 0.75rem;
 
   --background: #f8f7fc;
@@ -170,4 +171,50 @@
 
 @keyframes shimmer {
   100% { transform: translateX(100%); }
+}
+
+/* Status badges use Tailwind palette shades; remap them for dark surfaces. */
+.dark {
+  --color-slate-50: color-mix(in oklab, var(--color-slate-500) 14%, #211e30);
+  --color-slate-100: color-mix(in oklab, var(--color-slate-500) 22%, #211e30);
+  --color-slate-200: color-mix(in oklab, var(--color-slate-500) 38%, #211e30);
+  --color-slate-600: var(--color-slate-300);
+  --color-slate-700: var(--color-slate-300);
+  --color-slate-800: var(--color-slate-300);
+  --color-violet-50: color-mix(in oklab, var(--color-violet-500) 14%, #211e30);
+  --color-violet-100: color-mix(in oklab, var(--color-violet-500) 22%, #211e30);
+  --color-violet-200: color-mix(in oklab, var(--color-violet-500) 38%, #211e30);
+  --color-violet-600: var(--color-violet-300);
+  --color-violet-700: var(--color-violet-300);
+  --color-violet-800: var(--color-violet-300);
+  --color-sky-50: color-mix(in oklab, var(--color-sky-500) 14%, #211e30);
+  --color-sky-100: color-mix(in oklab, var(--color-sky-500) 22%, #211e30);
+  --color-sky-200: color-mix(in oklab, var(--color-sky-500) 38%, #211e30);
+  --color-sky-600: var(--color-sky-300);
+  --color-sky-700: var(--color-sky-300);
+  --color-sky-800: var(--color-sky-300);
+  --color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 14%, #211e30);
+  --color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 22%, #211e30);
+  --color-emerald-200: color-mix(in oklab, var(--color-emerald-500) 38%, #211e30);
+  --color-emerald-600: var(--color-emerald-300);
+  --color-emerald-700: var(--color-emerald-300);
+  --color-emerald-800: var(--color-emerald-300);
+  --color-amber-50: color-mix(in oklab, var(--color-amber-500) 14%, #211e30);
+  --color-amber-100: color-mix(in oklab, var(--color-amber-500) 22%, #211e30);
+  --color-amber-200: color-mix(in oklab, var(--color-amber-500) 38%, #211e30);
+  --color-amber-600: var(--color-amber-300);
+  --color-amber-700: var(--color-amber-300);
+  --color-amber-800: var(--color-amber-300);
+  --color-orange-50: color-mix(in oklab, var(--color-orange-500) 14%, #211e30);
+  --color-orange-100: color-mix(in oklab, var(--color-orange-500) 22%, #211e30);
+  --color-orange-200: color-mix(in oklab, var(--color-orange-500) 38%, #211e30);
+  --color-orange-600: var(--color-orange-300);
+  --color-orange-700: var(--color-orange-300);
+  --color-orange-800: var(--color-orange-300);
+  --color-pink-50: color-mix(in oklab, var(--color-pink-500) 14%, #211e30);
+  --color-pink-100: color-mix(in oklab, var(--color-pink-500) 22%, #211e30);
+  --color-pink-200: color-mix(in oklab, var(--color-pink-500) 38%, #211e30);
+  --color-pink-600: var(--color-pink-300);
+  --color-pink-700: var(--color-pink-300);
+  --color-pink-800: var(--color-pink-300);
 }

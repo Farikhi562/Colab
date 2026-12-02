@@ -21,7 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
       <html lang="id" suppressHydrationWarning>
         <head>
-          <script dangerouslySetInnerHTML={{ __html: `(()=>{try{const m=document.cookie.match(/(?:^|; )app_theme=(light|dark|system)/);const t=m?.[1]||'system';const d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.dataset.theme=t}catch{}})()` }} />
+          <script dangerouslySetInnerHTML={{ __html: `(()=>{try{const m=document.cookie.match(/(?:^|; )app_theme=(light|dark|system)/);const t=m?.[1]||'light';const d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.dataset.theme=t}catch{}})()` }} />
         </head>
         <body className="min-h-dvh">
         <TooltipProvider>{children}</TooltipProvider>
