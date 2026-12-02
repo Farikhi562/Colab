@@ -19,10 +19,14 @@ No AI Assistant existed in this codebase, so this is a new feature using the Gem
 | Rate limiter and 5-minute cache expiry | Pass |
 | Missing key, quota, truncation and network failures handled | Pass |
 
+## Live smoke test (one request, fictional data, local machine)
+
+`gemini-3.5-flash-lite` answered in about 3 s and the response parsed. Overdue, unassigned and unfinished-deliverable items matched the fixture, a decision in chat became a draft task, and the 7-day plan was not truncated. This was a single question, outside the app UI.
+
 ## NOT tested
 
-- **Live Gemini output**: no API key was available. Request and response shapes follow the current documentation but have not been exercised against the real service.
-- Answer quality, grounding and 7-day plan quality (needs the live model).
+- Gemini on the production site: `GEMINI_API_KEY` is not yet set in Vercel.
+- Answer quality across the other question types and on real project data.
 - Logged-in browser flow (ask, edit, approve, reject) and multi-account / cross-workspace attempts.
 - Database security suite (`npm run test:db`).
 
