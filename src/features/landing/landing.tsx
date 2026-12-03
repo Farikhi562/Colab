@@ -6,6 +6,7 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/constants";
 import { PLANS } from "@/lib/plans";
+import { BrandFilm } from "./brand-film";
 import { PlanComparison, PricingCards } from "./pricing";
 import { AiExample, BoardPreview, ChatPreview, SubmissionPreview } from "./previews";
 
@@ -107,6 +108,13 @@ export function Landing() {
                 <SubmissionPreview />
               </div>
             </div>
+          </div>
+        </section>
+
+        <section id="brand-film" className="scroll-mt-20 px-4 pb-16 pt-4 sm:px-6 sm:pb-24 sm:pt-8">
+          <div className="mx-auto w-full max-w-[960px]">
+            <Heading eyebrow="Brand film" title="Kenali Kolab dalam 40 detik" text="Lihat bagaimana Kolab membantu tim mengelola komunikasi, proyek, tugas, dan deadline dalam satu workspace." />
+            <BrandFilm />
           </div>
         </section>
 
