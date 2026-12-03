@@ -317,6 +317,7 @@ export function IntakeFlow({ workspaceId, credits }: { workspaceId: string; cred
         </Button>
       )}
       <p className="text-center text-xs text-muted-foreground">
+        Cerita dan file dikirim ke penyedia AI untuk dibaca.{" "}
         {credits === 0
           ? "Kredit AI ruang kerja bulan ini habis. Paket berbayar segera hadir."
           : `Satu analisis memakai 1 kredit AI${credits === null ? "" : ` (sisa ${credits})`}. Gagal tidak memotong kredit.`}

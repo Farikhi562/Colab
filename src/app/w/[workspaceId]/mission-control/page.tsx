@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { CreditMeter } from "@/features/credits/credit-meter";
 import { getAiUsage } from "@/features/credits/credits";
 import { computeFacts } from "@/features/mission-control/facts";
-import { isAiConfigured } from "@/features/mission-control/gemini";
+import { isAiConfigured } from "@/lib/ai/router";
 import { loadProjectData } from "@/features/mission-control/load";
 import { MissionControl } from "@/features/mission-control/mission-control";
 import { ProjectPicker } from "@/features/mission-control/project-picker";

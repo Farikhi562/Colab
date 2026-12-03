@@ -175,7 +175,7 @@ export function MissionControl({
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           {aiReady
-            ? "Saat kamu bertanya, ringkasan data proyek ini (judul tugas, nama anggota, chat proyek terbaru) dikirim ke Google Gemini. AI tidak mengubah data tanpa persetujuanmu."
+            ? "Saat kamu bertanya, ringkasan data proyek ini (judul tugas, nama anggota, chat proyek terbaru) dikirim ke penyedia AI (Groq atau Google Gemini; cadangan: OpenRouter bila diaktifkan). AI tidak mengubah data tanpa persetujuanmu."
             : "AI belum diaktifkan di server. Ringkasan di bawah tetap jalan karena dihitung langsung dari data."}
         </p>
       </section>

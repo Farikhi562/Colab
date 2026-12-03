@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { withAiCredit } from "@/features/credits/credits";
-import { askGemini, isAiConfigured } from "@/features/mission-control/gemini";
+import { takeAiSlot } from "@/features/mission-control/quota";
+import { askAI, isAiConfigured } from "@/lib/ai/router";
 import { getUserId } from "@/lib/auth";
 import { fromDateTimeLocal, todayISO } from "@/lib/dates";
 import { fail, friendlyDbError, zodFail } from "@/lib/errors";
@@ -60,7 +61,10 @@ export async function analyzeCompetitionAction(workspaceId: string, input: unkno
   if (!ctx) return fail(NOT_ALLOWED);
   if (files.some((f) => !f.path.startsWith(ctx.prefix) || f.path.includes(".."))) return fail("Lokasi file tidak valid");
   if (!files.length && description.length < 15) return fail("Ceritakan lombanya sedikit lebih lengkap, atau unggah flyer/guidebook.");
-  if (!isAiConfigured()) return fail("AI belum diaktifkan di server (GEMINI_API_KEY belum diisi).");
+  // Files need a provider that can read them.
+  if (!isAiConfigured(files.length > 0)) return fail("AI belum diaktifkan di server.");
+  const limited = takeAiSlot(ctx.userId);
+  if (limited) return fail(limited);
 
   const bucket = ctx.supabase.storage.from(STORAGE_BUCKET);
   try {
@@ -89,8 +93,12 @@ export async function analyzeCompetitionAction(workspaceId: string, input: unkno
     ].join("\n");
 
     const result = await withAiCredit<Draft>(ctx.supabase, workspaceId, requestKey, async () => {
-      const answer = await askGemini([{ type: "text", text: prompt }, ...parts], {
-        system: INTAKE_SYSTEM, schema: INTAKE_SCHEMA, maxTokens: 8000, timeoutMs: 55_000,
+      const answer = await askAI({
+        input: parts.length ? [{ type: "text", text: prompt }, ...parts] : prompt,
+        system: INTAKE_SYSTEM, schema: INTAKE_SCHEMA, prefer: "gemini", maxTokens: 8000,
+        // Stays inside the page's 60 second limit, with room for a text-only fallback.
+        timeoutMs: parts.length ? 55_000 : 30_000, deadlineMs: 55_000,
+        accept: (text) => readDraft(text, files.map((f) => f.name), Boolean(description)) !== null,
       });
       if (!answer.ok) {
         return { ok: false, error: files.length ? `${answer.error} Kalau file tidak bisa diproses, unggah halaman pentingnya sebagai gambar atau tulis deskripsinya.` : answer.error };

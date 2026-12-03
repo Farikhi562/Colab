@@ -10,7 +10,7 @@ import type { ActionResult } from "@/lib/types";
 import { uuid } from "@/lib/validation";
 import { getWorkspacePlan, withAiCredit } from "@/features/credits/credits";
 import { contextLimits } from "@/features/mission-control/facts";
-import { askGemini, isAiConfigured } from "@/features/mission-control/gemini";
+import { askAI, isAiConfigured, modelsKey } from "@/lib/ai/router";
 import { createTtlCache } from "@/features/mission-control/limits";
 import { loadProjectData } from "@/features/mission-control/load";
 import { takeAiSlot } from "@/features/mission-control/quota";
@@ -34,7 +34,7 @@ export async function askCompanionAction(
   const parsed = companionInputSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const { intent, tone, projectId, message, history } = parsed.data;
-  if (!isAiConfigured()) return fail("AI belum diaktifkan di server (GEMINI_API_KEY belum diisi).");
+  if (!isAiConfigured()) return fail("AI belum diaktifkan di server.");
 
   const preferences = readPreferences(profile.preferences?.ai);
   let built;
@@ -55,7 +55,7 @@ export async function askCompanionAction(
   }
 
   const prompt = companionPrompt(built.context, intent, tone, history, message);
-  const key = createHash("sha256").update(JSON.stringify([userId, workspaceId, projectId, process.env.GEMINI_MODEL, prompt])).digest("hex");
+  const key = createHash("sha256").update(JSON.stringify([userId, workspaceId, projectId, modelsKey(), prompt])).digest("hex");
   const hit = cache.get(key);
   if (hit) return { ok: true, data: { ...hit, cached: true } };
 
@@ -63,7 +63,10 @@ export async function askCompanionAction(
   if (limited) return fail(limited);
 
   const result = await withAiCredit<CompanionReply>(await createClient(), workspaceId, parsed.data.requestId ?? randomUUID(), async () => {
-    const response = await askGemini(prompt, { system: COMPANION_SYSTEM, schema: COMPANION_SCHEMA });
+    const response = await askAI({
+      input: prompt, system: COMPANION_SYSTEM, schema: COMPANION_SCHEMA, prefer: "groq",
+      accept: (text) => resolveReply(text, built.targets, built.today) !== null,
+    });
     if (!response.ok) return response;
     const reply = resolveReply(response.text, built.targets, built.today);
     return reply ? { ok: true, data: reply } : { ok: false, error: "Format jawaban AI tidak terbaca. Coba lagi ya." };

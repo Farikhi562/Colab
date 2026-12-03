@@ -132,8 +132,11 @@ npm run dev                     # http://localhost:3000
 | `NEXT_PUBLIC_SITE_URL` | ✅ in prod | Public app URL. Used for invite links and auth email redirects. Default `http://localhost:3000`. |
 | `NEXT_PUBLIC_APP_TIMEZONE` | optional | IANA timezone for "today/overdue" logic. Default `Asia/Jakarta`. |
 | `CRON_SECRET` | optional | Only if you use the HTTP cron endpoint (Vercel Cron). ≥ 32 random chars; its SHA-256 must also be stored in the database (see `SUPABASE_SETUP.md` §6). Never exposed to the browser. |
-| `GEMINI_API_KEY` | optional | Enables AI Mission Control. Create it in Google AI Studio. **Server only**, never `NEXT_PUBLIC_`. |
+| `GEMINI_API_KEY` | optional | Images and PDFs (competition intake) and text fallback. **Server only**, never `NEXT_PUBLIC_`. |
 | `GEMINI_MODEL` | optional | Default `gemini-3.5-flash-lite`. |
+| `GROQ_API_KEY` | optional | Preferred for text: AI Companion and Mission Control. **Server only**. |
+| `GROQ_MODEL` | optional | Default `openai/gpt-oss-120b`. |
+| `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | optional | Last text fallback; both required. **Server only**. |
 | `AI_RATE_LIMIT_PER_HOUR` | optional | AI requests per user per hour, shared by all AI features. Default `10`. |
 | `AI_MAX_OUTPUT_TOKENS` | optional | Output cap per AI answer. Default `1200`, allowed 256–4000. |
 

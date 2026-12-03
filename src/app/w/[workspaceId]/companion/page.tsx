@@ -11,7 +11,7 @@ import { Companion } from "@/features/companion/companion";
 import { ContextPicker } from "@/features/companion/context-picker";
 import { PreferencesPanel } from "@/features/companion/preferences";
 import { readPreferences } from "@/features/companion/shared";
-import { isAiConfigured } from "@/features/mission-control/gemini";
+import { isAiConfigured } from "@/lib/ai/router";
 
 export const metadata: Metadata = { title: "AI Companion" };
 export const maxDuration = 60;

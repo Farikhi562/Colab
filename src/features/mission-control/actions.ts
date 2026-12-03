@@ -10,11 +10,11 @@ import { uuid } from "@/lib/validation";
 import { getWorkspacePlan, withAiCredit } from "@/features/credits/credits";
 import { createTaskAction } from "@/features/tasks/actions";
 import { buildContext, contextLimits } from "./facts";
-import { askGemini, isAiConfigured } from "./gemini";
+import { askAI, isAiConfigured, modelsKey } from "@/lib/ai/router";
 import { createTtlCache } from "./limits";
 import { loadProjectData } from "./load";
 import { takeAiSlot } from "./quota";
-import { approvalProblem, approvalSchema, askSchema, resolveAnalysis, type Analysis } from "./schema";
+import { approvalProblem, approvalSchema, askSchema, resolveAnalysis, MISSION_CONTROL_SYSTEM, RESPONSE_SCHEMA, type Analysis } from "./schema";
 
 const cache = createTtlCache<Analysis>(5 * 60 * 1000);
 const NO_ACCESS = "Proyek tidak ditemukan atau kamu tidak punya akses.";
@@ -38,7 +38,7 @@ export async function analyzeProjectAction(
     return fail("Gagal membaca data proyek. Coba lagi ya.");
   }
   if (!data) return fail(NO_ACCESS);
-  if (!isAiConfigured()) return fail("AI belum diaktifkan di server (GEMINI_API_KEY belum diisi).");
+  if (!isAiConfigured()) return fail("AI belum diaktifkan di server.");
 
   const { context, refs, today } = buildContext(data, new Date(), limits);
   const { question, history } = parsed.data;
@@ -51,7 +51,7 @@ export async function analyzeProjectAction(
     .join("\n\n");
 
   // Key covers user, project, question and the exact data, so edits invalidate it.
-  const key = createHash("sha256").update(JSON.stringify([userId, projectId, process.env.GEMINI_MODEL, prompt])).digest("hex");
+  const key = createHash("sha256").update(JSON.stringify([userId, projectId, modelsKey(), prompt])).digest("hex");
   const hit = cache.get(key);
   if (hit) return { ok: true, data: { analysis: hit, cached: true } };
 
@@ -60,7 +60,10 @@ export async function analyzeProjectAction(
 
   // One workspace credit, kept only if a usable answer comes back.
   const result = await withAiCredit<Analysis>(await createClient(), workspaceId, parsed.data.requestId ?? randomUUID(), async () => {
-    const response = await askGemini(prompt);
+    const response = await askAI({
+      input: prompt, system: MISSION_CONTROL_SYSTEM, schema: RESPONSE_SCHEMA, prefer: "groq",
+      accept: (text) => resolveAnalysis(text, refs, today) !== null,
+    });
     if (!response.ok) return response;
     const analysis = resolveAnalysis(response.text, refs, today);
     return analysis ? { ok: true, data: analysis } : { ok: false, error: "Format jawaban AI tidak terbaca. Coba lagi ya." };

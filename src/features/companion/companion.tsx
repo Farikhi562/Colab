@@ -109,7 +109,7 @@ export function Companion({
 
       {!aiReady && (
         <p role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-800">
-          AI belum diaktifkan di server (GEMINI_API_KEY belum diisi).
+          AI belum diaktifkan di server.
         </p>
       )}
 
@@ -196,7 +196,7 @@ export function Companion({
         </div>
       </form>
       <p className="text-xs text-muted-foreground">
-        Saat kamu bertanya, pesanmu, preferensi, dan ringkasan data yang relevan dikirim ke Google Gemini. Riwayat hanya disimpan di tab browser ini.
+        Saat kamu bertanya, pesanmu, preferensi, dan ringkasan data yang relevan dikirim ke penyedia AI (Groq atau Google Gemini; cadangan: OpenRouter bila diaktifkan). Riwayat hanya disimpan di tab browser ini.
       </p>
     </div>
   );
