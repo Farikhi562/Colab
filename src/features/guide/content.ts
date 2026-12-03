@@ -42,7 +42,7 @@ export const GUIDE: GuideSection[] = [
   {
     id: "proyek", title: "Membuat proyek kompetisi",
     summary: "PIJAR memperbolehkan 1 proyek aktif. Selesaikan atau arsipkan proyek lama sebelum membuat yang baru.",
-    steps: ["Buka menu Proyek, pilih “Buat Project Kompetisi”.", "Ceritakan lombanya, atau unggah flyer (JPG, PNG, WEBP) dan guidebook PDF (maks 30 halaman).", "Tekan “Bantu Siapkan Project” (1 kredit AI), lalu cek dan ubah hasilnya. Perhatikan label “Perlu dikonfirmasi”.", "Tekan “Buat Project”. File aslimu tersimpan di tab File & Tautan. Mau tanpa AI? Pakai “Isi manual”."],
+    steps: ["Buka menu Proyek, pilih “Buat Project Kompetisi”.", "Ceritakan lombanya, atau unggah flyer (JPG, PNG, WEBP) dan guidebook PDF (maks 15 MB).", "Tekan “Bantu Siapkan Project” (1 kredit AI), lalu cek dan ubah hasilnya. Perhatikan label “Perlu dikonfirmasi”.", "Tekan “Buat Project”. File aslimu tersimpan di tab File & Tautan. Mau tanpa AI? Pakai “Isi manual”."],
     example: "Pakai templat “Kompetisi Business Plan” untuk mendapat daftar tugas awal.",
     path: "/projects/baru", linkLabel: "Buat Project Kompetisi",
   },

@@ -5,7 +5,8 @@ export const MAX_ATTACHMENTS = 5;
 export const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024;
 /** All files travel in one provider request, so the total is capped too. */
 export const MAX_TOTAL_BYTES = 40 * 1024 * 1024;
-export const MAX_PDF_PAGES = 30;
+/** The most the document reader accepts; there is no lower app limit. */
+export const MAX_PDF_PAGES = 1000;
 export const MAX_DESCRIPTION = 4000;
 
 export const INTAKE_MIME: Record<string, string> = {

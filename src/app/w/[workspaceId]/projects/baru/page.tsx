@@ -9,8 +9,8 @@ import { planOf } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Buat Project Kompetisi" };
-/** Reading a guidebook can take close to a minute. */
-export const maxDuration = 60;
+/** Reading a long guidebook can take well over a minute. */
+export const maxDuration = 120;
 
 export default async function IntakePage({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = await params;

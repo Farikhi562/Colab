@@ -276,7 +276,7 @@ export function IntakeFlow({ workspaceId, credits }: { workspaceId: string; cred
         className={cn("rounded-3xl border-2 border-dashed bg-card p-4 sm:p-5", dragging && "border-primary bg-primary-soft")}
       >
         <h2 className="font-extrabold">Flyer dan guidebook</h2>
-        <p className="mb-3 text-xs text-muted-foreground">Tarik file ke sini atau pilih. Maksimal {MAX_ATTACHMENTS} file, 15 MB per file (total 40 MB), PDF sampai 30 halaman.</p>
+        <p className="mb-3 text-xs text-muted-foreground">Tarik file ke sini atau pilih. Maksimal {MAX_ATTACHMENTS} file, 15 MB per file (total 40 MB). Guidebook tebal boleh, hanya prosesnya lebih lama.</p>
         <div className="grid gap-2 sm:grid-cols-3">
           <Pick label="Pilih flyer" icon={<ImagePlus />} accept=".jpg,.jpeg,.png,.webp" disabled={analyzing} onPick={addFiles} />
           <Pick label="Foto pakai kamera" icon={<Camera />} accept="image/jpeg,image/png" capture disabled={analyzing} onPick={addFiles} />

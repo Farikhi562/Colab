@@ -96,8 +96,8 @@ export async function analyzeCompetitionAction(workspaceId: string, input: unkno
       const answer = await askAI({
         input: parts.length ? [{ type: "text", text: prompt }, ...parts] : prompt,
         system: INTAKE_SYSTEM, schema: INTAKE_SCHEMA, prefer: "gemini", maxTokens: 8000,
-        // Stays inside the page's 60 second limit, with room for a text-only fallback.
-        timeoutMs: parts.length ? 55_000 : 30_000, deadlineMs: 55_000,
+        // Stays inside the page's 120 second limit and the 2 minute credit reservation, with room for a text-only fallback.
+        timeoutMs: parts.length ? 105_000 : 30_000, deadlineMs: 105_000,
         accept: (text) => readDraft(text, files.map((f) => f.name), Boolean(description)) !== null,
       });
       if (!answer.ok) {
