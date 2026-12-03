@@ -98,6 +98,8 @@ export const projectSchema = z
     category: optionalText(80),
     organizer: optionalText(120),
     description: optionalText(2000),
+    // Omitted means "leave as it is".
+    competitionInfo: z.string().trim().max(8000, "Maksimal 8000 karakter").optional(),
     icon: z.string().trim().min(1).max(16),
     color: z.enum(COLOR_KEYS as [string, ...string[]]),
     registrationDeadline: dateTimeLocal,

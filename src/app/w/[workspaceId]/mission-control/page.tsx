@@ -37,7 +37,7 @@ export default async function MissionControlPage({
       <PageContainer>
         <PageHeader title="AI Mission Control" description="Buat proyek dulu, baru kita analisis bareng." />
         <Button asChild>
-          <Link href={`/w/${workspaceId}/projects?new=1`}>Buat proyek</Link>
+          <Link href={`/w/${workspaceId}/projects/baru`}>Buat proyek</Link>
         </Button>
       </PageContainer>
     );

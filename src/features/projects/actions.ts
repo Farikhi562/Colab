@@ -16,6 +16,7 @@ function toRow(data: ReturnType<typeof projectSchema.parse>) {
     category: data.category,
     organizer: data.organizer,
     description: data.description,
+    ...(data.competitionInfo === undefined ? {} : { competition_info: data.competitionInfo || null }),
     icon: data.icon,
     color: data.color,
     registration_deadline: fromDateTimeLocal(data.registrationDeadline),

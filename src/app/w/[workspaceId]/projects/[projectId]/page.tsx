@@ -179,6 +179,12 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
             {project.description && (
               <p className="mt-5 whitespace-pre-wrap rounded-xl bg-muted/50 p-4 text-sm leading-relaxed text-foreground/85">{project.description}</p>
             )}
+            {project.competition_info && (
+              <div className="mt-4">
+                <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Info lomba & persyaratan</h3>
+                <p className="whitespace-pre-wrap break-words rounded-xl bg-muted/50 p-4 text-sm leading-relaxed text-foreground/85">{project.competition_info}</p>
+              </div>
+            )}
           </Panel>
 
           {/* Upcoming */}

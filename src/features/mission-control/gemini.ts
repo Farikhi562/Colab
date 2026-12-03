@@ -31,8 +31,9 @@ export const isAiConfigured = () => Boolean(process.env.GEMINI_API_KEY);
 
 /** One request, no tools, no retries. */
 export async function askGemini(
-  input: string,
-  { system = SYSTEM, schema = RESPONSE_SCHEMA }: { system?: string; schema?: object } = {},
+  /** Text, or content parts (text, image, document) for multimodal requests. */
+  input: string | object[],
+  { system = SYSTEM, schema = RESPONSE_SCHEMA, maxTokens, timeoutMs = TIMEOUT_MS }: { system?: string; schema?: object; maxTokens?: number; timeoutMs?: number } = {},
 ): Promise<ProviderResult> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return { ok: false, error: "AI belum diaktifkan di server (GEMINI_API_KEY belum diisi)." };
@@ -42,7 +43,7 @@ export async function askGemini(
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       body: JSON.stringify({
         model,
         system_instruction: system,
@@ -51,7 +52,7 @@ export async function askGemini(
         store: false,
         response_format: { type: "text", mime_type: "application/json", schema },
         // Thinking tokens count against the output cap, so keep them minimal.
-        generation_config: { max_output_tokens: maxOutputTokens(), thinking_level: model.includes("flash-lite") ? "minimal" : "low" },
+        generation_config: { max_output_tokens: maxTokens ?? maxOutputTokens(), thinking_level: model.includes("flash-lite") ? "minimal" : "low" },
       }),
     });
     if (!res.ok) {

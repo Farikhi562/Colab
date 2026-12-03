@@ -141,7 +141,7 @@ export default async function OverviewPage({
           </Button>
           {canCreate && (
             <Button asChild>
-              <Link href={`/w/${workspaceId}/projects?new=1`}><Plus /> Proyek baru</Link>
+              <Link href={`/w/${workspaceId}/projects/baru`}><Plus /> Buat Project Kompetisi</Link>
             </Button>
           )}
         </div>
@@ -211,7 +211,7 @@ export default async function OverviewPage({
                 emoji="🏁"
                 title="Belum ada proyek? Yuk, buat yang pertama."
                 description={canCreate ? "Buat proyek untuk kompetisi yang kamu ikuti dan mulai bagi tugas." : "Minta admin membuat proyek kompetisi."}
-                action={canCreate && <Button asChild><Link href={`/w/${workspaceId}/projects?new=1`}><Plus /> Proyek baru</Link></Button>}
+                action={canCreate && <Button asChild><Link href={`/w/${workspaceId}/projects/baru`}><Plus /> Buat Project Kompetisi</Link></Button>}
               />
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">

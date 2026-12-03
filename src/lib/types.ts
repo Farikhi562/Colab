@@ -71,6 +71,7 @@ export interface Project {
   category: string | null;
   organizer: string | null;
   description: string | null;
+  competition_info: string | null;
   icon: string;
   color: ColorKey;
   registration_deadline: string | null;

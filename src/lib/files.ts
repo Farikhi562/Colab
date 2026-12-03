@@ -9,6 +9,7 @@ export const ALLOWED_FILES: Record<string, { mime: string[]; kind: FileKind; lab
   xlsx: { mime: ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"], kind: "sheet", label: "Excel" },
   pptx: { mime: ["application/vnd.openxmlformats-officedocument.presentationml.presentation"], kind: "slides", label: "PowerPoint" },
   png: { mime: ["image/png"], kind: "image", label: "PNG" },
+  webp: { mime: ["image/webp"], kind: "image", label: "WEBP" },
   jpg: { mime: ["image/jpeg"], kind: "image", label: "JPG" },
   jpeg: { mime: ["image/jpeg"], kind: "image", label: "JPG" },
   zip: { mime: ["application/zip", "application/x-zip-compressed"], kind: "zip", label: "ZIP" },
@@ -28,7 +29,7 @@ export function mimeFor(name: string) {
 
 export function validateFile(name: string, size: number, type?: string): string | null {
   const rule = ALLOWED_FILES[extensionOf(name)];
-  if (!rule) return "Hanya file PDF, DOCX, XLSX, PPTX, PNG, JPG, dan ZIP yang diizinkan.";
+  if (!rule) return "Hanya file PDF, DOCX, XLSX, PPTX, PNG, JPG, WEBP, dan ZIP yang diizinkan.";
   if (type && type !== "" && type !== "application/octet-stream" && !rule.mime.includes(type)) {
     return "Jenis file tidak sesuai dengan ekstensinya.";
   }

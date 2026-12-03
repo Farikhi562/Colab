@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
@@ -61,9 +62,16 @@ export function ProjectsView({
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari proyek…" className="h-9 pl-9" aria-label="Cari proyek" />
         </div>
         {canCreate && (
-          <Button onClick={() => setOpen(true)}>
-            <Plus /> Proyek baru
-          </Button>
+          <>
+            <Button asChild>
+              <Link href={`/w/${workspaceId}/projects/baru`}>
+                <Sparkles /> Buat Project Kompetisi
+              </Link>
+            </Button>
+            <Button variant="outline" onClick={() => setOpen(true)}>
+              <Plus /> Isi manual
+            </Button>
+          </>
         )}
       </div>
 
@@ -72,7 +80,7 @@ export function ProjectsView({
           emoji="🏁"
           title="Belum ada proyek? Yuk, buat yang pertama."
           description={canCreate ? "Satu proyek per kompetisi. Tambahkan tenggat, milestone, dan tugas untuk timmu." : "Hanya pemilik dan admin yang bisa membuat proyek. Minta mereka menyiapkannya!"}
-          action={canCreate && <Button onClick={() => setOpen(true)}><Plus /> Buat proyek</Button>}
+          action={canCreate && <Button asChild><Link href={`/w/${workspaceId}/projects/baru`}><Sparkles /> Buat Project Kompetisi</Link></Button>}
         />
       ) : visible.length === 0 ? (
         <EmptyState compact emoji="🔍" title="Tidak ada proyek di sini" description="Coba filter atau kata kunci lain." />

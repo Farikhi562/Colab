@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Activity, Milestone, Project, Task } from "@/lib/types";
 
 export const PROJECT_COLUMNS =
-  "id, workspace_id, name, competition_name, category, organizer, description, icon, color, registration_deadline, submission_deadline, status, created_by, created_at, updated_at";
+  "id, workspace_id, name, competition_name, category, organizer, description, competition_info, icon, color, registration_deadline, submission_deadline, status, created_by, created_at, updated_at";
 export { TASK_COLUMNS_CLIENT as TASK_COLUMNS } from "@/lib/task-columns";
 import { TASK_COLUMNS_CLIENT as TASK_COLUMNS } from "@/lib/task-columns";
 export const MILESTONE_COLUMNS = "id, project_id, title, description, due_date, status, position, created_at, updated_at";

@@ -42,9 +42,9 @@ export const GUIDE: GuideSection[] = [
   {
     id: "proyek", title: "Membuat proyek kompetisi",
     summary: "PIJAR memperbolehkan 1 proyek aktif. Selesaikan atau arsipkan proyek lama sebelum membuat yang baru.",
-    steps: ["Buka menu Proyek, pilih “Proyek baru”.", "Pilih templat atau mulai kosong.", "Isi nama lomba, penyelenggara, tenggat pendaftaran, dan tenggat pengumpulan.", "Tinjau saran milestone dan tugas, lalu buat proyeknya."],
+    steps: ["Buka menu Proyek, pilih “Buat Project Kompetisi”.", "Ceritakan lombanya, atau unggah flyer (JPG, PNG, WEBP) dan guidebook PDF (maks 30 halaman).", "Tekan “Bantu Siapkan Project” (1 kredit AI), lalu cek dan ubah hasilnya. Perhatikan label “Perlu dikonfirmasi”.", "Tekan “Buat Project”. File aslimu tersimpan di tab File & Tautan. Mau tanpa AI? Pakai “Isi manual”."],
     example: "Pakai templat “Kompetisi Business Plan” untuk mendapat daftar tugas awal.",
-    path: "/projects", linkLabel: "Buka Proyek",
+    path: "/projects/baru", linkLabel: "Buat Project Kompetisi",
   },
   {
     id: "milestone", title: "Mengatur milestone",
@@ -81,7 +81,7 @@ export const GUIDE: GuideSection[] = [
   },
   {
     id: "file", title: "Mengunggah dan mengelola file",
-    summary: "Unggah PDF, DOCX, XLSX, PPTX, PNG, JPG, atau ZIP (maks 25 MB per file). Total PIJAR: 500 MB.",
+    summary: "Unggah PDF, DOCX, XLSX, PPTX, PNG, JPG, WEBP, atau ZIP (maks 25 MB per file). Total PIJAR: 500 MB.",
     steps: ["Buka proyek, pilih tab File & Tautan.", "Seret file ke area unggah, atau simpan tautan Figma dan Google Docs.", "Beri kategori agar mudah dicari.", "File bersifat privat untuk anggota ruang kerja."],
     example: "Simpan buku panduan lomba dan draf proposal di satu tempat.",
     path: "/projects", linkLabel: "Pilih proyek",

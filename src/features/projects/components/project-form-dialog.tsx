@@ -37,6 +37,8 @@ export function ProjectFormDialog({ workspaceId, project, open, onOpenChange }: 
       category: project?.category ?? "",
       organizer: project?.organizer ?? "",
       description: project?.description ?? "",
+      // Only sent when editing an existing project.
+      competitionInfo: project ? (project.competition_info ?? "") : undefined,
       icon: project?.icon ?? "🏆",
       color: (project?.color ?? "violet") as string,
       registrationDeadline: toDateTimeLocal(project?.registration_deadline),
@@ -166,6 +168,11 @@ export function ProjectFormDialog({ workspaceId, project, open, onOpenChange }: 
             <Field label="Deskripsi" htmlFor="p-desc" optional error={errors.description?.message}>
               <Textarea id="p-desc" rows={3} placeholder="Apa yang sedang kamu buat? Ada syarat penting dari buku panduan?" {...form.register("description")} />
             </Field>
+            {isEdit && (
+              <Field label="Info lomba & persyaratan" htmlFor="p-info" optional error={errors.competitionInfo?.message}>
+                <Textarea id="p-info" rows={6} placeholder="Ketentuan peserta, format pengumpulan, kriteria penilaian, tanggal lain…" {...form.register("competitionInfo")} />
+              </Field>
+            )}
           </DialogBody>
           <DialogFooter>
             {!isEdit && step !== "template" ? (

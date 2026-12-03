@@ -114,7 +114,7 @@ function SidebarBody({
             canCreateProject ? (
               <Tooltip content="Proyek baru">
                 <Link
-                  href={`/w/${current.id}/projects?new=1`}
+                  href={`/w/${current.id}/projects/baru`}
                   onClick={onNavigate}
                   className="rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
                   aria-label="Proyek baru"
